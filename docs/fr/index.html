@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mobile Debug Proxy : proxy de débogage HTTP/HTTPS piloté par l’IA pour iOS, Android et Flutter</title>
+<meta name="description" content="Proxy de débogage HTTPS gratuit et open source pour applications mobiles, avec serveur MCP intégré. Demandez à Claude Code, Cursor ou VS Code d’observer le trafic, de simuler des API et de modifier les réponses en direct. Natif pour macOS et Windows.">
+<meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
+<link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
+<link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
+<link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/">
+<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
+<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
+<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/">
+<link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
+<link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/">
+<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
+<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
+<link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/">
+<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/mobile-debug-proxy/">
+<meta name="theme-color" content="#14123A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mobile Debug Proxy">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Mobile Debug Proxy : déboguez le réseau de votre app en le demandant">
+<meta property="og:description" content="Un proxy de débogage HTTPS open source pour iOS, Android et Flutter, que votre assistant IA pilote via MCP.">
+<meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/fr/">
+<meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","description":"Proxy de débogage HTTPS gratuit et open source pour applications mobiles, avec serveur MCP intégré. Demandez à Claude Code, Cursor ou VS Code d’observer le trafic, de simuler des API et de modifier les réponses en direct. Natif pour macOS et Windows.","url":"https://ittipong.github.io/mobile-debug-proxy/fr/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "fr", "mainEntity": [{"@type": "Question", "name": "Est-ce gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante."}}, {"@type": "Question", "name": "Quels assistants IA sont compatibles ?", "acceptedAnswer": {"@type": "Answer", "text": "Tout assistant qui prend en charge MCP via HTTP : Claude Code, Cursor, VS Code (mode agent de Copilot) et Claude Desktop disposent de configurations prêtes à l’emploi dans l’app."}}, {"@type": "Question", "name": "Mon trafic quitte-t-il mon ordinateur ?", "acceptedAnswer": {"@type": "Answer", "text": "L’app n’envoie rien nulle part. Votre assistant IA ne lit que ce qu’il demande au proxy, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant : épinglez et déchiffrez donc uniquement les services sur lesquels vous travaillez."}}, {"@type": "Question", "name": "Pourquoi le trafic de mon app Flutter n’apparaît-il pas ?", "acceptedAnswer": {"@type": "Answer", "text": "Le HttpClient de Dart ignore le réglage de proxy de l’appareil. Définissez HttpOverrides.global dans les builds de debug, comme indiqué dans l’onglet Flutter."}}, {"@type": "Question", "name": "Pourquoi mon app Android échoue-t-elle en HTTPS alors que Chrome fonctionne ?", "acceptedAnswer": {"@type": "Answer", "text": "Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Ajoutez la configuration de sécurité réseau de l’onglet Émulateur Android."}}, {"@type": "Question", "name": "Peut-il lire le trafic des apps qui utilisent le certificate pinning ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement."}}, {"@type": "Question", "name": "Est-il sûr d’installer le certificat sur mon téléphone ?", "acceptedAnswer": {"@type": "Answer", "text": "Le certificat est propre à votre ordinateur et sa clé privée ne le quitte jamais. Supprimez-le des appareils sur lesquels vous ne testez plus."}}]}</script>
+<style>
+:root {
+  --night: #14123A;
+  --deep: #0F0D2E;
+  --panel: #1E1B4B;
+  --line: #312E81;
+  --signal: #22D3EE;
+  --blue: #3B82F6;
+  --violet: #7C3AED;
+  --paper: #F5F7FF;
+  --ink: #1E1B4B;
+  --text: #EEF2FF;
+  --soft: #A5B4FC;
+  --ok: #4ADE80;
+  --warn: #FB923C;
+  --err: #F87171;
+  --gold: #FBBF24;
+  --script: "IBM Plex Sans";
+  --display: "Bricolage Grotesque", var(--script), system-ui, sans-serif;
+  --body: "IBM Plex Sans", var(--script), system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --measure: 38rem;
+  --head-lh: 1.05;
+}
+:lang(th) { --script: "IBM Plex Sans Thai"; --head-lh: 1.3; }
+:lang(ja) { --script: "Hiragino Sans", "Yu Gothic", "Noto Sans JP"; --head-lh: 1.25; }
+:lang(ko) { --script: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR"; --head-lh: 1.25; }
+:lang(zh-CN) { --script: "PingFang SC", "Microsoft YaHei", "Noto Sans SC"; --head-lh: 1.25; }
+:lang(vi) { --head-lh: 1.2; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--night); color: var(--text);
+  font: 400 1.0625rem/1.65 var(--body); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--signal); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
+img, svg { max-width: 100%; display: block; }
+code, pre, kbd { font-family: var(--mono); font-size: .9em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 20; }
+h1, h2, h3 { font-family: var(--display); line-height: var(--head-lh); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+:lang(th) h1, :lang(th) h2, :lang(ja) h1, :lang(ko) h1, :lang(zh-CN) h1 { letter-spacing: 0; }
+h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 800; max-width: 22ch; }
+p { text-wrap: pretty; }
+:lang(ja) h2, :lang(ko) h2, :lang(zh-CN) h2 { max-width: 18em; }
+.intro { color: var(--soft); max-width: var(--measure); margin: 1rem 0 3rem; font-size: 1.125rem; }
+section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
+
+/* Header */
+.top { padding: 1rem 0; position: relative; z-index: 5; }
+.top .wrap { display: flex; align-items: center; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font: 700 1.1rem var(--display); white-space: nowrap; }
+.brand img { width: 34px; height: 34px; }
+.top nav { margin-left: auto; display: flex; align-items: center; gap: 1.4rem; }
+.top nav > a { color: var(--soft); text-decoration: none; font-weight: 500; }
+.top nav > a:hover { color: var(--text); }
+@media (max-width: 900px) { .top nav > a:not(.gh) { display: none; } }
+@media (max-width: 480px) { .top nav > a.gh { display: none; } .brand { font-size: 1rem; } }
+.lang { position: relative; }
+.lang summary {
+  list-style: none; cursor: pointer; color: var(--soft); font-weight: 500;
+  display: flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .25rem;
+}
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:hover { color: var(--text); }
+.lang ul {
+  position: absolute; right: 0; top: 100%; margin: .25rem 0 0; padding: .4rem; list-style: none;
+  background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 20px 40px rgba(5,4,30,.6);
+  min-width: 12rem; max-height: 70vh; overflow: auto;
+}
+.lang li a { display: block; padding: .55rem .8rem; border-radius: 8px; color: var(--text); text-decoration: none; }
+.lang li a:hover, .lang li a[aria-current] { background: rgba(34,211,238,.12); }
+.lang li a[aria-current] { color: var(--signal); }
+
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px;
+  padding: .8rem 1.35rem; border-radius: 12px; font: 600 1rem var(--body); text-decoration: none; text-align: center;
+}
+.btn-primary { background: linear-gradient(135deg, var(--signal), var(--blue) 55%, var(--violet)); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--soft); }
+@media (max-width: 520px) { .actions .btn { flex: 1 1 100%; } }
+
+/* Hero */
+.hero { padding: clamp(1.5rem, 5vw, 3.5rem) 0 clamp(3rem, 8vw, 5.5rem); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+@media (max-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+.lede { font-size: clamp(1.08rem, 2.2vw, 1.25rem); color: var(--soft); max-width: var(--measure); margin: 1.4rem 0 2rem; }
+.fine { margin-top: 1.2rem; color: var(--soft); font-size: .95rem; }
+
+/* Demo: chat → MCP → proxy → phone */
+.demo { position: relative; display: grid; gap: 0; }
+.pane { background: var(--panel); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px rgba(5,4,30,.55); overflow: hidden; }
+.pane > header { display: flex; align-items: center; gap: .45rem; padding: .6rem .85rem; background: #191640; font: 600 .78rem var(--body); color: var(--soft); }
+.pane > header i { width: 9px; height: 9px; border-radius: 50%; background: #3f3a85; }
+.pane > header b { margin-left: .35rem; font-weight: 600; }
+.chat .log { padding: .9rem; display: flex; flex-direction: column; justify-content: flex-end; gap: .55rem; height: 15.5rem; overflow: hidden; font-size: .92rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.2rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.2rem); }
+.chat .log > * { flex: none; }
+.msg.you { align-self: flex-end; } .msg.ai, .call, .msg.done { align-self: flex-start; }
+@media (max-width: 560px) { .chat .log { height: 17rem; font-size: .88rem; } }
+.msg { max-width: 92%; padding: .5rem .75rem; border-radius: 12px; line-height: 1.45; }
+.msg.you { justify-self: end; background: linear-gradient(135deg, rgba(59,130,246,.35), rgba(124,58,237,.35)); border-bottom-right-radius: 4px; }
+.msg.ai { background: #262257; border-bottom-left-radius: 4px; }
+.msg.done { background: transparent; color: var(--ok); padding-left: 0; font-weight: 500; }
+.call { justify-self: start; font: 400 .78rem/1.4 var(--mono); color: var(--signal); background: rgba(34,211,238,.08); box-shadow: inset 0 0 0 1px rgba(34,211,238,.35); border-radius: 8px; padding: .3rem .55rem; overflow-wrap: anywhere; }
+.call::before { content: "→ "; color: var(--soft); }
+.caret::after { content: ""; display: inline-block; width: .5ch; height: 1em; margin-left: 1px; vertical-align: -2px; background: var(--text); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.link { position: relative; height: 54px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.link .rail { height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+.link .rail.v { width: 2px; height: 100%; justify-self: center; background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); grid-column: 1 / -1; grid-row: 1; }
+.link .hub {
+  grid-column: 2; grid-row: 1; z-index: 1; font: 600 .72rem var(--mono); letter-spacing: .04em; color: var(--night);
+  background: var(--signal); padding: .25rem .6rem; border-radius: 999px; box-shadow: 0 0 0 6px rgba(34,211,238,.12);
+}
+.packet { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 14px var(--signal); opacity: 0; }
+.packet.go { animation: travel .7s ease-in forwards; }
+.packet.back { background: var(--ok); box-shadow: 0 0 14px var(--ok); animation: travel-up .7s ease-in forwards; }
+@keyframes travel { 0% { top: 0; opacity: 1; } 100% { top: 44px; opacity: 0; } }
+@keyframes travel-up { 0% { top: 44px; opacity: 1; } 100% { top: 0; opacity: 0; } }
+.proxy-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 1rem; align-items: center; }
+@media (max-width: 560px) { .proxy-row { grid-template-columns: minmax(0, 1fr); } .device { display: none; } }
+.traffic { font: 400 .8rem/1 var(--mono); height: 11.6rem; overflow: hidden; }
+.row { display: grid; grid-template-columns: 3rem 2.8rem minmax(0, 1fr) 2.6rem; gap: .5rem; align-items: center; padding: .58rem .85rem; border-top: 1px solid #262257; transition: background .3s; }
+.row .m { font-weight: 600; }
+.row .p { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { text-align: right; font-weight: 600; }
+.s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
+.tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.row.on { background: rgba(59,130,246,.2); }
+.row.new { animation: arrive .4s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
+.device { width: 70px; height: 132px; border-radius: 18px; border: 4px solid #fff; position: relative; justify-self: center;
+  background: linear-gradient(160deg, rgba(34,211,238,.25), rgba(124,58,237,.25)); box-shadow: 0 16px 40px rgba(5,4,30,.5); }
+.device::before { content: ""; position: absolute; top: 6px; left: 50%; width: 20px; height: 4px; margin-left: -10px; border-radius: 2px; background: #fff; }
+.device .scr { position: absolute; inset: 22px 8px 10px; border-radius: 6px; display: grid; place-items: center; font: 700 .7rem var(--mono); color: #fff; transition: background .3s; }
+.device .scr.bad { background: rgba(248,113,113,.55); }
+.device .scr.good { background: rgba(74,222,128,.35); }
+.demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
+.demo-replay:hover { color: var(--text); }
+
+/* Loop */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
+  border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.loop li { counter-increment: s; padding: 1.8rem 1.6rem 1.9rem; position: relative; box-shadow: inset -1px -1px 0 var(--line); }
+.loop li::before { content: counter(s); font: 800 .95rem var(--display); color: var(--night); background: var(--signal); width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 1rem; }
+.loop h3 { font-size: 1.3rem; }
+.loop p { color: var(--soft); margin: .45rem 0 .9rem; }
+.tools { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tools code { font-size: .74rem; color: var(--signal); background: rgba(34,211,238,.08); padding: .2rem .45rem; border-radius: 6px; }
+@media (max-width: 900px) { .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .loop { grid-template-columns: minmax(0, 1fr); } }
+
+/* Roles: light band for reading */
+.roles { background: var(--paper); color: var(--ink); }
+.roles .intro { color: #4338CA; }
+.role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+@media (max-width: 900px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
+.role h3 { font-size: 1.6rem; display: flex; align-items: center; gap: .6rem; }
+.role h3 svg { flex: none; }
+.role > p { color: #3730A3; margin: .5rem 0 1.2rem; }
+.prompts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.prompts li { background: #fff; border-radius: 14px 14px 14px 4px; padding: .75rem .95rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; font-size: .98rem; line-height: 1.5; }
+.prompts li::before { content: "›"; color: var(--violet); font-weight: 700; margin-right: .45rem; }
+
+/* Focus */
+.focus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+@media (max-width: 860px) { .focus { grid-template-columns: minmax(0, 1fr); } }
+.points { margin: 0; display: grid; gap: 1.8rem; }
+.points dt { font: 700 1.3rem var(--display); }
+.points dd { margin: .4rem 0 0; color: var(--soft); max-width: 34rem; }
+.side { font-size: .86rem; }
+.side ul { list-style: none; margin: 0; padding: .3rem 0 .5rem; }
+.side li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto 2.4rem; gap: .4rem; align-items: center; padding: .42rem .8rem; }
+.side li.sel { background: rgba(59,130,246,.25); }
+.side li.title { display: block; font: 700 .68rem var(--body); letter-spacing: .06em; color: var(--soft); padding-top: .8rem; }
+.side li.plain { grid-template-columns: minmax(0, 1fr) auto; font-weight: 600; }
+.side .star { color: var(--soft); } .side .star.on { color: var(--gold); }
+.side .host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .host.dim { color: var(--soft); }
+.side .n { color: var(--soft); font-family: var(--mono); font-size: .78rem; }
+.side .tls { font: 600 .66rem var(--mono); text-align: center; border-radius: 4px; padding: .12rem 0; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.side .tls.on { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(74,222,128,.45); }
+
+/* Connect */
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.tabs button {
+  font: 600 .98rem var(--body); color: var(--text); background: transparent; cursor: pointer; min-height: 44px;
+  border: 0; border-radius: 999px; padding: .55rem 1.1rem; box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.tabs button[aria-selected="true"] { background: var(--signal); color: var(--night); box-shadow: none; }
+[role="tabpanel"][hidden] { display: none; }
+.code {
+  position: relative; background: var(--deep); color: var(--text); border-radius: 12px;
+  padding: 1rem 4.6rem 1rem 1.1rem; margin: .75rem 0; overflow-x: auto; box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-overflow-scrolling: touch;
+}
+.code pre { margin: 0; white-space: pre; line-height: 1.55; font-size: .85rem; }
+.copy {
+  position: absolute; top: .45rem; right: .45rem; font: 600 .8rem var(--body); min-height: 34px;
+  color: var(--soft); background: var(--panel); border: 0; border-radius: 8px; padding: .3rem .65rem; cursor: pointer;
+}
+.copy:hover { color: #fff; }
+.connect-note { color: var(--soft); max-width: 44rem; margin-top: 1rem; font-size: .98rem; }
+
+/* Features */
+.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 3rem; margin: 0; }
+@media (max-width: 900px) { .does { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .does { grid-template-columns: minmax(0, 1fr); } }
+.does dt { font: 700 1.2rem var(--display); }
+.does dd { margin: .45rem 0 0; color: var(--soft); }
+.shot { margin: 3.5rem 0 0; }
+.shot img { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 80px rgba(5,4,30,.6); width: 100%; height: auto; }
+
+/* Setup guide */
+.guide { background: var(--paper); color: var(--ink); }
+.guide .intro { color: #4338CA; }
+.guide a { color: #4338CA; }
+.guide .tabs button { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px #C7D2FE; }
+.guide .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); }
+@media (max-width: 860px) { .panel { grid-template-columns: minmax(0, 1fr); } }
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.5rem 3.1rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -.1rem; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  display: grid; place-items: center; font: 700 1rem var(--display); color: #fff; background: linear-gradient(135deg, var(--blue), var(--violet));
+}
+.steps strong { display: block; font-size: 1.05rem; }
+.steps p { margin: .25rem 0 0; color: #3730A3; }
+.note { background: #fff; border-radius: 16px; padding: 1.4rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; align-self: start; min-width: 0; }
+.note h3 { font-size: 1.2rem; margin-bottom: .5rem; }
+.note p { margin: .5rem 0; color: #3730A3; }
+
+/* Download */
+.dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+@media (max-width: 860px) { .dl { grid-template-columns: minmax(0, 1fr); } }
+.dl h3 { font-size: 1.3rem; margin-bottom: .4rem; }
+.dl p { color: var(--soft); margin: 0 0 .5rem; }
+
+/* FAQ */
+.faq details { border-top: 1px solid var(--line); padding: 1.1rem 0; max-width: 50rem; }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font: 700 1.15rem var(--display); line-height: 1.35; list-style: none; display: flex; justify-content: space-between; gap: 1rem; min-height: 44px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--signal); font-size: 1.5rem; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq p { color: var(--soft); margin: .6rem 0 0; max-width: var(--measure); }
+
+footer { padding: 3rem 0 calc(3.5rem + env(safe-area-inset-bottom)); color: var(--soft); border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+footer .coffee { margin-left: auto; line-height: 0; }
+footer .coffee img { height: 44px; width: auto; }
+@media (max-width: 600px) { footer .coffee { margin-left: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
+    <nav aria-label="Main">
+      <a href="#loop">Boucle IA</a>
+      <a href="#roles">Dev, QA, sécurité</a>
+      <a href="#setup">Configuration des appareils</a>
+      <a href="#download">Télécharger</a>
+      <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+      <details class="lang">
+        <summary aria-label="Langue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>FR</summary>
+        <ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../th/" hreflang="th" lang="th">ไทย</a></li><li><a href="../zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../fr/" hreflang="fr" lang="fr" aria-current="page">Français</a></li><li><a href="../vi/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a></li></ul>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Déboguez le réseau de votre app, simplement en le demandant.</h1>
+        <p class="lede">Mobile Debug Proxy est un proxy de débogage HTTPS gratuit pour iOS, Android et Flutter, avec un serveur MCP intégré. Dites à Claude Code, Cursor ou VS Code ce que vous voulez voir ou casser. Il observe le trafic, simule l’API et modifie les réponses pendant que vous continuez à tester.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#download">Télécharger pour macOS ou Windows</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Code source sur GitHub</a>
+        </div>
+        <p class="fine">Open source. Natif, écrit en Rust. Pas de compte, rien ne quitte votre ordinateur.</p>
+      </div>
+
+      <figure class="demo" aria-label="Exemple : un assistant IA pilote le proxy" style="margin:0">
+        <div class="pane chat">
+          <header aria-hidden="true"><i></i><i></i><i></i><b>Votre assistant IA</b></header>
+          <div class="log" id="log" aria-live="off"></div>
+        </div>
+        <div class="link" aria-hidden="true">
+          <div class="rail v"></div>
+          <span class="hub">MCP</span>
+          <span class="packet" id="packet"></span>
+        </div>
+        <div class="proxy-row">
+          <div class="pane">
+            <header aria-hidden="true"><i></i><i></i><i></i><b>Mobile Debug Proxy</b></header>
+            <div class="traffic" id="traffic"></div>
+          </div>
+          <div class="device" aria-hidden="true"><div class="scr" id="screen"></div></div>
+        </div>
+        <button class="demo-replay" id="replay" type="button" hidden>↻</button>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" id="loop">
+    <div class="wrap">
+      <h2>Toute la boucle de débogage, sous forme d’outils.</h2>
+      <p class="intro">Le serveur MCP couvre chaque étape que vous feriez sinon à la souris. Votre assistant les enchaîne ; vous décrivez le résultat voulu.</p>
+      <ol class="loop">
+        <li><h3>Connecter</h3><p>Vérifie que le proxy tourne et guide la configuration du téléphone, du simulateur ou de l’émulateur, avec l’adresse réelle de votre ordinateur.</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
+        <li><h3>Observer</h3><p>Vous naviguez dans l’app. L’assistant attend l’appel qui compte, filtré par hôte, statut ou texte.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>Lire</h3><p>En-têtes, corps décodés et temps de réponse pour chaque requête, plus une commande curl pour la rejouer.</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
+        <li><h3>Changer la réponse</h3><p>Transforme une vraie réponse en mock, ou en écrit une nouvelle. Le backend n’est jamais touché.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>Intercepter en direct</h3><p>Met en pause la prochaine requête ou réponse correspondante, la modifie puis la laisse passer, ou la bloque.</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
+        <li><h3>Cibler et nettoyer</h3><p>Épingle les API sur lesquelles vous travaillez, limite le déchiffrement HTTPS à celles-ci et supprime les règles qu’il a ajoutées.</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block roles" id="roles">
+    <div class="wrap">
+      <h2>Un proxy, trois métiers.</h2>
+      <p class="intro">Des demandes en langage courant qui se traduisent en travail réseau précis.</p>
+      <div class="role-grid">
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Développeurs</h3>
+          <p>Trouvez la requête à l’origine du bug sans quitter votre éditeur.</p>
+          <ul class="prompts"><li>Surveille l’appel de login pendant que je me connecte et dis-moi pourquoi il renvoie une 401.</li><li>Mocke GET /v1/profile avec un utilisateur sans avatar et un nom de 300 caractères.</li><li>Compare les en-têtes des requêtes iOS et Android vers /search.</li></ul>
+        </div>
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>QA</h3>
+          <p>Atteignez chaque état d’erreur sans attendre un build du backend.</p>
+          <ul class="prompts"><li>Renvoie une 500 sur /orders, puis une 429, puis une liste vide. Je vérifie chaque écran.</li><li>Dans la prochaine réponse, mets le total du panier à 0 et la devise en JPY.</li><li>Liste toutes les requêtes de cette session qui ont échoué ou pris plus de 2 secondes.</li></ul>
+        </div>
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>Sécurité</h3>
+          <p>Voyez ce qui sort réellement de l’appareil, sur les apps que vous êtes autorisé à tester.</p>
+          <ul class="prompts"><li>Liste tous les hôtes avec lesquels cette app a communiqué, et ceux qui ont reçu le token d’authentification.</li><li>Cherche des tokens, des adresses e-mail ou des numéros de carte dans les URL et les corps en clair.</li><li>Mets en pause la prochaine requête /orders, passe user_id à 42 et dis-moi si le serveur l’accepte.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="focus">
+    <div class="wrap">
+      <h2>Uniquement le trafic qui vous intéresse.</h2>
+      <p class="intro">Un téléphone actif communique avec des dizaines de services. Gardez votre attention, et votre déchiffrement, sur les vôtres.</p>
+      <div class="focus">
+        <dl class="points">
+          <div><dt>Épingler domaines et API</dt><dd>Ajoutez une étoile à un hôte, ou à un seul endpoint comme api.myshop.app/v2/orders. Les éléments épinglés restent en haut, et un clic suffit pour n’afficher qu’eux.</dd></div>
+          <div><dt>Regroupé par domaine</dt><dd>La barre latérale liste chaque hôte avec son nombre de requêtes en direct : un service nouveau ou bavard se repère tout de suite.</dd></div>
+          <div><dt>Ne déchiffrer que ce que vous choisissez</dt><dd>Activez le déchiffrement HTTPS domaine par domaine. Tout le reste passe chiffré et sans modification, si bien que les apps bancaires, les outils d’analytics et les SDK avec certificate pinning continuent de fonctionner.</dd></div>
+        </dl>
+        <div class="pane side" aria-hidden="true">
+          <header><i></i><i></i><i></i></header>
+          <ul>
+            <li class="plain"><span>All requests</span><span class="n">248</span></li>
+            <li class="plain sel"><span>Pinned only</span><span class="n">61</span></li>
+            <li class="title">PINNED</li>
+            <li><span class="star on">★</span><span class="host">api.myshop.app</span><span class="n">54</span><span class="tls on">TLS</span></li>
+            <li><span class="star on">★</span><span class="host">auth.myshop.app/v1/token</span><span class="n">7</span><span class="tls on">TLS</span></li>
+            <li class="title">DOMAINS</li>
+            <li><span class="star">☆</span><span class="host dim">analytics.example.net</span><span class="n">93</span><span class="tls">off</span></li>
+            <li><span class="star">☆</span><span class="host dim">bank-sdk.example.com</span><span class="n">12</span><span class="tls">off</span></li>
+            <li><span class="star">☆</span><span class="host">cdn.myshop.app</span><span class="n">71</span><span class="tls on">TLS</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="connect" style="padding-top:0">
+    <div class="wrap">
+      <h2>Connectez votre assistant en une ligne.</h2>
+      <p class="intro">Ouvrez le panneau MCP, cliquez sur Start, copiez la ligne correspondant à votre assistant. C’est tout.</p>
+      <div class="tabs" role="tablist" aria-label="AI assistant">
+        <button role="tab" id="c-cc" aria-controls="cp-cc" aria-selected="true">Claude Code</button>
+        <button role="tab" id="c-cu" aria-controls="cp-cu" aria-selected="false" tabindex="-1">Cursor</button>
+        <button role="tab" id="c-vs" aria-controls="cp-vs" aria-selected="false" tabindex="-1">VS Code</button>
+      </div>
+      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">Copier</button><pre>claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp</pre></div></div>
+      <div role="tabpanel" id="cp-cu" aria-labelledby="c-cu" hidden><div class="code"><button class="copy" type="button">Copier</button><pre>{
+  "mcpServers": {
+    "mobile-debug-proxy": { "url": "http://127.0.0.1:8900/mcp" }
+  }
+}</pre></div></div>
+      <div role="tabpanel" id="cp-vs" aria-labelledby="c-vs" hidden><div class="code"><button class="copy" type="button">Copier</button><pre>{
+  "servers": {
+    "mobile-debug-proxy": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
+  }
+}</pre></div></div>
+      <p class="connect-note">Aucune clé nécessaire : le serveur n’écoute que sur votre ordinateur et refuse les pages web. Si d’autres personnes utilisent cet ordinateur, activez une clé d’accès dans le panneau.</p>
+    </div>
+  </section>
+
+  <section class="block" id="features" style="padding-top:0">
+    <div class="wrap">
+      <h2>Et un proxy complet quand vous préférez la souris.</h2>
+      <dl class="does" style="margin-top:2.5rem">
+        <div><dt>Lire le HTTPS</dt><dd>Un certificat racine généré sur votre ordinateur signe chaque site à la volée. gzip, Brotli, deflate et zstd sont décodés, le JSON est mis en forme.</dd></div>
+        <div><dt>Map Local</dt><dd>Transformez n’importe quelle réponse en fichier et modifiez-la. L’app reçoit votre version à la requête suivante.</dd></div>
+        <div><dt>Points d’arrêt</dt><dd>Arrêtez une requête ou une réponse, modifiez l’URL, le statut, les en-têtes ou le corps, puis continuez ou annulez.</dd></div>
+        <div><dt>Téléphone configuré en une minute</dt><dd>Scannez un QR code pour récupérer le certificat. Aide pas à pas pour iPhone, Android, le simulateur et l’émulateur.</dd></div>
+        <div><dt>Natif et léger</dt><dd>Un seul binaire Rust avec une interface native. Pas d’Electron, et il reste rapide même avec des milliers de requêtes.</dd></div>
+        <div><dt>Privé par défaut</dt><dd>Trafic, règles et clés restent sur votre ordinateur. Les autres appareils du réseau ne peuvent jamais accéder à votre localhost.</dd></div>
+      </dl>
+      <figure class="shot" style="margin-inline:0">
+        <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
+      </figure>
+    </div>
+  </section>
+
+  <section class="block guide" id="setup">
+    <div class="wrap">
+      <h2>Connectez votre appareil.</h2>
+      <p class="intro">Chaque appareil a besoin de deux choses : envoyer son trafic au proxy, et faire confiance au certificat pour que le HTTPS soit lisible. Ou demandez simplement à votre assistant de vous guider.</p>
+      <div class="tabs" role="tablist" aria-label="Device">
+        <button role="tab" id="t-ios-sim" aria-controls="p-ios-sim" aria-selected="true">Simulateur iOS</button>
+        <button role="tab" id="t-android-emu" aria-controls="p-android-emu" aria-selected="false" tabindex="-1">Émulateur Android</button>
+        <button role="tab" id="t-iphone" aria-controls="p-iphone" aria-selected="false" tabindex="-1">iPhone ou iPad</button>
+        <button role="tab" id="t-android" aria-controls="p-android" aria-selected="false" tabindex="-1">Téléphone Android</button>
+        <button role="tab" id="t-flutter" aria-controls="p-flutter" aria-selected="false" tabindex="-1">Flutter</button>
+      </div>
+
+      <div class="panel" id="p-ios-sim" role="tabpanel" aria-labelledby="t-ios-sim">
+        <ol class="steps">
+          <li><strong>Faire passer le Mac par le proxy</strong><p>Le simulateur utilise les réglages réseau du Mac. Dans Réglages Système › Réseau › Wi-Fi › Détails › Proxys, activez Proxy web (HTTP) et Proxy web sécurisé (HTTPS) avec le serveur <code>127.0.0.1</code> et le port <code>8899</code>. Ou exécutez :</p>
+            <div class="code"><button class="copy" type="button">Copier</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
+          <li><strong>Installer le certificat</strong><p>Démarrez le simulateur, ouvrez Device setup dans l’app et cliquez sur Install certificate in running simulators. Ou exécutez :</p>
+            <div class="code"><button class="copy" type="button">Copier</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
+          <li><strong>Ouvrir un site HTTPS dans Safari</strong><p>Il apparaît dans la liste des requêtes.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Pensez à le désactiver ensuite</h3>
+          <p>Tant que le proxy du Mac est actif, tout son trafic passe par l’app. Quand vous avez terminé :</p>
+          <div class="code"><button class="copy" type="button">Copier</button><pre>networksetup -setwebproxystate Wi-Fi off &amp;&amp; networksetup -setsecurewebproxystate Wi-Fi off</pre></div>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-android-emu" role="tabpanel" aria-labelledby="t-android-emu" hidden>
+        <ol class="steps">
+          <li><strong>Configurer le proxy</strong><p>L’émulateur accède à votre ordinateur via <code>10.0.2.2</code>. Dans ses paramètres Wi-Fi, réglez le proxy sur Manuel avec l’hôte <code>10.0.2.2</code> et le port <code>8899</code>. Ou lancez-le avec :</p>
+            <div class="code"><button class="copy" type="button">Copier</button><pre>emulator -avd &lt;your_avd&gt; -http-proxy http://127.0.0.1:8899</pre></div></li>
+          <li><strong>Télécharger le certificat</strong><p>Ouvrez <code>http://cert.debugproxy/</code> dans Chrome sur l’émulateur et touchez le lien de téléchargement.</p></li>
+          <li><strong>L’installer</strong><p>Paramètres › Sécurité › Chiffrement et identifiants › Installer un certificat › Certificat CA, puis choisissez le fichier.</p></li>
+          <li><strong>Faire confiance au certificat dans votre app</strong><p>Ajoutez à votre build de debug la configuration de sécurité réseau indiquée ici.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Les apps Android et les certificats utilisateur</h3>
+          <p>Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Enregistrez ceci sous <code>res/xml/network_security_config.xml</code> et faites pointer <code>android:networkSecurityConfig</code> dessus. Cela ne s’applique qu’aux builds de debug.</p>
+          <div class="code"><button class="copy" type="button">Copier</button><pre>&lt;network-security-config&gt;
+  &lt;debug-overrides&gt;
+    &lt;trust-anchors&gt;
+      &lt;certificates src="user" /&gt;
+    &lt;/trust-anchors&gt;
+  &lt;/debug-overrides&gt;
+&lt;/network-security-config&gt;</pre></div>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-iphone" role="tabpanel" aria-labelledby="t-iphone" hidden>
+        <ol class="steps">
+          <li><strong>Activer le mode réseau</strong><p>Dans l’app, ouvrez Device setup et cochez Let devices on this network use the proxy. Notez le serveur et le port affichés.</p></li>
+          <li><strong>Configurer le proxy</strong><p>Sur l’iPhone, connecté au même Wi-Fi : Réglages › Wi-Fi › ⓘ › Configurer le proxy › Manuel. Saisissez le serveur et le port.</p></li>
+          <li><strong>Télécharger le certificat</strong><p>Scannez le QR code de Device setup avec l’app Appareil photo, ou ouvrez <code>http://&lt;server&gt;:8899/</code> dans Safari, puis touchez Autoriser.</p></li>
+          <li><strong>Installer le profil</strong><p>Réglages › Général › VPN et gestion de l’appareil › Mobile Debug Proxy Root CA › Installer.</p></li>
+          <li><strong>Lui faire confiance</strong><p>Réglages › Général › Informations › Réglages de confiance des certificats › activez Mobile Debug Proxy Root CA. Cette étape passe facilement inaperçue.</p></li>
+        </ol>
+        <aside class="note"><h3>Impossible de se connecter ?</h3><p>Vérifiez que le téléphone et l’ordinateur sont sur le même Wi-Fi, et autorisez les connexions entrantes si macOS le demande. Les réseaux de bureau et de café empêchent souvent les appareils de communiquer entre eux : essayez alors un partage de connexion depuis le téléphone. Désactivez le proxy du téléphone quand vous avez terminé.</p></aside>
+      </div>
+
+      <div class="panel" id="p-android" role="tabpanel" aria-labelledby="t-android" hidden>
+        <ol class="steps">
+          <li><strong>Activer le mode réseau</strong><p>Dans l’app, ouvrez Device setup et cochez Let devices on this network use the proxy. Notez le serveur et le port.</p></li>
+          <li><strong>Configurer le proxy</strong><p>Sur le téléphone, connecté au même Wi-Fi : Paramètres › Réseau et Internet › Internet › votre réseau › Modifier › Options avancées › Proxy › Manuel.</p></li>
+          <li><strong>Télécharger le certificat</strong><p>Scannez le QR code, ou ouvrez <code>http://&lt;server&gt;:8899/</code> dans Chrome, puis touchez le lien de téléchargement.</p></li>
+          <li><strong>L’installer</strong><p>Paramètres › Sécurité › Chiffrement et identifiants › Installer un certificat › Certificat CA. À partir d’Android 11, ouvrir le fichier depuis le navigateur ne suffit pas.</p></li>
+          <li><strong>Faire confiance au certificat dans votre app</strong><p>Ajoutez à votre build de debug la configuration de sécurité réseau de l’onglet Émulateur Android.</p></li>
+        </ol>
+        <aside class="note"><h3>Le navigateur fonctionne, mais pas l’app ?</h3><p>C’est la règle d’Android 7+ sur les certificats utilisateur : Chrome les accepte, votre app seulement avec la configuration de sécurité réseau. Aucun proxy de débogage ne peut lire le trafic des apps qui épinglent leurs certificats.</p></aside>
+      </div>
+
+      <div class="panel" id="p-flutter" role="tabpanel" aria-labelledby="t-flutter" hidden>
+        <ol class="steps">
+          <li><strong>Configurez d’abord l’appareil</strong><p>Suivez l’onglet correspondant à votre simulateur, émulateur ou téléphone.</p></li>
+          <li><strong>Faire passer Dart par le proxy</strong><p>Le <code>HttpClient</code> de Dart (utilisé par <code>package:http</code> et <code>dio</code>) ignore le proxy de l’appareil. Ajoutez cette surcharge pour les builds de debug.</p></li>
+          <li><strong>Lancer l’app</strong><p>Ses requêtes apparaissent dans la liste.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Surcharge du proxy, en debug uniquement</h3>
+          <div class="code"><button class="copy" type="button">Copier</button><pre>class DebugProxy extends HttpOverrides {
+  DebugProxy(this.address);
+  final String address; // '192.168.1.20:8899' or '10.0.2.2:8899'
+
+  @override
+  HttpClient createHttpClient(SecurityContext? c) =>
+      super.createHttpClient(c)
+        ..findProxy = (_) => 'PROXY $address; DIRECT'
+        ..badCertificateCallback = (_, __, ___) => kDebugMode;
+}
+
+// in main():
+if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="download">
+    <div class="wrap">
+      <h2>Téléchargez-le, ou compilez-le vous-même.</h2>
+      <p class="intro">Les installeurs pour macOS (Apple Silicon et Intel) et Windows sont joints à chaque release. Ils ne sont pas encore signés : sur macOS, ouvrez l’app la première fois via clic droit › Ouvrir ; sur Windows, choisissez Informations complémentaires › Exécuter quand même.</p>
+      <div class="dl">
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
+        </div>
+        <div>
+          <h3>Ou compilez depuis les sources</h3>
+          <p>Nécessite Rust 1.97 ou plus récent. Le proxy démarre sur <code>127.0.0.1:8899</code>.</p>
+          <div class="code"><button class="copy" type="button">Copier</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git
+cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block faq" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <h2>Questions.</h2>
+      <div style="margin-top:2rem">
+        <details><summary>Est-ce gratuit ?</summary><p>Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante.</p></details>
+        <details><summary>Quels assistants IA sont compatibles ?</summary><p>Tout assistant qui prend en charge MCP via HTTP : Claude Code, Cursor, VS Code (mode agent de Copilot) et Claude Desktop disposent de configurations prêtes à l’emploi dans l’app.</p></details>
+        <details><summary>Mon trafic quitte-t-il mon ordinateur ?</summary><p>L’app n’envoie rien nulle part. Votre assistant IA ne lit que ce qu’il demande au proxy, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant : épinglez et déchiffrez donc uniquement les services sur lesquels vous travaillez.</p></details>
+        <details><summary>Pourquoi le trafic de mon app Flutter n’apparaît-il pas ?</summary><p>Le HttpClient de Dart ignore le réglage de proxy de l’appareil. Définissez <code>HttpOverrides.global</code> dans les builds de debug, comme indiqué dans l’onglet Flutter.</p></details>
+        <details><summary>Pourquoi mon app Android échoue-t-elle en HTTPS alors que Chrome fonctionne ?</summary><p>Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Ajoutez la configuration de sécurité réseau de l’onglet Émulateur Android.</p></details>
+        <details><summary>Peut-il lire le trafic des apps qui utilisent le certificate pinning ?</summary><p>Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement.</p></details>
+        <details><summary>Est-il sûr d’installer le certificat sur mon téléphone ?</summary><p>Le certificat est propre à votre ordinateur et sa clé privée ne le quitte jamais. Supprimez-le des appareils sur lesquels vous ne testez plus.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Mobile Debug Proxy</a>
+    <span>Open source sous MIT ou Apache-2.0.</span>
+    <a href="https://github.com/Ittipong/mobile-debug-proxy">Code source sur GitHub</a>
+    <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">Signaler un problème</a>
+    <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrez-moi un café" width="174" height="48" loading="lazy"></a>
+  </div>
+</footer>
+
+<script type="application/json" id="i18n">{"demo_user": "Fais échouer le paiement avec une 500 et dis-moi ce que l’app envoie.", "demo_ai_1": "J’attends la requête de paiement…", "demo_ai_2": "Je l’ai. L’app envoie le panier sans champ currency.", "demo_ai_3": "Le mock est actif. Touchez à nouveau Payer : vous aurez l’écran d’erreur 500.", "demo_done": "Terminé en 4 appels d’outils. Vous n’avez ouvert aucun menu.", "copy": "Copier", "copied": "Copié", "copy_fail": "Sélectionnez et copiez"}</script>
+<script>
+const T = JSON.parse(document.getElementById('i18n').textContent);
+
+// Tabs (ARIA tabs pattern; arrow keys move within each tab list).
+document.querySelectorAll('[role="tablist"]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const select = (tab, focus) => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+    });
+  });
+});
+
+// Copy buttons.
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = T.copied; }
+  catch { b.textContent = T.copy_fail; }
+  setTimeout(() => (b.textContent = T.copy), 1600);
+}));
+
+// Close the language menu when clicking elsewhere.
+document.addEventListener('click', e => {
+  document.querySelectorAll('details.lang[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+
+// Hero demo: an assistant drives the proxy through MCP.
+(() => {
+  const log = document.getElementById('log');
+  const traffic = document.getElementById('traffic');
+  const packet = document.getElementById('packet');
+  const screen = document.getElementById('screen');
+  const replay = document.getElementById('replay');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const H = 'api.myshop.app';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
+  const row = (m, tag, path, s, cls) => {
+    const r = el('div', 'row');
+    r.append(el('span', 'm', m));
+    const t = el('span', tag ? 'tag ' + tag.toLowerCase() : '', tag || '');
+    r.append(t, el('span', 'p', path), el('span', 's ' + cls, s));
+    return r;
+  };
+  const addRow = (...a) => { const r = row(...a); if (!still) r.classList.add('new'); traffic.append(r); while (traffic.children.length > 5) traffic.firstChild.remove(); return r; };
+  const say = (cls, text) => { const m = el('div', 'msg ' + cls, text); log.append(m); while (log.children.length > 9) log.firstChild.remove(); return m; };
+  const call = text => { const c = el('div', 'call', text); log.append(c); while (log.children.length > 9) log.firstChild.remove(); };
+  const fly = dir => { if (still) return; packet.className = 'packet'; void packet.offsetWidth; packet.className = 'packet ' + dir; };
+  let run = 0, visible = true;
+  const wait = ms => new Promise((ok, no) => {
+    const id = run;
+    const tick = () => (id !== run ? no() : visible && !document.hidden ? setTimeout(ok, ms) : setTimeout(tick, 400));
+    tick();
+  });
+  async function type(m, text) {
+    m.classList.add('caret');
+    for (let i = 1; i <= text.length; i++) { m.textContent = text.slice(0, i); await wait(i % 3 ? 22 : 34); }
+    m.classList.remove('caret');
+  }
+  function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
+  function finalState() {
+    reset();
+    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
+    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('ai', T.demo_ai_3);
+    addRow('GET', '', H + '/v2/cart', '200', 'ok');
+    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
+    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
+    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
+    screen.className = 'scr bad'; screen.textContent = '500';
+  }
+  async function play() {
+    const id = ++run;
+    reset();
+    try {
+      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
+      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
+      await wait(700);
+      await type(say('you', ''), T.demo_user);
+      await wait(500);
+      call('wait_for_request { host: "' + H + '" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(900);
+      addRow('GET', '', H + '/v2/cart', '200', 'ok');
+      await wait(700);
+      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
+      screen.className = 'scr good';
+      await wait(800);
+      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      await wait(600);
+      call('get_request { id: 42 }'); fly('go');
+      await wait(700); say('ai', T.demo_ai_2);
+      await wait(1300);
+      r.classList.remove('on');
+      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
+      await wait(800); say('ai', T.demo_ai_3);
+      await wait(1100);
+      screen.className = 'scr';
+      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
+      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(900);
+      say('done', T.demo_done);
+      await wait(5200);
+      if (id === run) play();
+    } catch { /* a newer run took over */ }
+  }
+  if (still) { finalState(); return; }
+  new IntersectionObserver(es => es.forEach(e => (visible = e.isIntersecting)), { threshold: .15 }).observe(log);
+  replay.hidden = false; replay.textContent = '↻'; replay.setAttribute('aria-label', 'Replay');
+  replay.addEventListener('click', () => play());
+  play();
+})();
+</script>
+</body>
+</html>

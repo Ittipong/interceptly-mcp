@@ -1,4 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ittipong.github.io/mobile-debug-proxy/</loc><lastmod>2026-12-02</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/th/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/zh-CN/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/pt-BR/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/vi/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
+  <url>
+    <loc>https://ittipong.github.io/mobile-debug-proxy/id/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/"/>
+  </url>
 </urlset>

@@ -1,65 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mobile Debug Proxy: free HTTP/HTTPS debugging proxy for iOS, Android and Flutter</title>
-<meta name="description" content="Open-source HTTP and HTTPS debugging proxy for mobile developers. See every request from an iPhone, Android phone, simulator or emulator, mock API responses with Map Local, and edit traffic with breakpoints. Native app for macOS and Windows, built in Rust.">
-<meta name="keywords" content="mobile debug proxy, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, mcp server, ai debugging, claude code, cursor, rust">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mobile Debug Proxy: AI-driven HTTP/HTTPS debugging proxy for iOS, Android and Flutter</title>
+<meta name="description" content="Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS and Windows.">
+<meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/">
+<link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
+<link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/">
+<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
+<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
+<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/">
+<link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
+<link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/">
+<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
+<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
+<link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/">
+<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/mobile-debug-proxy/">
 <meta name="theme-color" content="#14123A">
-
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
-<meta property="og:title" content="Mobile Debug Proxy: see every request your mobile app makes">
-<meta property="og:description" content="Free, open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers. Map Local, breakpoints, QR-code phone setup.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Mobile Debug Proxy: debug your app&#x27;s network by asking">
+<meta property="og:description" content="An open-source HTTPS debugging proxy for iOS, Android and Flutter that your AI assistant can drive through MCP.">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg">
-<meta property="og:image:alt" content="Mobile Debug Proxy window listing HTTPS requests with a pretty-printed JSON response">
 <meta name="twitter:card" content="summary_large_image">
-
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Mobile Debug Proxy",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "macOS, Windows",
-  "description": "Open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, with Map Local and breakpoints.",
-  "url": "https://ittipong.github.io/mobile-debug-proxy/",
-  "downloadUrl": "https://github.com/Ittipong/mobile-debug-proxy/releases/latest",
-  "image": "https://ittipong.github.io/mobile-debug-proxy/icon-512.png",
-  "screenshot": "https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg",
-  "license": "https://github.com/Ittipong/mobile-debug-proxy#license",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"en","description":"Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS and Windows.","url":"https://ittipong.github.io/mobile-debug-proxy/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type": "Question", "name": "Is Mobile Debug Proxy free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is open source under the MIT or Apache-2.0 license, with no account and no paid tier."}},
-    {"@type": "Question", "name": "Why doesn't my Flutter app's traffic show up?", "acceptedAnswer": {"@type": "Answer", "text": "Dart's HttpClient ignores the device proxy setting. Set HttpOverrides.global in debug builds so it uses the proxy, as shown in the setup guide."}},
-    {"@type": "Question", "name": "Why does my Android app fail over HTTPS while Chrome works?", "acceptedAnswer": {"@type": "Answer", "text": "Since Android 7, apps ignore user-installed certificates unless they opt in. Add a network_security_config.xml with debug-overrides that trusts user certificates."}},
-    {"@type": "Question", "name": "Can it read traffic from apps that use certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app."}},
-    {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Captured traffic, rules and the root certificate stay on your computer. If you connect an AI assistant through MCP, it sees what you let it read."}},
-    {"@type": "Question", "name": "How do I connect Claude Code or Cursor?", "acceptedAnswer": {"@type": "Answer", "text": "Click MCP in the toolbar, then Start. Pick your assistant, copy the configuration it shows (it includes a private access key) and paste it where the panel says. The server only accepts connections from your own computer."}}
-  ]
-}
-</script>
-
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier."}}, {"@type": "Question", "name": "Which AI assistants work with it?", "acceptedAnswer": {"@type": "Answer", "text": "Any assistant that supports MCP over HTTP: Claude Code, Cursor, VS Code (Copilot agent mode) and Claude Desktop have ready-made setups in the app."}}, {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "The app sends nothing anywhere. Your AI assistant reads only what it asks the proxy for, and whatever it reads goes to that assistant's model provider, so pin and decrypt only the services you're working on."}}, {"@type": "Question", "name": "Why doesn't my Flutter app's traffic show up?", "acceptedAnswer": {"@type": "Answer", "text": "Dart's HttpClient ignores the device proxy setting. Set HttpOverrides.global in debug builds, as shown in the Flutter tab."}}, {"@type": "Question", "name": "Why does my Android app fail over HTTPS while Chrome works?", "acceptedAnswer": {"@type": "Answer", "text": "Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab."}}, {"@type": "Question", "name": "Can it read apps that use certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pinned apps reject any certificate they don't expect. Leave their domains out of decryption and they keep working normally."}}, {"@type": "Question", "name": "Is it safe to install the certificate on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "The certificate is unique to your computer and its private key never leaves it. Remove it from devices you no longer test on."}}]}</script>
 <style>
 :root {
   --night: #14123A;
+  --deep: #0F0D2E;
   --panel: #1E1B4B;
   --line: #312E81;
   --signal: #22D3EE;
@@ -71,183 +53,256 @@
   --soft: #A5B4FC;
   --ok: #4ADE80;
   --warn: #FB923C;
-  --display: "Bricolage Grotesque", system-ui, sans-serif;
-  --body: "IBM Plex Sans", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --err: #F87171;
+  --gold: #FBBF24;
+  --script: "IBM Plex Sans";
+  --display: "Bricolage Grotesque", var(--script), system-ui, sans-serif;
+  --body: "IBM Plex Sans", var(--script), system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --measure: 38rem;
+  --head-lh: 1.05;
 }
+:lang(th) { --script: "IBM Plex Sans Thai"; --head-lh: 1.3; }
+:lang(ja) { --script: "Hiragino Sans", "Yu Gothic", "Noto Sans JP"; --head-lh: 1.25; }
+:lang(ko) { --script: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR"; --head-lh: 1.25; }
+:lang(zh-CN) { --script: "PingFang SC", "Microsoft YaHei", "Noto Sans SC"; --head-lh: 1.25; }
+:lang(vi) { --head-lh: 1.2; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  margin: 0;
-  background: var(--night);
-  color: var(--text);
-  font: 400 1.0625rem/1.6 var(--body);
-  -webkit-font-smoothing: antialiased;
+  margin: 0; background: var(--night); color: var(--text);
+  font: 400 1.0625rem/1.65 var(--body); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 a { color: var(--signal); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-img { max-width: 100%; display: block; }
-code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
-.wrap { width: min(72rem, 100% - 3rem); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
+img, svg { max-width: 100%; display: block; }
+code, pre, kbd { font-family: var(--mono); font-size: .9em; }
+:not(pre) > code { overflow-wrap: anywhere; }
+.wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999px; }
-.skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 20; }
+h1, h2, h3 { font-family: var(--display); line-height: var(--head-lh); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+:lang(th) h1, :lang(th) h2, :lang(ja) h1, :lang(ko) h1, :lang(zh-CN) h1 { letter-spacing: 0; }
+h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 800; max-width: 22ch; }
+p { text-wrap: pretty; }
+:lang(ja) h2, :lang(ko) h2, :lang(zh-CN) h2 { max-width: 18em; }
+.intro { color: var(--soft); max-width: var(--measure); margin: 1rem 0 3rem; font-size: 1.125rem; }
+section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 
 /* Header */
-.top { padding: 1.25rem 0; }
+.top { padding: 1rem 0; position: relative; z-index: 5; }
 .top .wrap { display: flex; align-items: center; gap: 1rem; }
-.brand { display: flex; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; font: 700 1.1rem var(--display); }
-.brand img { width: 36px; height: 36px; }
-.top nav { margin-left: auto; display: flex; gap: 1.5rem; }
-.top nav a { color: var(--soft); text-decoration: none; font-weight: 500; }
-.top nav a:hover { color: var(--text); }
-@media (max-width: 640px) { .top nav a:not(.gh) { display: none; } }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font: 700 1.1rem var(--display); white-space: nowrap; }
+.brand img { width: 34px; height: 34px; }
+.top nav { margin-left: auto; display: flex; align-items: center; gap: 1.4rem; }
+.top nav > a { color: var(--soft); text-decoration: none; font-weight: 500; }
+.top nav > a:hover { color: var(--text); }
+@media (max-width: 900px) { .top nav > a:not(.gh) { display: none; } }
+@media (max-width: 480px) { .top nav > a.gh { display: none; } .brand { font-size: 1rem; } }
+.lang { position: relative; }
+.lang summary {
+  list-style: none; cursor: pointer; color: var(--soft); font-weight: 500;
+  display: flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .25rem;
+}
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:hover { color: var(--text); }
+.lang ul {
+  position: absolute; right: 0; top: 100%; margin: .25rem 0 0; padding: .4rem; list-style: none;
+  background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 20px 40px rgba(5,4,30,.6);
+  min-width: 12rem; max-height: 70vh; overflow: auto;
+}
+.lang li a { display: block; padding: .55rem .8rem; border-radius: 8px; color: var(--text); text-decoration: none; }
+.lang li a:hover, .lang li a[aria-current] { background: rgba(34,211,238,.12); }
+.lang li a[aria-current] { color: var(--signal); }
 
-/* Hero */
-.hero { padding: 4rem 0 5rem; }
-.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3.5rem; align-items: center; }
-@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
-h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
-h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); font-weight: 800; }
-.lede { font-size: 1.25rem; color: var(--soft); max-width: var(--measure); margin: 1.5rem 0 2rem; }
+/* Buttons */
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .btn {
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .85rem 1.4rem; border-radius: 12px;
-  font: 600 1rem var(--body); text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px;
+  padding: .8rem 1.35rem; border-radius: 12px; font: 600 1rem var(--body); text-decoration: none; text-align: center;
 }
 .btn-primary { background: linear-gradient(135deg, var(--signal), var(--blue) 55%, var(--violet)); color: #fff; }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-ghost { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
 .btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--soft); }
-.fine { margin-top: 1.25rem; color: var(--soft); font-size: .95rem; }
+@media (max-width: 520px) { .actions .btn { flex: 1 1 100%; } }
 
-/* Hero stage: a phone feeding a live request list */
-.stage { display: grid; grid-template-columns: auto auto 1fr; align-items: center; }
-.phone {
-  width: 128px; height: 236px; border-radius: 28px;
-  border: 6px solid #fff; position: relative;
-  background: linear-gradient(160deg, rgba(34,211,238,.25), rgba(124,58,237,.25));
-  box-shadow: 0 20px 50px rgba(5, 4, 30, .5);
+/* Hero */
+.hero { padding: clamp(1.5rem, 5vw, 3.5rem) 0 clamp(3rem, 8vw, 5.5rem); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+@media (max-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+.lede { font-size: clamp(1.08rem, 2.2vw, 1.25rem); color: var(--soft); max-width: var(--measure); margin: 1.4rem 0 2rem; }
+.fine { margin-top: 1.2rem; color: var(--soft); font-size: .95rem; }
+
+/* Demo: chat → MCP → proxy → phone */
+.demo { position: relative; display: grid; gap: 0; }
+.pane { background: var(--panel); border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px rgba(5,4,30,.55); overflow: hidden; }
+.pane > header { display: flex; align-items: center; gap: .45rem; padding: .6rem .85rem; background: #191640; font: 600 .78rem var(--body); color: var(--soft); }
+.pane > header i { width: 9px; height: 9px; border-radius: 50%; background: #3f3a85; }
+.pane > header b { margin-left: .35rem; font-weight: 600; }
+.chat .log { padding: .9rem; display: flex; flex-direction: column; justify-content: flex-end; gap: .55rem; height: 15.5rem; overflow: hidden; font-size: .92rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.2rem); mask-image: linear-gradient(to bottom, transparent 0, #000 2.2rem); }
+.chat .log > * { flex: none; }
+.msg.you { align-self: flex-end; } .msg.ai, .call, .msg.done { align-self: flex-start; }
+@media (max-width: 560px) { .chat .log { height: 17rem; font-size: .88rem; } }
+.msg { max-width: 92%; padding: .5rem .75rem; border-radius: 12px; line-height: 1.45; }
+.msg.you { justify-self: end; background: linear-gradient(135deg, rgba(59,130,246,.35), rgba(124,58,237,.35)); border-bottom-right-radius: 4px; }
+.msg.ai { background: #262257; border-bottom-left-radius: 4px; }
+.msg.done { background: transparent; color: var(--ok); padding-left: 0; font-weight: 500; }
+.call { justify-self: start; font: 400 .78rem/1.4 var(--mono); color: var(--signal); background: rgba(34,211,238,.08); box-shadow: inset 0 0 0 1px rgba(34,211,238,.35); border-radius: 8px; padding: .3rem .55rem; overflow-wrap: anywhere; }
+.call::before { content: "→ "; color: var(--soft); }
+.caret::after { content: ""; display: inline-block; width: .5ch; height: 1em; margin-left: 1px; vertical-align: -2px; background: var(--text); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.link { position: relative; height: 54px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.link .rail { height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+.link .rail.v { width: 2px; height: 100%; justify-self: center; background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); grid-column: 1 / -1; grid-row: 1; }
+.link .hub {
+  grid-column: 2; grid-row: 1; z-index: 1; font: 600 .72rem var(--mono); letter-spacing: .04em; color: var(--night);
+  background: var(--signal); padding: .25rem .6rem; border-radius: 999px; box-shadow: 0 0 0 6px rgba(34,211,238,.12);
 }
-.phone::before { content: ""; position: absolute; top: 10px; left: 50%; width: 36px; height: 6px; margin-left: -18px; border-radius: 3px; background: #fff; }
-.phone span { position: absolute; left: 16px; right: 16px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.55); }
-.phone span:nth-child(1) { top: 44px; right: 40px; }
-.phone span:nth-child(2) { top: 66px; }
-.phone span:nth-child(3) { top: 88px; right: 28px; }
-.phone span:nth-child(4) { top: 150px; height: 46px; border-radius: 10px; background: rgba(255,255,255,.3); }
-.wire { height: 3px; width: 56px; background: repeating-linear-gradient(90deg, var(--signal) 0 8px, transparent 8px 14px); align-self: center; }
-.traffic {
-  background: var(--panel); border-radius: 16px; overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line), 0 30px 60px rgba(5, 4, 30, .55);
-  font: 400 .82rem/1 var(--mono);
-}
-.traffic header { display: flex; gap: .4rem; padding: .7rem .9rem; background: #191640; }
-.traffic header i { width: 10px; height: 10px; border-radius: 50%; background: #3f3a85; }
-.row { display: grid; grid-template-columns: 3.2rem 3rem 1fr 3.4rem; gap: .6rem; align-items: center; padding: .62rem .9rem; border-top: 1px solid #262257; }
+.packet { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 14px var(--signal); opacity: 0; }
+.packet.go { animation: travel .7s ease-in forwards; }
+.packet.back { background: var(--ok); box-shadow: 0 0 14px var(--ok); animation: travel-up .7s ease-in forwards; }
+@keyframes travel { 0% { top: 0; opacity: 1; } 100% { top: 44px; opacity: 0; } }
+@keyframes travel-up { 0% { top: 44px; opacity: 1; } 100% { top: 0; opacity: 0; } }
+.proxy-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 1rem; align-items: center; }
+@media (max-width: 560px) { .proxy-row { grid-template-columns: minmax(0, 1fr); } .device { display: none; } }
+.traffic { font: 400 .8rem/1 var(--mono); height: 11.6rem; overflow: hidden; }
+.row { display: grid; grid-template-columns: 3rem 2.8rem minmax(0, 1fr) 2.6rem; gap: .5rem; align-items: center; padding: .58rem .85rem; border-top: 1px solid #262257; transition: background .3s; }
 .row .m { font-weight: 600; }
 .row .p { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .s { text-align: right; font-weight: 600; }
-.s.ok { color: var(--ok); } .s.err { color: var(--warn); } .s.wait { color: #c084fc; }
-.tag { font: 700 .62rem var(--body); padding: .2rem .35rem; border-radius: 4px; color: #fff; justify-self: start; }
-.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); }
-.row.on { background: rgba(59,130,246,.18); }
-@media (prefers-reduced-motion: no-preference) {
-  .traffic .row { opacity: 0; transform: translateX(-14px); animation: arrive .45s ease-out forwards; }
-  .traffic .row:nth-child(2) { animation-delay: .5s; }
-  .traffic .row:nth-child(3) { animation-delay: 1.0s; }
-  .traffic .row:nth-child(4) { animation-delay: 1.5s; }
-  .traffic .row:nth-child(5) { animation-delay: 2.0s; }
-  .traffic .row:nth-child(6) { animation-delay: 2.5s; }
-  .wire { animation: flow 1s linear infinite; animation-iteration-count: 4; }
+.s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
+.tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.row.on { background: rgba(59,130,246,.2); }
+.row.new { animation: arrive .4s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
+.device { width: 70px; height: 132px; border-radius: 18px; border: 4px solid #fff; position: relative; justify-self: center;
+  background: linear-gradient(160deg, rgba(34,211,238,.25), rgba(124,58,237,.25)); box-shadow: 0 16px 40px rgba(5,4,30,.5); }
+.device::before { content: ""; position: absolute; top: 6px; left: 50%; width: 20px; height: 4px; margin-left: -10px; border-radius: 2px; background: #fff; }
+.device .scr { position: absolute; inset: 22px 8px 10px; border-radius: 6px; display: grid; place-items: center; font: 700 .7rem var(--mono); color: #fff; transition: background .3s; }
+.device .scr.bad { background: rgba(248,113,113,.55); }
+.device .scr.good { background: rgba(74,222,128,.35); }
+.demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
+.demo-replay:hover { color: var(--text); }
+
+/* Loop */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
+  border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.loop li { counter-increment: s; padding: 1.8rem 1.6rem 1.9rem; position: relative; box-shadow: inset -1px -1px 0 var(--line); }
+.loop li::before { content: counter(s); font: 800 .95rem var(--display); color: var(--night); background: var(--signal); width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 1rem; }
+.loop h3 { font-size: 1.3rem; }
+.loop p { color: var(--soft); margin: .45rem 0 .9rem; }
+.tools { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tools code { font-size: .74rem; color: var(--signal); background: rgba(34,211,238,.08); padding: .2rem .45rem; border-radius: 6px; }
+@media (max-width: 900px) { .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .loop { grid-template-columns: minmax(0, 1fr); } }
+
+/* Roles: light band for reading */
+.roles { background: var(--paper); color: var(--ink); }
+.roles .intro { color: #4338CA; }
+.role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
+@media (max-width: 900px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
+.role h3 { font-size: 1.6rem; display: flex; align-items: center; gap: .6rem; }
+.role h3 svg { flex: none; }
+.role > p { color: #3730A3; margin: .5rem 0 1.2rem; }
+.prompts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.prompts li { background: #fff; border-radius: 14px 14px 14px 4px; padding: .75rem .95rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; font-size: .98rem; line-height: 1.5; }
+.prompts li::before { content: "›"; color: var(--violet); font-weight: 700; margin-right: .45rem; }
+
+/* Focus */
+.focus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+@media (max-width: 860px) { .focus { grid-template-columns: minmax(0, 1fr); } }
+.points { margin: 0; display: grid; gap: 1.8rem; }
+.points dt { font: 700 1.3rem var(--display); }
+.points dd { margin: .4rem 0 0; color: var(--soft); max-width: 34rem; }
+.side { font-size: .86rem; }
+.side ul { list-style: none; margin: 0; padding: .3rem 0 .5rem; }
+.side li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto 2.4rem; gap: .4rem; align-items: center; padding: .42rem .8rem; }
+.side li.sel { background: rgba(59,130,246,.25); }
+.side li.title { display: block; font: 700 .68rem var(--body); letter-spacing: .06em; color: var(--soft); padding-top: .8rem; }
+.side li.plain { grid-template-columns: minmax(0, 1fr) auto; font-weight: 600; }
+.side .star { color: var(--soft); } .side .star.on { color: var(--gold); }
+.side .host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .host.dim { color: var(--soft); }
+.side .n { color: var(--soft); font-family: var(--mono); font-size: .78rem; }
+.side .tls { font: 600 .66rem var(--mono); text-align: center; border-radius: 4px; padding: .12rem 0; color: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+.side .tls.on { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(74,222,128,.45); }
+
+/* Connect */
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.tabs button {
+  font: 600 .98rem var(--body); color: var(--text); background: transparent; cursor: pointer; min-height: 44px;
+  border: 0; border-radius: 999px; padding: .55rem 1.1rem; box-shadow: inset 0 0 0 1.5px var(--line);
 }
-@keyframes arrive { to { opacity: 1; transform: none; } }
-@keyframes flow { from { background-position: 0 0; } to { background-position: 28px 0; } }
-@media (max-width: 520px) { .stage { grid-template-columns: 1fr; } .phone, .wire { display: none; } }
+.tabs button[aria-selected="true"] { background: var(--signal); color: var(--night); box-shadow: none; }
+[role="tabpanel"][hidden] { display: none; }
+.code {
+  position: relative; background: var(--deep); color: var(--text); border-radius: 12px;
+  padding: 1rem 4.6rem 1rem 1.1rem; margin: .75rem 0; overflow-x: auto; box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-overflow-scrolling: touch;
+}
+.code pre { margin: 0; white-space: pre; line-height: 1.55; font-size: .85rem; }
+.copy {
+  position: absolute; top: .45rem; right: .45rem; font: 600 .8rem var(--body); min-height: 34px;
+  color: var(--soft); background: var(--panel); border: 0; border-radius: 8px; padding: .3rem .65rem; cursor: pointer;
+}
+.copy:hover { color: #fff; }
+.connect-note { color: var(--soft); max-width: 44rem; margin-top: 1rem; font-size: .98rem; }
 
-/* Screenshot band */
-.shot { padding: 0 0 5rem; }
-.shot figure { margin: 0; }
-.shot img { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 80px rgba(5,4,30,.6); }
-.shot figcaption { color: var(--soft); font-size: .95rem; margin-top: 1rem; }
+/* Features */
+.does { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem 3rem; margin: 0; }
+@media (max-width: 900px) { .does { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .does { grid-template-columns: minmax(0, 1fr); } }
+.does dt { font: 700 1.2rem var(--display); }
+.does dd { margin: .45rem 0 0; color: var(--soft); }
+.shot { margin: 3.5rem 0 0; }
+.shot img { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 80px rgba(5,4,30,.6); width: 100%; height: auto; }
 
-/* Sections */
-section.block { padding: 5rem 0; }
-h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; max-width: 20ch; }
-.intro { color: var(--soft); max-width: var(--measure); margin: 1rem 0 3rem; font-size: 1.125rem; }
-
-/* What it does: a two-column definition list, not a card grid */
-.does { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.75rem 4rem; margin: 0; }
-@media (max-width: 760px) { .does { grid-template-columns: 1fr; } }
-.does dt { font: 700 1.3rem var(--display); display: flex; gap: .75rem; align-items: center; }
-.does dt svg { flex: none; }
-.does dd { margin: .6rem 0 0; color: var(--soft); max-width: 34rem; }
-.does .lead { grid-column: 1 / -1; padding: 2rem; border-radius: 20px; background: linear-gradient(135deg, rgba(34,211,238,.14), rgba(124,58,237,.18)); box-shadow: inset 0 0 0 1px var(--line); }
-.does .lead dt { font-size: 1.7rem; }
-
-/* Setup guide: light section for long reading */
+/* Setup guide */
 .guide { background: var(--paper); color: var(--ink); }
 .guide .intro { color: #4338CA; }
 .guide a { color: #4338CA; }
-.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
-.tabs button {
-  font: 600 1rem var(--body); color: var(--ink); background: #fff; cursor: pointer;
-  border: 0; border-radius: 999px; padding: .65rem 1.2rem; box-shadow: inset 0 0 0 1.5px #C7D2FE;
-}
-.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.panel { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; }
-@media (max-width: 860px) { .panel { grid-template-columns: 1fr; } }
-.panel[hidden] { display: none; }
-.panel > *, .install > *, .hero .wrap > * { min-width: 0; }
+.guide .tabs button { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px #C7D2FE; }
+.guide .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.panel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); }
+@media (max-width: 860px) { .panel { grid-template-columns: minmax(0, 1fr); } }
 .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
-.steps li { counter-increment: step; position: relative; padding: 0 0 1.6rem 3.25rem; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.5rem 3.1rem; }
 .steps li::before {
-  content: counter(step); position: absolute; left: 0; top: -.1rem;
-  width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center;
-  font: 700 1rem var(--display); color: #fff; background: linear-gradient(135deg, var(--blue), var(--violet));
+  content: counter(step); position: absolute; left: 0; top: -.1rem; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  display: grid; place-items: center; font: 700 1rem var(--display); color: #fff; background: linear-gradient(135deg, var(--blue), var(--violet));
 }
 .steps strong { display: block; font-size: 1.05rem; }
 .steps p { margin: .25rem 0 0; color: #3730A3; }
-.note { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; align-self: start; }
+.note { background: #fff; border-radius: 16px; padding: 1.4rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; align-self: start; min-width: 0; }
 .note h3 { font-size: 1.2rem; margin-bottom: .5rem; }
 .note p { margin: .5rem 0; color: #3730A3; }
-.code {
-  position: relative; background: var(--night); color: var(--text);
-  border-radius: 12px; padding: 1rem 4.5rem 1rem 1.1rem; margin: .75rem 0; overflow-x: auto;
-}
-.code pre { margin: 0; white-space: pre; line-height: 1.5; }
-.copy {
-  position: absolute; top: .5rem; right: .5rem; font: 600 .8rem var(--body);
-  color: var(--soft); background: var(--panel); border: 0; border-radius: 8px; padding: .35rem .6rem; cursor: pointer;
-}
-.copy:hover { color: #fff; }
 
-/* Install */
-.install { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-@media (max-width: 860px) { .install { grid-template-columns: 1fr; } }
-.install h3 { font-size: 1.25rem; margin-bottom: .5rem; }
-.downloads { margin: 0 0 3rem; }
-.from-source { font-size: 1.4rem; margin-bottom: 1.5rem; }
-.install p { color: var(--soft); margin: 0 0 .5rem; }
+/* Download */
+.dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+@media (max-width: 860px) { .dl { grid-template-columns: minmax(0, 1fr); } }
+.dl h3 { font-size: 1.3rem; margin-bottom: .4rem; }
+.dl p { color: var(--soft); margin: 0 0 .5rem; }
 
 /* FAQ */
-.faq details { border-top: 1px solid var(--line); padding: 1.25rem 0; max-width: 48rem; }
+.faq details { border-top: 1px solid var(--line); padding: 1.1rem 0; max-width: 50rem; }
 .faq details:last-child { border-bottom: 1px solid var(--line); }
-.faq summary { cursor: pointer; font: 700 1.2rem var(--display); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.faq summary { cursor: pointer; font: 700 1.15rem var(--display); line-height: 1.35; list-style: none; display: flex; justify-content: space-between; gap: 1rem; min-height: 44px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; color: var(--signal); font-size: 1.5rem; line-height: 1; }
 .faq details[open] summary::after { content: "−"; }
-.faq p { color: var(--soft); margin: .75rem 0 0; max-width: var(--measure); }
+.faq p { color: var(--soft); margin: .6rem 0 0; max-width: var(--measure); }
 
-footer { padding: 3rem 0 4rem; color: var(--soft); border-top: 1px solid var(--line); }
+footer { padding: 3rem 0 calc(3.5rem + env(safe-area-inset-bottom)); color: var(--soft); border-top: 1px solid var(--line); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
-footer .brand { font-size: 1rem; }
 footer .coffee { margin-left: auto; line-height: 0; }
-footer .coffee img { display: block; height: 44px; width: auto; }
+footer .coffee img { height: 44px; width: auto; }
+@media (max-width: 600px) { footer .coffee { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -255,12 +310,17 @@ footer .coffee img { display: block; height: 44px; width: auto; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">Mobile Debug Proxy</a>
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
     <nav aria-label="Main">
-      <a href="#features">Features</a>
+      <a href="#loop">AI loop</a>
+      <a href="#roles">Dev, QA, Security</a>
       <a href="#setup">Device setup</a>
-      <a href="#install">Install</a>
+      <a href="#download">Download</a>
       <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+      <details class="lang">
+        <summary aria-label="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>EN</summary>
+        <ul><li><a href="" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="th/" hreflang="th" lang="th">ไทย</a></li><li><a href="zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="es/" hreflang="es" lang="es">Español</a></li><li><a href="pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="id/" hreflang="id" lang="id">Bahasa Indonesia</a></li></ul>
+      </details>
     </nav>
   </div>
 </header>
@@ -269,100 +329,149 @@ footer .coffee img { display: block; height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>See what your mobile app sends.</h1>
-        <p class="lede">A free HTTP and HTTPS debugging proxy for iOS, Android and Flutter developers.
-          Watch every request from a phone or simulator, fake API responses, and pause traffic to edit it.</p>
+        <h1>Debug your app's network by asking.</h1>
+        <p class="lede">Mobile Debug Proxy is a free HTTPS debugging proxy for iOS, Android and Flutter with an MCP server built in. Tell Claude Code, Cursor or VS Code what you want to see or break. It watches the traffic, mocks the API and edits responses while you keep testing.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#install">Download for macOS or Windows</a>
-          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">View source on GitHub</a>
+          <a class="btn btn-primary" href="#download">Download for macOS or Windows</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Source on GitHub</a>
         </div>
-        <p class="fine">Open source, native, built in Rust. No account, no tracking.</p>
+        <p class="fine">Open source. Native, built in Rust. No account, nothing leaves your computer.</p>
       </div>
 
-      <div class="stage" aria-label="Example: requests from a phone appearing in the app">
-        <div class="phone" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        <div class="wire" aria-hidden="true"></div>
-        <div class="traffic" role="table" aria-label="Captured requests">
-          <header aria-hidden="true"><i></i><i></i><i></i></header>
-          <div class="row" role="row"><span class="m" role="cell">GET</span><span role="cell"></span><span class="p" role="cell">api.myshop.app/v2/products?page=1</span><span class="s ok" role="cell">200</span></div>
-          <div class="row" role="row"><span class="m" role="cell">POST</span><span role="cell"></span><span class="p" role="cell">api.myshop.app/v2/cart/items</span><span class="s ok" role="cell">201</span></div>
-          <div class="row" role="row"><span class="m" role="cell">GET</span><span class="tag map" role="cell">MAP</span><span class="p" role="cell">api.myshop.app/v2/me</span><span class="s ok" role="cell">200</span></div>
-          <div class="row on" role="row"><span class="m" role="cell">GET</span><span class="tag edit" role="cell">EDIT</span><span class="p" role="cell">api.myshop.app/v2/orders/8841</span><span class="s err" role="cell">500</span></div>
-          <div class="row" role="row"><span class="m" role="cell">GET</span><span role="cell"></span><span class="p" role="cell">cdn.myshop.app/img/banner@3x.webp</span><span class="s ok" role="cell">200</span></div>
+      <figure class="demo" aria-label="Example: an AI assistant controlling the proxy" style="margin:0">
+        <div class="pane chat">
+          <header aria-hidden="true"><i></i><i></i><i></i><b>Your AI assistant</b></header>
+          <div class="log" id="log" aria-live="off"></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="shot" aria-label="Screenshot">
-    <div class="wrap">
-      <figure>
-        <img src="screenshot.jpg" width="1362" height="836" loading="lazy"
-             alt="Mobile Debug Proxy on macOS: a list of captured HTTPS requests with status codes, and the selected request's JSON response pretty-printed on the right">
-        <figcaption>Decrypted HTTPS, decompressed bodies and pretty-printed JSON, captured in real time.</figcaption>
+        <div class="link" aria-hidden="true">
+          <div class="rail v"></div>
+          <span class="hub">MCP</span>
+          <span class="packet" id="packet"></span>
+        </div>
+        <div class="proxy-row">
+          <div class="pane">
+            <header aria-hidden="true"><i></i><i></i><i></i><b>Mobile Debug Proxy</b></header>
+            <div class="traffic" id="traffic"></div>
+          </div>
+          <div class="device" aria-hidden="true"><div class="scr" id="screen"></div></div>
+        </div>
+        <button class="demo-replay" id="replay" type="button" hidden>↻</button>
       </figure>
     </div>
   </section>
 
-  <section class="block" id="features">
+  <section class="block" id="loop">
     <div class="wrap">
-      <h2>Built for the way mobile apps break.</h2>
-      <p class="intro">Bugs in mobile apps often come down to one request: the wrong header, a slow
-        endpoint, an error the UI never shows. Mobile Debug Proxy puts that request in front of you.</p>
-      <dl class="does">
-        <div class="lead">
-          <dt><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Set up a phone in a minute</dt>
-          <dd>Turn on network mode, then scan a QR code to get the certificate. The app shows exactly
-            what to type into the phone's Wi-Fi settings, with steps for iPhone, Android, the Android
-            Emulator and the iOS Simulator. A single button installs the certificate in every running simulator.</dd>
+      <h2>The whole debugging loop, as tools.</h2>
+      <p class="intro">The MCP server covers every step you'd otherwise click through. Your assistant chains them; you describe the outcome.</p>
+      <ol class="loop">
+        <li><h3>Connect</h3><p>Checks the proxy is running and walks the phone, simulator or emulator through setup, with your computer's real address.</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
+        <li><h3>Watch</h3><p>You tap through the app. The assistant waits for the call that matters, filtered by host, status or text.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>Read</h3><p>Headers, decoded bodies and timing for any request, plus a curl command to replay it.</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
+        <li><h3>Change the answer</h3><p>Turns a real response into a mock, or writes a new one. The backend is never touched.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>Intercept live</h3><p>Pauses the next matching request or response, edits it and lets it through, or drops it.</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
+        <li><h3>Focus and clean up</h3><p>Pins the APIs you work on, limits HTTPS decryption to them, and removes the rules it added.</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block roles" id="roles">
+    <div class="wrap">
+      <h2>One proxy, three jobs.</h2>
+      <p class="intro">Plain-language prompts that turn into precise network work.</p>
+      <div class="role-grid">
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Developers</h3>
+          <p>Find the request behind the bug without leaving your editor.</p>
+          <ul class="prompts"><li>Watch the login call while I sign in and tell me why it returns 401.</li><li>Mock GET /v1/profile with a user who has no avatar and a 300-character name.</li><li>Compare the headers of the iOS and Android requests to /search.</li></ul>
         </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>Read HTTPS traffic</dt>
-          <dd>The app makes its own root certificate and signs a certificate for each site on the fly,
-            so devices that trust it show their encrypted traffic in full.</dd>
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>QA</h3>
+          <p>Reach every error state without waiting for a backend build.</p>
+          <ul class="prompts"><li>Return 500 from /orders, then 429, then an empty list. I'll check each screen.</li><li>Set the cart total to 0 and the currency to JPY in the next response.</li><li>List every request that failed or took over 2 seconds in this session.</li></ul>
         </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3H6a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2"/></svg>Bodies you can read</dt>
-          <dd>gzip, Brotli, deflate and zstd are decompressed. JSON is pretty-printed, and binary data
-            shows as a hex preview.</dd>
+        <div class="role">
+          <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>Security</h3>
+          <p>See what really leaves the device, on apps you are allowed to test.</p>
+          <ul class="prompts"><li>List every host this app talked to and which ones received the auth token.</li><li>Find tokens, emails or card numbers in URLs and plain-text bodies.</li><li>Pause the next /orders request, change user_id to 42, and tell me if the server allows it.</li></ul>
         </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>Mock an API with Map Local</dt>
-          <dd>Turn any captured response into a file on disk with one click. Edit the file, and your
-            app gets the new response on its next request, without a mock server or a backend change.</dd>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="focus">
+    <div class="wrap">
+      <h2>Only the traffic you care about.</h2>
+      <p class="intro">A busy phone talks to dozens of services. Keep your attention, and your decryption, on your own.</p>
+      <div class="focus">
+        <dl class="points">
+          <div><dt>Pin domains and APIs</dt><dd>Star a host, or a single endpoint like api.myshop.app/v2/orders. Pinned items stay on top, and one click shows only them.</dd></div>
+          <div><dt>Grouped by domain</dt><dd>The sidebar lists every host with a live request count, so a new or noisy service is easy to spot.</dd></div>
+          <div><dt>Decrypt only what you choose</dt><dd>Switch HTTPS decryption on per domain. Everything else passes through encrypted and untouched, so banking, analytics and pinned SDKs keep working.</dd></div>
+        </dl>
+        <div class="pane side" aria-hidden="true">
+          <header><i></i><i></i><i></i></header>
+          <ul>
+            <li class="plain"><span>All requests</span><span class="n">248</span></li>
+            <li class="plain sel"><span>Pinned only</span><span class="n">61</span></li>
+            <li class="title">PINNED</li>
+            <li><span class="star on">★</span><span class="host">api.myshop.app</span><span class="n">54</span><span class="tls on">TLS</span></li>
+            <li><span class="star on">★</span><span class="host">auth.myshop.app/v1/token</span><span class="n">7</span><span class="tls on">TLS</span></li>
+            <li class="title">DOMAINS</li>
+            <li><span class="star">☆</span><span class="host dim">analytics.example.net</span><span class="n">93</span><span class="tls">off</span></li>
+            <li><span class="star">☆</span><span class="host dim">bank-sdk.example.com</span><span class="n">12</span><span class="tls">off</span></li>
+            <li><span class="star">☆</span><span class="host">cdn.myshop.app</span><span class="n">71</span><span class="tls on">TLS</span></li>
+          </ul>
         </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>Pause and edit with breakpoints</dt>
-          <dd>Stop a request before it reaches the server, or a response before it reaches the app.
-            Change the URL, status, headers or body, then let it through, or abort it to test your
-            error handling.</dd>
-        </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>Let an AI assistant drive it</dt>
-          <dd>A built-in MCP server lets Claude Code, Cursor, VS Code or Claude Desktop watch requests
-            while you test, mock an endpoint, or pause and edit a response. Start it from the MCP
-            panel and paste one line into your assistant.</dd>
-        </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Native and light</dt>
-          <dd>One Rust binary with a native UI. No Electron, no browser tab, and it stays fast with
-            thousands of requests in the list.</dd>
-        </div>
-        <div>
-          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Private by default</dt>
-          <dd>Traffic, rules and keys stay on your computer. The proxy listens only on this computer
-            until you turn on network mode, and even then other devices can't reach your localhost.</dd>
-        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="connect" style="padding-top:0">
+    <div class="wrap">
+      <h2>Connect your assistant in one line.</h2>
+      <p class="intro">Open the MCP panel, press Start, copy the line for your assistant. That's all.</p>
+      <div class="tabs" role="tablist" aria-label="AI assistant">
+        <button role="tab" id="c-cc" aria-controls="cp-cc" aria-selected="true">Claude Code</button>
+        <button role="tab" id="c-cu" aria-controls="cp-cu" aria-selected="false" tabindex="-1">Cursor</button>
+        <button role="tab" id="c-vs" aria-controls="cp-vs" aria-selected="false" tabindex="-1">VS Code</button>
+      </div>
+      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">Copy</button><pre>claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp</pre></div></div>
+      <div role="tabpanel" id="cp-cu" aria-labelledby="c-cu" hidden><div class="code"><button class="copy" type="button">Copy</button><pre>{
+  "mcpServers": {
+    "mobile-debug-proxy": { "url": "http://127.0.0.1:8900/mcp" }
+  }
+}</pre></div></div>
+      <div role="tabpanel" id="cp-vs" aria-labelledby="c-vs" hidden><div class="code"><button class="copy" type="button">Copy</button><pre>{
+  "servers": {
+    "mobile-debug-proxy": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
+  }
+}</pre></div></div>
+      <p class="connect-note">No key needed: the server only listens on your computer and turns web pages away. If other people use this computer, switch on an access key in the panel.</p>
+    </div>
+  </section>
+
+  <section class="block" id="features" style="padding-top:0">
+    <div class="wrap">
+      <h2>And a complete proxy when you want the mouse.</h2>
+      <dl class="does" style="margin-top:2.5rem">
+        <div><dt>Read HTTPS</dt><dd>A root certificate made on your computer signs each site on the fly. gzip, Brotli, deflate and zstd are decoded, JSON is pretty-printed.</dd></div>
+        <div><dt>Map Local</dt><dd>Turn any response into a file and edit it. The app gets your version on the next request.</dd></div>
+        <div><dt>Breakpoints</dt><dd>Stop a request or response, change URL, status, headers or body, then continue or abort.</dd></div>
+        <div><dt>Phone setup in a minute</dt><dd>Scan a QR code for the certificate. Step-by-step help for iPhone, Android, the simulator and the emulator.</dd></div>
+        <div><dt>Native and light</dt><dd>One Rust binary with a native UI. No Electron, and it stays fast with thousands of requests.</dd></div>
+        <div><dt>Private by default</dt><dd>Traffic, rules and keys stay on your computer. Other devices on the network can never reach your localhost.</dd></div>
       </dl>
+      <figure class="shot" style="margin-inline:0">
+        <img src="screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
+      </figure>
     </div>
   </section>
 
   <section class="block guide" id="setup">
     <div class="wrap">
       <h2>Connect your device.</h2>
-      <p class="intro">Every device needs two things: send its traffic to the proxy, and trust the
-        certificate so HTTPS can be read. Pick yours.</p>
-
+      <p class="intro">Every device needs two things: send its traffic to the proxy, and trust the certificate so HTTPS can be read. Or just ask your assistant to walk you through it.</p>
       <div class="tabs" role="tablist" aria-label="Device">
         <button role="tab" id="t-ios-sim" aria-controls="p-ios-sim" aria-selected="true">iOS Simulator</button>
         <button role="tab" id="t-android-emu" aria-controls="p-android-emu" aria-selected="false" tabindex="-1">Android Emulator</button>
@@ -373,12 +482,9 @@ footer .coffee img { display: block; height: 44px; width: auto; }
 
       <div class="panel" id="p-ios-sim" role="tabpanel" aria-labelledby="t-ios-sim">
         <ol class="steps">
-          <li><strong>Point the Mac at the proxy</strong>
-            <p>The simulator uses the Mac's network settings. In System Settings › Network › Wi-Fi › Details › Proxies,
-              turn on Web proxy and Secure web proxy with server <code>127.0.0.1</code>, port <code>8899</code>. Or run:</p>
+          <li><strong>Point the Mac at the proxy</strong><p>The simulator uses the Mac's network settings. In System Settings › Network › Wi-Fi › Details › Proxies, turn on Web proxy and Secure web proxy with server <code>127.0.0.1</code>, port <code>8899</code>. Or run:</p>
             <div class="code"><button class="copy" type="button">Copy</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
-          <li><strong>Install the certificate</strong>
-            <p>Boot the simulator, open Device setup in the app and press Install certificate in running simulators. Or run:</p>
+          <li><strong>Install the certificate</strong><p>Boot the simulator, open Device setup in the app and press Install certificate in running simulators. Or run:</p>
             <div class="code"><button class="copy" type="button">Copy</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
           <li><strong>Open any HTTPS site in Safari</strong><p>It appears in the request list.</p></li>
         </ol>
@@ -391,9 +497,7 @@ footer .coffee img { display: block; height: 44px; width: auto; }
 
       <div class="panel" id="p-android-emu" role="tabpanel" aria-labelledby="t-android-emu" hidden>
         <ol class="steps">
-          <li><strong>Set the proxy</strong>
-            <p>The emulator reaches your computer at <code>10.0.2.2</code>. In the emulator's Wi-Fi network settings,
-              set Proxy to Manual with host <code>10.0.2.2</code>, port <code>8899</code>. Or start it with:</p>
+          <li><strong>Set the proxy</strong><p>The emulator reaches your computer at <code>10.0.2.2</code>. In its Wi-Fi settings, set Proxy to Manual with host <code>10.0.2.2</code>, port <code>8899</code>. Or start it with:</p>
             <div class="code"><button class="copy" type="button">Copy</button><pre>emulator -avd &lt;your_avd&gt; -http-proxy http://127.0.0.1:8899</pre></div></li>
           <li><strong>Download the certificate</strong><p>Open <code>http://cert.debugproxy/</code> in Chrome in the emulator and tap the download link.</p></li>
           <li><strong>Install it</strong><p>Settings › Security › Encryption &amp; credentials › Install a certificate › CA certificate, then choose the file.</p></li>
@@ -401,9 +505,7 @@ footer .coffee img { display: block; height: 44px; width: auto; }
         </ol>
         <aside class="note">
           <h3>Android apps and user certificates</h3>
-          <p>Since Android 7, apps ignore user-installed certificates unless they opt in. Save this as
-            <code>res/xml/network_security_config.xml</code> and point <code>android:networkSecurityConfig</code> at it.
-            It applies to debug builds only.</p>
+          <p>Since Android 7, apps ignore user-installed certificates unless they opt in. Save this as <code>res/xml/network_security_config.xml</code> and point <code>android:networkSecurityConfig</code> at it. It applies to debug builds only.</p>
           <div class="code"><button class="copy" type="button">Copy</button><pre>&lt;network-security-config&gt;
   &lt;debug-overrides&gt;
     &lt;trust-anchors&gt;
@@ -422,12 +524,7 @@ footer .coffee img { display: block; height: 44px; width: auto; }
           <li><strong>Install the profile</strong><p>Settings › General › VPN &amp; Device Management › Mobile Debug Proxy Root CA › Install.</p></li>
           <li><strong>Trust it</strong><p>Settings › General › About › Certificate Trust Settings › turn on Mobile Debug Proxy Root CA. This step is easy to miss.</p></li>
         </ol>
-        <aside class="note">
-          <h3>Can't connect?</h3>
-          <p>Check that the phone and computer are on the same Wi-Fi, and allow incoming connections if macOS asks.
-            Office and café networks often block devices from reaching each other, so try a phone hotspot.</p>
-          <p>Turn the phone's proxy off when you're done, or it loses internet while the app isn't running.</p>
-        </aside>
+        <aside class="note"><h3>Can't connect?</h3><p>Check that the phone and computer are on the same Wi-Fi, and allow incoming connections if macOS asks. Office and café networks often block devices from reaching each other, so try a phone hotspot. Turn the phone's proxy off when you're done.</p></aside>
       </div>
 
       <div class="panel" id="p-android" role="tabpanel" aria-labelledby="t-android" hidden>
@@ -438,12 +535,7 @@ footer .coffee img { display: block; height: 44px; width: auto; }
           <li><strong>Install it</strong><p>Settings › Security › Encryption &amp; credentials › Install a certificate › CA certificate. On Android 11 and later, opening the file from the browser isn't enough.</p></li>
           <li><strong>Let your app trust it</strong><p>Add the network security config from the Android Emulator tab to your debug build.</p></li>
         </ol>
-        <aside class="note">
-          <h3>Browser works, app doesn't?</h3>
-          <p>That's the Android 7+ rule about user certificates. Chrome accepts them, but your app only does
-            with the network security config.</p>
-          <p>Apps that pin their certificates can't be read by any debugging proxy.</p>
-        </aside>
+        <aside class="note"><h3>Browser works, app doesn't?</h3><p>That's the Android 7+ rule about user certificates: Chrome accepts them, your app only does with the network security config. Apps that pin their certificates can't be read by any debugging proxy.</p></aside>
       </div>
 
       <div class="panel" id="p-flutter" role="tabpanel" aria-labelledby="t-flutter" hidden>
@@ -472,48 +564,37 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
     </div>
   </section>
 
-  <section class="block" id="install">
+  <section class="block" id="download">
     <div class="wrap">
       <h2>Download, or build it yourself.</h2>
-      <p class="intro">Installers for macOS (Apple silicon and Intel) and Windows are attached to each
-        release. They aren't code-signed yet: on macOS open the app with right-click › Open the first
-        time; on Windows choose More info › Run anyway.</p>
-      <div class="actions downloads">
-        <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Download for macOS (.dmg)</a>
-        <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Download for Windows (.exe)</a>
-      </div>
-      <h3 class="from-source">Or build from source in three commands</h3>
-      <div class="install">
-        <div>
-          <h3>Get Rust</h3>
-          <p>Version 1.97 or newer. On Windows, install Visual Studio Build Tools first.</p>
-          <div class="code"><button class="copy" type="button">Copy</button><pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div>
+      <p class="intro">Installers for macOS (Apple silicon and Intel) and Windows are attached to each release. They aren't code-signed yet: on macOS, open the app with right-click › Open the first time; on Windows, choose More info › Run anyway.</p>
+      <div class="dl">
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
         </div>
         <div>
-          <h3>Get the code</h3>
-          <p>Clone the repository.</p>
-          <div class="code"><button class="copy" type="button">Copy</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git</pre></div>
-        </div>
-        <div>
-          <h3>Build and run</h3>
-          <p>The proxy starts on <code>127.0.0.1:8899</code>.</p>
-          <div class="code"><button class="copy" type="button">Copy</button><pre>cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+          <h3>Or build from source</h3>
+          <p>Needs Rust 1.97 or newer. The proxy starts on <code>127.0.0.1:8899</code>.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git
+cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="block faq" id="faq">
+  <section class="block faq" id="faq" style="padding-top:0">
     <div class="wrap">
       <h2>Questions.</h2>
-      <p class="intro">The things that most often trip people up.</p>
-      <details><summary>Is it free?</summary><p>Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier.</p></details>
-      <details><summary>Why doesn't my Flutter app's traffic show up?</summary><p>Dart's HttpClient ignores the device proxy setting. Set <code>HttpOverrides.global</code> in debug builds, as shown in the Flutter tab above.</p></details>
-      <details><summary>Why does my Android app fail over HTTPS while Chrome works?</summary><p>Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab.</p></details>
-      <details><summary>Can it read apps that use certificate pinning?</summary><p>No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app.</p></details>
-      <details><summary>Does my traffic leave my computer?</summary><p>No. Captured traffic, rules and the root certificate stay on your computer. If you connect an AI assistant through MCP, it sees what you let it read.</p></details>
-      <details><summary>How do I connect Claude Code or Cursor?</summary><p>Click MCP in the toolbar, then Start. Pick your assistant, copy the configuration it shows (it includes a private access key) and paste it where the panel says. The server only accepts connections from your own computer.</p></details>
-      <details><summary>Is it safe to install the certificate on my phone?</summary><p>The certificate is unique to your computer, and its private key never leaves it. Keep that key private, and remove the certificate from devices you no longer test on.</p></details>
+      <div style="margin-top:2rem">
+        <details><summary>Is it free?</summary><p>Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier.</p></details>
+        <details><summary>Which AI assistants work with it?</summary><p>Any assistant that supports MCP over HTTP: Claude Code, Cursor, VS Code (Copilot agent mode) and Claude Desktop have ready-made setups in the app.</p></details>
+        <details><summary>Does my traffic leave my computer?</summary><p>The app sends nothing anywhere. Your AI assistant reads only what it asks the proxy for, and whatever it reads goes to that assistant's model provider, so pin and decrypt only the services you're working on.</p></details>
+        <details><summary>Why doesn't my Flutter app's traffic show up?</summary><p>Dart's HttpClient ignores the device proxy setting. Set <code>HttpOverrides.global</code> in debug builds, as shown in the Flutter tab.</p></details>
+        <details><summary>Why does my Android app fail over HTTPS while Chrome works?</summary><p>Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab.</p></details>
+        <details><summary>Can it read apps that use certificate pinning?</summary><p>No. Pinned apps reject any certificate they don't expect. Leave their domains out of decryption and they keep working normally.</p></details>
+        <details><summary>Is it safe to install the certificate on my phone?</summary><p>The certificate is unique to your computer and its private key never leaves it. Remove it from devices you no longer test on.</p></details>
+      </div>
     </div>
   </section>
 </main>
@@ -524,36 +605,132 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
     <span>Open source under MIT or Apache-2.0.</span>
     <a href="https://github.com/Ittipong/mobile-debug-proxy">Source on GitHub</a>
     <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">Report a problem</a>
-    <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="174" height="48"></a>
+    <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="174" height="48" loading="lazy"></a>
   </div>
 </footer>
 
+<script type="application/json" id="i18n">{"demo_user": "Make checkout fail with a 500 and tell me what the app sends.", "demo_ai_1": "Watching for the checkout request…", "demo_ai_2": "Caught it. The app sends the cart without a currency field.", "demo_ai_3": "Mock is on. Tap Pay again: you'll get the 500 screen.", "demo_done": "Done in 4 tool calls. You didn't open a single menu.", "copy": "Copy", "copied": "Copied", "copy_fail": "Select and copy"}</script>
 <script>
-// Device tabs (arrow keys move between them, per the ARIA tabs pattern).
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function select(tab) {
-  tabs.forEach(t => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', on);
-    t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-  });
-  tab.focus();
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => select(t));
-  t.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
-    if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+const T = JSON.parse(document.getElementById('i18n').textContent);
+
+// Tabs (ARIA tabs pattern; arrow keys move within each tab list).
+document.querySelectorAll('[role="tablist"]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const select = (tab, focus) => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+    });
   });
 });
+
 // Copy buttons.
 document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
-  const text = b.nextElementSibling.textContent;
-  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
-  catch { b.textContent = 'Select and copy'; }
-  setTimeout(() => (b.textContent = 'Copy'), 1600);
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = T.copied; }
+  catch { b.textContent = T.copy_fail; }
+  setTimeout(() => (b.textContent = T.copy), 1600);
 }));
+
+// Close the language menu when clicking elsewhere.
+document.addEventListener('click', e => {
+  document.querySelectorAll('details.lang[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+
+// Hero demo: an assistant drives the proxy through MCP.
+(() => {
+  const log = document.getElementById('log');
+  const traffic = document.getElementById('traffic');
+  const packet = document.getElementById('packet');
+  const screen = document.getElementById('screen');
+  const replay = document.getElementById('replay');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const H = 'api.myshop.app';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
+  const row = (m, tag, path, s, cls) => {
+    const r = el('div', 'row');
+    r.append(el('span', 'm', m));
+    const t = el('span', tag ? 'tag ' + tag.toLowerCase() : '', tag || '');
+    r.append(t, el('span', 'p', path), el('span', 's ' + cls, s));
+    return r;
+  };
+  const addRow = (...a) => { const r = row(...a); if (!still) r.classList.add('new'); traffic.append(r); while (traffic.children.length > 5) traffic.firstChild.remove(); return r; };
+  const say = (cls, text) => { const m = el('div', 'msg ' + cls, text); log.append(m); while (log.children.length > 9) log.firstChild.remove(); return m; };
+  const call = text => { const c = el('div', 'call', text); log.append(c); while (log.children.length > 9) log.firstChild.remove(); };
+  const fly = dir => { if (still) return; packet.className = 'packet'; void packet.offsetWidth; packet.className = 'packet ' + dir; };
+  let run = 0, visible = true;
+  const wait = ms => new Promise((ok, no) => {
+    const id = run;
+    const tick = () => (id !== run ? no() : visible && !document.hidden ? setTimeout(ok, ms) : setTimeout(tick, 400));
+    tick();
+  });
+  async function type(m, text) {
+    m.classList.add('caret');
+    for (let i = 1; i <= text.length; i++) { m.textContent = text.slice(0, i); await wait(i % 3 ? 22 : 34); }
+    m.classList.remove('caret');
+  }
+  function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
+  function finalState() {
+    reset();
+    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
+    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('ai', T.demo_ai_3);
+    addRow('GET', '', H + '/v2/cart', '200', 'ok');
+    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
+    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
+    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
+    screen.className = 'scr bad'; screen.textContent = '500';
+  }
+  async function play() {
+    const id = ++run;
+    reset();
+    try {
+      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
+      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
+      await wait(700);
+      await type(say('you', ''), T.demo_user);
+      await wait(500);
+      call('wait_for_request { host: "' + H + '" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(900);
+      addRow('GET', '', H + '/v2/cart', '200', 'ok');
+      await wait(700);
+      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
+      screen.className = 'scr good';
+      await wait(800);
+      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      await wait(600);
+      call('get_request { id: 42 }'); fly('go');
+      await wait(700); say('ai', T.demo_ai_2);
+      await wait(1300);
+      r.classList.remove('on');
+      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
+      await wait(800); say('ai', T.demo_ai_3);
+      await wait(1100);
+      screen.className = 'scr';
+      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
+      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(900);
+      say('done', T.demo_done);
+      await wait(5200);
+      if (id === run) play();
+    } catch { /* a newer run took over */ }
+  }
+  if (still) { finalState(); return; }
+  new IntersectionObserver(es => es.forEach(e => (visible = e.isIntersecting)), { threshold: .15 }).observe(log);
+  replay.hidden = false; replay.textContent = '↻'; replay.setAttribute('aria-label', 'Replay');
+  replay.addEventListener('click', () => play());
+  play();
+})();
 </script>
 </body>
 </html>

@@ -20,7 +20,13 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 
 **[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
 
+<sub>Website in: [English](https://ittipong.github.io/mobile-debug-proxy/) · [ไทย](https://ittipong.github.io/mobile-debug-proxy/th/) · [中文](https://ittipong.github.io/mobile-debug-proxy/zh-CN/) · [日本語](https://ittipong.github.io/mobile-debug-proxy/ja/) · [한국어](https://ittipong.github.io/mobile-debug-proxy/ko/) · [Español](https://ittipong.github.io/mobile-debug-proxy/es/) · [Português](https://ittipong.github.io/mobile-debug-proxy/pt-BR/) · [Deutsch](https://ittipong.github.io/mobile-debug-proxy/de/) · [Français](https://ittipong.github.io/mobile-debug-proxy/fr/) · [Tiếng Việt](https://ittipong.github.io/mobile-debug-proxy/vi/) · [Bahasa Indonesia](https://ittipong.github.io/mobile-debug-proxy/id/)</sub>
+
 </div>
+
+<p align="center"><img src="docs/mcp-flow.svg" width="880" alt="An AI assistant asks Mobile Debug Proxy over MCP for the checkout request, reads it, then mocks checkout with a 500 that the phone shows"></p>
+
+<p align="center"><b>Ask your AI assistant. It watches the traffic, finds the bug and sets up the mock. You don't click a thing.</b></p>
 
 <p align="center"><img src="assets/screenshot.jpg" alt="Mobile Debug Proxy listing HTTPS requests with a pretty-printed JSON response"></p>
 
@@ -36,6 +42,10 @@ simulator or browser, fake API responses, and pause requests to edit them on the
   exactly what to type into the phone's Wi-Fi settings.
 - **Mock APIs without a mock server.** Map Local answers a request from a file on your disk.
   Edit the file, and the app gets the new response on its next request.
+- **Your AI assistant can drive it.** A built-in MCP server lets Claude Code, Cursor or VS Code
+  read requests, mock endpoints and edit paused messages, so dev, QA and security work is a prompt away.
+- **Focus on your own APIs.** Pin the domains and endpoints you work on, and decrypt HTTPS only for
+  the hosts you choose. Everything else passes through untouched.
 - **Breakpoints.** Stop a request before it reaches the server, or a response before it reaches
   the app. Change the URL, status, headers or body, then send it on.
 
@@ -49,10 +59,13 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 | 📱 **Device setup** | Network mode, QR code for the certificate, and steps for iPhone, Android, the Android Emulator and the iOS Simulator. |
 | 🗂️ **Map Local** | Answer matching URLs from a file. One click turns a captured response into a mock. |
 | ⏸️ **Breakpoints** | Pause requests and/or responses. Edit, continue, abort, or continue all. |
+| 📌 **Pins and domains** | A sidebar lists every host with its request count. Pin a domain or an API path (`api.example.com/v1/orders`) to keep it on top, or show pinned traffic only. |
+| 🎯 **Selective decryption** | Decrypt HTTPS for every host, or only for the hosts you list. Other hosts are tunnelled untouched and tagged **TUN**. |
 | 💾 **Saved rules** | Rules are kept between runs in `rules.json`. |
 | 🤖 **MCP server** | Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints for you. |
 
-Rows answered by Map Local are tagged **MAP**, and rows edited at a breakpoint are tagged **EDIT**.
+Rows answered by Map Local are tagged **MAP**, rows edited at a breakpoint are tagged **EDIT**, and
+HTTPS connections that were passed through without decryption are tagged **TUN**.
 
 ## How it works
 
@@ -165,7 +178,8 @@ curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile
 | `root-ca.key` | Its private key. **Keep it private.** | same |
 | `rules.json` | Map Local and Breakpoint rules | same |
 | `maps/` | Files made with **Map Local…** and by AI assistants | same |
-| `mcp-token` | Access key for AI assistants (readable by you only) | same |
+| `domains.json` | Pinned domains and APIs, and which hosts are decrypted | same |
+| `mcp-token` | Access key for AI assistants, only if you turn one on (readable by you only) | same |
 | `mcp.json` | MCP server settings | same |
 
 The certificate path is also shown in the window's status bar.
@@ -400,7 +414,7 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
    paste where the panel says. For Claude Code that is one terminal command:
 
    ```bash
-   claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp --header "Authorization: Bearer <key from the app>"
+   claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp
    ```
 
 3. Ask it things like:
@@ -408,6 +422,7 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
    - *"Mock GET /v1/profile to return a 500 so I can check the error screen."*
    - *"Pause the next /checkout response and change the total to 0."*
    - *"Help me set up my Android phone to use this proxy."*
+   - *"Only show me api.example.com and decrypt nothing else."*
 
 | Tools | What they do |
 |---|---|
@@ -417,10 +432,14 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
 | `add_mock`, `mock_from_request` | Answer an endpoint with a chosen status and body, or start from a captured response |
 | `add_breakpoint`, `wait_for_pause`, `list_paused`, `resume_paused`, `abort_paused`, `resume_all_paused` | Pause, edit and release live requests and responses |
 | `list_rules`, `set_rule_enabled`, `remove_rule` | Manage mocks and breakpoints |
+| `list_domains`, `pin_domains` | See every host with its count, pin or unpin domains and APIs. `list_requests` and `wait_for_request` take `pinned_only` |
+| `set_decryption` | Decrypt HTTPS for all hosts, or only for listed ones. Mocks and breakpoints warn when their host isn't decrypted |
 
 The server listens on `127.0.0.1` only (port 8900, or the next free one), even in network mode, and
-every call needs the access key. **New access key** in the panel replaces it. An assistant cannot turn
-network mode on, and its mocks are always saved inside the app's `maps/` folder.
+checks `Host` and `Origin` so web pages cannot reach it. No access key is needed by default. If other
+people use your computer, tick **Require an access key** in the panel; the copied snippets then include
+it, and **New access key** replaces it. An assistant cannot turn network mode on, and its mocks are
+always saved inside the app's `maps/` folder.
 
 ---
 
@@ -449,8 +468,9 @@ network mode on, and its mocks are always saved inside the app's `maps/` folder.
   name another device has asked for, and tunnels (`CONNECT`) and `ws://` connections are sent to
   the exact address that was checked. Still, don't leave network mode on with untrusted devices around.
 - **The MCP server gives AI assistants your captured traffic**, which can include tokens and cookies.
-  Only add it to assistants you trust. It only accepts connections from this computer with the access key,
-  and checks `Host` and `Origin` so web pages cannot reach it.
+  Only add it to assistants you trust. It only accepts connections from this computer, and checks `Host` and `Origin`
+  so web pages cannot reach it. Any program running as you can reach it, so turn on
+  **Require an access key** if you share the computer.
 - Rules and captured traffic stay on your computer. Nothing is sent anywhere else unless you connect an AI assistant, which then sees what its tools return.
 
 ---
@@ -501,6 +521,7 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [x] Device setup with QR code, iOS Simulator certificate install
 - [x] Map Local and Breakpoints
 - [x] MCP server for AI assistants
+- [x] Pinned domains and APIs, selective HTTPS decryption
 - [ ] Network throttling (simulate 3G, high latency)
 - [ ] Set and restore the system proxy with one click
 - [ ] Save and reopen sessions (HAR export)
