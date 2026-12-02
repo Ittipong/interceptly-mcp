@@ -55,5 +55,9 @@ binaries = [{ path = "mobile-debug-proxy", main = true }]
 [package.metadata.packager.macos]
 minimum-system-version = "11.0"
 
+# Libraries the window and file dialog load at run time (Debian/Ubuntu names).
+[package.metadata.packager.deb]
+depends = ["libfontconfig1", "libxkbcommon0", "libxkbcommon-x11-0", "libgtk-3-0"]
+
 [package.metadata.packager.nsis]
 installer-mode = "currentUser"
