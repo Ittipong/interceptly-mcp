@@ -10,13 +10,11 @@
   "nav_setup": "Device setup",
   "nav_download": "Download",
   "lang_label": "Language",
-
   "hero_title": "Debug your app's network by asking.",
   "hero_lede": "Mobile Debug Proxy is a free HTTPS debugging proxy for iOS, Android and Flutter with an MCP server built in. Tell Claude Code, Cursor or VS Code what you want to see or break. It watches the traffic, mocks the API and edits responses while you keep testing.",
   "hero_cta": "Download for macOS or Windows",
   "hero_cta2": "Source on GitHub",
   "hero_fine": "Open source. Native, built in Rust. No account, nothing leaves your computer.",
-
   "demo_label": "Example: an AI assistant controlling the proxy",
   "demo_chat_title": "Your AI assistant",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Caught it. The app sends the cart without a currency field.",
   "demo_ai_3": "Mock is on. Tap Pay again: you'll get the 500 screen.",
   "demo_done": "Done in 4 tool calls. You didn't open a single menu.",
-
   "loop_title": "The whole debugging loop, as tools.",
   "loop_intro": "The MCP server covers every step you'd otherwise click through. Your assistant chains them; you describe the outcome.",
   "loop_1_t": "Connect",
@@ -40,7 +37,6 @@
   "loop_5_d": "Pauses the next matching request or response, edits it and lets it through, or drops it.",
   "loop_6_t": "Focus and clean up",
   "loop_6_d": "Pins the APIs you work on, limits HTTPS decryption to them, and removes the rules it added.",
-
   "roles_title": "One proxy, three jobs.",
   "roles_intro": "Plain-language prompts that turn into precise network work.",
   "role_dev": "Developers",
@@ -58,7 +54,6 @@
   "role_sec_p1": "List every host this app talked to and which ones received the auth token.",
   "role_sec_p2": "Find tokens, emails or card numbers in URLs and plain-text bodies.",
   "role_sec_p3": "Pause the next /orders request, change user_id to 42, and tell me if the server allows it.",
-
   "focus_title": "Only the traffic you care about.",
   "focus_intro": "A busy phone talks to dozens of services. Keep your attention, and your decryption, on your own.",
   "focus_1_t": "Pin domains and APIs",
@@ -67,11 +62,9 @@
   "focus_2_d": "The sidebar lists every host with a live request count, so a new or noisy service is easy to spot.",
   "focus_3_t": "Decrypt only what you choose",
   "focus_3_d": "Switch HTTPS decryption on per domain. Everything else passes through encrypted and untouched, so banking, analytics and pinned SDKs keep working.",
-
   "connect_title": "Connect your assistant in one line.",
   "connect_intro": "Open the MCP panel, press Start, copy the line for your assistant. That's all.",
   "connect_note": "No key needed: the server only listens on your computer and turns web pages away. If other people use this computer, switch on an access key in the panel.",
-
   "features_title": "And a complete proxy when you want the mouse.",
   "f_https_t": "Read HTTPS",
   "f_https_d": "A root certificate made on your computer signs each site on the fly. gzip, Brotli, deflate and zstd are decoded, JSON is pretty-printed.",
@@ -85,7 +78,6 @@
   "f_native_d": "One Rust binary with a native UI. No Electron, and it stays fast with thousands of requests.",
   "f_private_t": "Private by default",
   "f_private_d": "Traffic, rules and keys stay on your computer. Other devices on the network can never reach your localhost.",
-
   "setup_title": "Connect your device.",
   "setup_intro": "Every device needs two things: send its traffic to the proxy, and trust the certificate so HTTPS can be read. Or just ask your assistant to walk you through it.",
   "tab_ios_sim": "iOS Simulator",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Run the app",
   "s_fl_3_d": "Its requests appear in the list.",
   "s_fl_note_t": "Debug-only proxy override",
-
   "dl_title": "Download, or build it yourself.",
-  "dl_intro": "Installers for macOS (Apple silicon and Intel) and Windows are attached to each release. They aren't code-signed yet: on macOS, open the app with right-click › Open the first time; on Windows, choose More info › Run anyway.",
+  "dl_intro": "Installers for macOS (Apple silicon and Intel) and Windows are attached to each release. They aren't signed with a developer certificate yet: on macOS, open the app once, then choose System Settings › Privacy & Security › Open Anyway; on Windows, choose More info › Run anyway.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Or build from source",
   "dl_source_d": "Needs Rust 1.97 or newer. The proxy starts on <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Questions.",
   "faq_1_q": "Is it free?",
   "faq_1_a": "Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier.",
@@ -168,7 +158,6 @@
   "faq_6_a": "No. Pinned apps reject any certificate they don't expect. Leave their domains out of decryption and they keep working normally.",
   "faq_7_q": "Is it safe to install the certificate on my phone?",
   "faq_7_a": "The certificate is unique to your computer and its private key never leaves it. Remove it from devices you no longer test on.",
-
   "footer_license": "Open source under MIT or Apache-2.0.",
   "footer_source": "Source on GitHub",
   "footer_issue": "Report a problem",

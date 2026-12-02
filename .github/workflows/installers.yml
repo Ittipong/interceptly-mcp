@@ -53,6 +53,27 @@ jobs:
         working-directory: crates/app
         run: cargo packager --release --target ${{ matrix.target }} -f ${{ matrix.formats }}
 
+      # The linker only signs the executable, so the bundle has no sealed
+      # resources and macOS calls a downloaded copy "damaged". Sign the whole
+      # .app ad hoc, check it, and rebuild the .dmg (same name) around it.
+      # Without an Apple Developer ID, macOS then asks once to open it anyway.
+      - name: Sign the app bundle and rebuild the disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd target/installers
+          app="Mobile Debug Proxy.app"
+          dmg=$(ls *.dmg)
+          codesign --force --deep --sign - --identifier io.github.ittipong.mobile-debug-proxy "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          rm -rf stage "$dmg"
+          mkdir stage
+          ditto "$app" "stage/$app"
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "Mobile Debug Proxy" -srcfolder stage -fs HFS+ -format UDZO -ov "$dmg"
+          rm -rf stage
+
       # The packager already puts the architecture in each name
       # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi).
       - name: Collect the installers
@@ -103,7 +124,8 @@ jobs:
           | macOS, Intel | `Mobile.Debug.Proxy_*_x64.dmg` |
           | Windows | `Mobile.Debug.Proxy_*_x64-setup.exe` (no admin rights needed) or the `.msi` |
 
-          The apps are not code-signed yet. On macOS, open the app the first time with right-click › Open.
+          The apps are not signed with a developer certificate yet. On macOS, open the app once, then choose
+          System Settings › Privacy & Security › Open Anyway (or run `xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"`).
           On Windows, choose More info › Run anyway. Details: https://github.com/Ittipong/mobile-debug-proxy#install
 
           ## What's in it
@@ -112,6 +134,7 @@ jobs:
           - Device setup with a QR code for phones, the Android Emulator and the iOS Simulator
           - Map Local (mock responses) and Breakpoints (pause and edit)
           - MCP server, so Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints
+          - Pinned domains and APIs, a domain sidebar, and HTTPS decryption for chosen hosts only
           - Other devices on the network can't reach this computer's localhost, including through DNS rebinding
 
           This is a beta: please report problems at https://github.com/Ittipong/mobile-debug-proxy/issues

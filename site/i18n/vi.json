@@ -10,13 +10,11 @@
   "nav_setup": "Cài đặt thiết bị",
   "nav_download": "Tải về",
   "lang_label": "Ngôn ngữ",
-
   "hero_title": "Debug network của app chỉ bằng cách hỏi.",
   "hero_lede": "Mobile Debug Proxy là proxy debug HTTPS miễn phí cho iOS, Android và Flutter, tích hợp sẵn MCP server. Hãy nói với Claude Code, Cursor hoặc VS Code bạn muốn xem gì hay muốn làm hỏng gì. Nó sẽ theo dõi traffic, mock API và sửa response trong khi bạn tiếp tục test.",
   "hero_cta": "Tải về cho macOS hoặc Windows",
   "hero_cta2": "Mã nguồn trên GitHub",
   "hero_fine": "Mã nguồn mở. Native, viết bằng Rust. Không cần tài khoản, không có gì rời khỏi máy tính của bạn.",
-
   "demo_label": "Ví dụ: trợ lý AI điều khiển proxy",
   "demo_chat_title": "Trợ lý AI của bạn",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Bắt được rồi. App gửi giỏ hàng mà không có trường currency.",
   "demo_ai_3": "Đã bật mock. Bấm Pay lại, bạn sẽ thấy màn hình lỗi 500.",
   "demo_done": "Xong sau 4 lần gọi tool. Bạn không phải mở một menu nào.",
-
   "loop_title": "Toàn bộ vòng lặp debug, dưới dạng tool.",
   "loop_intro": "MCP server bao quát mọi bước mà bình thường bạn phải tự bấm. Trợ lý sẽ nối chúng lại; bạn chỉ cần mô tả kết quả mong muốn.",
   "loop_1_t": "Kết nối",
@@ -40,7 +37,6 @@
   "loop_5_d": "Tạm dừng request hoặc response khớp tiếp theo, sửa rồi cho đi tiếp, hoặc bỏ luôn.",
   "loop_6_t": "Tập trung và dọn dẹp",
   "loop_6_d": "Ghim các API bạn đang làm, chỉ giải mã HTTPS cho chúng, và gỡ các rule nó đã thêm.",
-
   "roles_title": "Một proxy, ba công việc.",
   "roles_intro": "Câu lệnh bằng ngôn ngữ thường, biến thành thao tác network chính xác.",
   "role_dev": "Developer",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Liệt kê mọi host mà app này đã kết nối và host nào đã nhận auth token.",
   "role_sec_p2": "Tìm token, email hoặc số thẻ trong URL và body dạng plain text.",
   "role_sec_p3": "Tạm dừng request /orders tiếp theo, đổi user_id thành 42, rồi cho mình biết server có chấp nhận không.",
-
   "focus_title": "Chỉ traffic bạn quan tâm.",
   "focus_intro": "Một chiếc điện thoại bận rộn nói chuyện với hàng chục dịch vụ. Hãy giữ sự chú ý, và việc giải mã, cho dịch vụ của chính bạn.",
   "focus_1_t": "Ghim domain và API",
@@ -67,11 +62,9 @@
   "focus_2_d": "Thanh bên liệt kê mọi host kèm số request cập nhật trực tiếp, nên dễ phát hiện dịch vụ mới xuất hiện hoặc gửi request dày đặc.",
   "focus_3_t": "Chỉ giải mã những gì bạn chọn",
   "focus_3_d": "Bật giải mã HTTPS theo từng domain. Mọi thứ khác đi qua ở dạng mã hóa, không bị đụng đến, nên app ngân hàng, analytics và các SDK có pinning vẫn hoạt động bình thường.",
-
   "connect_title": "Kết nối trợ lý chỉ với một dòng.",
   "connect_intro": "Mở bảng MCP, nhấn Start, sao chép dòng dành cho trợ lý của bạn. Vậy là xong.",
   "connect_note": "Không cần key: server chỉ lắng nghe trên máy tính của bạn và từ chối các trang web. Nếu người khác cũng dùng máy tính này, hãy bật access key trong bảng.",
-
   "features_title": "Và là một proxy đầy đủ khi bạn muốn dùng chuột.",
   "f_https_t": "Đọc HTTPS",
   "f_https_d": "Một root certificate được tạo trên máy tính của bạn sẽ ký cho từng trang ngay khi cần. gzip, Brotli, deflate và zstd được giải nén, JSON được định dạng dễ đọc.",
@@ -85,7 +78,6 @@
   "f_native_d": "Một binary Rust duy nhất với giao diện native. Không dùng Electron, và vẫn nhanh với hàng nghìn request.",
   "f_private_t": "Riêng tư mặc định",
   "f_private_d": "Traffic, rule và key luôn ở trên máy tính của bạn. Các thiết bị khác trong mạng không bao giờ truy cập được localhost của bạn.",
-
   "setup_title": "Kết nối thiết bị.",
   "setup_intro": "Mỗi thiết bị cần hai việc: gửi traffic qua proxy, và tin cậy certificate để đọc được HTTPS. Hoặc chỉ cần nhờ trợ lý hướng dẫn bạn từng bước.",
   "tab_ios_sim": "iOS Simulator",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Chạy app",
   "s_fl_3_d": "Các request của app sẽ xuất hiện trong danh sách.",
   "s_fl_note_t": "Proxy override chỉ dành cho debug",
-
   "dl_title": "Tải về, hoặc tự build.",
-  "dl_intro": "Bộ cài cho macOS (Apple silicon và Intel) và Windows được đính kèm trong mỗi bản release. Hiện chưa được code-sign: trên macOS, lần đầu hãy mở app bằng nhấp chuột phải › Mở; trên Windows, chọn More info › Run anyway.",
+  "dl_intro": "Bộ cài cho macOS (Apple silicon và Intel) và Windows được đính kèm trong mỗi bản release. Hiện chưa được ký bằng chứng chỉ nhà phát triển: trên macOS, mở app một lần rồi chọn Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở; trên Windows, chọn More info › Run anyway.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Hoặc build từ mã nguồn",
   "dl_source_d": "Cần Rust 1.97 trở lên. Proxy khởi chạy tại <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Câu hỏi thường gặp.",
   "faq_1_q": "Có miễn phí không?",
   "faq_1_a": "Có. Đây là phần mềm mã nguồn mở theo giấy phép MIT hoặc Apache-2.0, không cần tài khoản và không có gói trả phí.",
@@ -168,7 +158,6 @@
   "faq_6_a": "Không. App có pinning sẽ từ chối mọi certificate mà nó không mong đợi. Hãy loại domain của chúng khỏi danh sách giải mã, và chúng sẽ vẫn hoạt động bình thường.",
   "faq_7_q": "Cài certificate lên điện thoại có an toàn không?",
   "faq_7_a": "Certificate này là duy nhất cho máy tính của bạn và private key không bao giờ rời khỏi máy. Hãy gỡ nó khỏi các thiết bị bạn không còn dùng để test.",
-
   "footer_license": "Mã nguồn mở theo MIT hoặc Apache-2.0.",
   "footer_source": "Mã nguồn trên GitHub",
   "footer_issue": "Báo lỗi",

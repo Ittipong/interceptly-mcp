@@ -138,7 +138,7 @@
   "s_fl_3_d": "request ของแอปจะขึ้นในรายการ",
   "s_fl_note_t": "proxy override สำหรับ debug เท่านั้น",
   "dl_title": "ดาวน์โหลด หรือ build เอง",
-  "dl_intro": "ตัวติดตั้งสำหรับ macOS (Apple silicon และ Intel) และ Windows แนบไว้ในทุก release ตอนนี้ยังไม่ได้ code-sign บน macOS ให้เปิดแอปครั้งแรกด้วย คลิกขวา › เปิด ส่วนบน Windows ให้เลือก More info › Run anyway",
+  "dl_intro": "ตัวติดตั้งสำหรับ macOS (Apple silicon และ Intel) และ Windows แนบไว้ในทุก release ตอนนี้ยังไม่ได้ sign ด้วย developer certificate บน macOS ให้เปิดแอปหนึ่งครั้ง แล้วไปที่ การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เปิดต่อไป ส่วนบน Windows ให้เลือก More info › Run anyway",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "หรือ build จากซอร์สโค้ด",

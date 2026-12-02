@@ -10,13 +10,11 @@
   "nav_setup": "Setup perangkat",
   "nav_download": "Unduh",
   "lang_label": "Bahasa",
-
   "hero_title": "Debug jaringan aplikasi Anda cukup dengan bertanya.",
   "hero_lede": "Mobile Debug Proxy adalah proxy debugging HTTPS gratis untuk iOS, Android, dan Flutter dengan server MCP bawaan. Beri tahu Claude Code, Cursor, atau VS Code apa yang ingin Anda lihat atau rusak. Asisten akan memantau traffic, membuat mock API, dan mengubah respons selagi Anda terus menguji.",
   "hero_cta": "Unduh untuk macOS atau Windows",
   "hero_cta2": "Kode sumber di GitHub",
   "hero_fine": "Open source. Native, dibuat dengan Rust. Tanpa akun, tidak ada data yang keluar dari komputer Anda.",
-
   "demo_label": "Contoh: asisten AI mengendalikan proxy",
   "demo_chat_title": "Asisten AI Anda",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Ketemu. Aplikasi mengirim keranjang tanpa field currency.",
   "demo_ai_3": "Mock sudah aktif. Ketuk Bayar lagi, nanti muncul layar error 500.",
   "demo_done": "Selesai dalam 4 pemanggilan tool. Anda tidak membuka satu menu pun.",
-
   "loop_title": "Seluruh alur debugging, dalam bentuk tool.",
   "loop_intro": "Server MCP mencakup setiap langkah yang biasanya Anda klik satu per satu. Asisten merangkainya; Anda cukup menjelaskan hasil yang diinginkan.",
   "loop_1_t": "Hubungkan",
@@ -40,7 +37,6 @@
   "loop_5_d": "Menahan request atau respons berikutnya yang cocok, mengeditnya lalu meneruskannya, atau membuangnya.",
   "loop_6_t": "Fokus dan bersihkan",
   "loop_6_d": "Menyematkan API yang sedang Anda kerjakan, membatasi dekripsi HTTPS hanya untuk API tersebut, dan menghapus aturan yang ditambahkannya.",
-
   "roles_title": "Satu proxy, tiga peran.",
   "roles_intro": "Prompt dengan bahasa sehari-hari yang menjadi pekerjaan jaringan yang presisi.",
   "role_dev": "Developer",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Daftar semua host yang dihubungi aplikasi ini, dan mana saja yang menerima token auth.",
   "role_sec_p2": "Cari token, email, atau nomor kartu di URL dan body plain text.",
   "role_sec_p3": "Tahan request /orders berikutnya, ubah user_id jadi 42, lalu cek apakah server mengizinkannya.",
-
   "focus_title": "Hanya traffic yang Anda pedulikan.",
   "focus_intro": "Ponsel yang sibuk terhubung ke puluhan layanan. Fokuskan perhatian, dan dekripsi, hanya pada layanan Anda sendiri.",
   "focus_1_t": "Sematkan domain dan API",
@@ -67,11 +62,9 @@
   "focus_2_d": "Sidebar menampilkan setiap host beserta jumlah request secara real-time, jadi layanan baru atau yang terlalu ramai mudah terlihat.",
   "focus_3_t": "Dekripsi hanya yang Anda pilih",
   "focus_3_d": "Aktifkan dekripsi HTTPS per domain. Traffic lainnya lewat tetap terenkripsi dan tanpa diubah, sehingga aplikasi bank, analytics, dan SDK dengan certificate pinning tetap berfungsi.",
-
   "connect_title": "Hubungkan asisten Anda dengan satu baris.",
   "connect_intro": "Buka panel MCP, tekan Start, lalu salin baris untuk asisten Anda. Itu saja.",
   "connect_note": "Tidak perlu key: server hanya mendengarkan di komputer Anda dan menolak akses dari halaman web. Jika komputer ini juga dipakai orang lain, aktifkan access key di panel.",
-
   "features_title": "Dan proxy lengkap saat Anda ingin pakai mouse.",
   "f_https_t": "Baca HTTPS",
   "f_https_d": "Root certificate yang dibuat di komputer Anda menandatangani setiap situs secara langsung. gzip, Brotli, deflate, dan zstd didekode otomatis, JSON ditampilkan dengan format rapi.",
@@ -85,7 +78,6 @@
   "f_native_d": "Satu binary Rust dengan UI native. Tanpa Electron, dan tetap cepat meski menangani ribuan request.",
   "f_private_t": "Privat secara default",
   "f_private_d": "Traffic, aturan, dan key tetap ada di komputer Anda. Perangkat lain di jaringan tidak akan pernah bisa mengakses localhost Anda.",
-
   "setup_title": "Hubungkan perangkat Anda.",
   "setup_intro": "Setiap perangkat butuh dua hal: mengarahkan traffic-nya ke proxy, dan memercayai sertifikat agar HTTPS bisa dibaca. Atau minta saja asisten Anda memandu prosesnya.",
   "tab_ios_sim": "iOS Simulator",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Jalankan aplikasi",
   "s_fl_3_d": "Request-nya akan muncul di daftar.",
   "s_fl_note_t": "Override proxy khusus debug",
-
   "dl_title": "Unduh, atau build sendiri.",
-  "dl_intro": "Installer untuk macOS (Apple silicon dan Intel) dan Windows tersedia di setiap rilis. Installer ini belum di-code-sign: di macOS, buka aplikasi dengan klik kanan › Buka saat pertama kali; di Windows, pilih More info › Run anyway.",
+  "dl_intro": "Installer untuk macOS (Apple silicon dan Intel) dan Windows tersedia di setiap rilis. Installer ini belum ditandatangani dengan sertifikat developer: di macOS, buka aplikasi sekali, lalu pilih Pengaturan Sistem › Privasi & Keamanan › Tetap Buka; di Windows, pilih More info › Run anyway.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Atau build dari kode sumber",
   "dl_source_d": "Membutuhkan Rust 1.97 atau yang lebih baru. Proxy berjalan di <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Pertanyaan.",
   "faq_1_q": "Apakah gratis?",
   "faq_1_a": "Ya. Proyek ini open source dengan lisensi MIT atau Apache-2.0, tanpa akun dan tanpa paket berbayar.",
@@ -168,7 +158,6 @@
   "faq_6_a": "Tidak. Aplikasi dengan pinning menolak sertifikat apa pun yang tidak dikenalinya. Jangan sertakan domainnya dalam dekripsi, dan aplikasi tersebut akan tetap berfungsi normal.",
   "faq_7_q": "Apakah aman menginstal sertifikat ini di ponsel?",
   "faq_7_a": "Sertifikat ini unik untuk komputer Anda dan private key-nya tidak pernah keluar dari komputer tersebut. Hapus sertifikat dari perangkat yang tidak lagi Anda gunakan untuk pengujian.",
-
   "footer_license": "Open source dengan lisensi MIT atau Apache-2.0.",
   "footer_source": "Kode sumber di GitHub",
   "footer_issue": "Laporkan masalah",

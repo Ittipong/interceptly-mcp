@@ -10,13 +10,11 @@
   "nav_setup": "设备配置",
   "nav_download": "下载",
   "lang_label": "语言",
-
   "hero_title": "调试应用网络，说一句就行。",
   "hero_lede": "Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，支持 iOS、Android 和 Flutter，并内置 MCP 服务器。告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会替你盯住流量、模拟接口、修改响应，你只管继续测试。",
   "hero_cta": "下载 macOS 或 Windows 版",
   "hero_cta2": "GitHub 源码",
   "hero_fine": "开源。基于 Rust 的原生应用。无需注册账号，任何数据都不会离开你的电脑。",
-
   "demo_label": "示例：AI 助手操控代理",
   "demo_chat_title": "你的 AI 助手",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "抓到了。App 提交的购物车里没有 currency 字段。",
   "demo_ai_3": "模拟已开启。再点一次支付，就会看到 500 错误页。",
   "demo_done": "4 次工具调用搞定，你一个菜单都没打开。",
-
   "loop_title": "完整的调试流程，全部变成工具。",
   "loop_intro": "原本要一步步手动点的操作，MCP 服务器都已覆盖。助手负责串联，你只需描述想要的结果。",
   "loop_1_t": "连接",
@@ -40,7 +37,6 @@
   "loop_5_d": "暂停下一个匹配的请求或响应，修改后放行，或者直接丢弃。",
   "loop_6_t": "聚焦与清理",
   "loop_6_d": "固定你正在处理的接口，只对它们解密 HTTPS，并在结束后移除自己添加的规则。",
-
   "roles_title": "一个代理，三种用法。",
   "roles_intro": "用日常语言提需求，换来精确的网络操作。",
   "role_dev": "开发",
@@ -58,7 +54,6 @@
   "role_sec_p1": "列出这个 App 连接过的所有域名，以及哪些收到了认证 token。",
   "role_sec_p2": "找出 URL 和明文正文里出现的 token、邮箱或银行卡号。",
   "role_sec_p3": "暂停下一个 /orders 请求，把 user_id 改成 42，看看服务器会不会放行。",
-
   "focus_title": "只看你关心的流量。",
   "focus_intro": "一部手机日常会连接几十个服务。把注意力和解密范围都留给你自己的服务。",
   "focus_1_t": "固定域名和接口",
@@ -67,11 +62,9 @@
   "focus_2_d": "侧边栏列出每个域名及其实时请求数，新出现的或特别频繁的服务一眼就能发现。",
   "focus_3_t": "只解密你选择的内容",
   "focus_3_d": "按域名单独开启 HTTPS 解密。其余流量保持加密、原样通过，银行、统计分析和做了证书固定的 SDK 都能照常工作。",
-
   "connect_title": "一行配置，连上你的助手。",
   "connect_intro": "打开 MCP 面板，点击 Start，复制对应助手的那一行配置，就这么简单。",
   "connect_note": "无需密钥：服务器只在你的电脑上监听，并会拒绝来自网页的访问。如果这台电脑还有其他人使用，请在面板中开启访问密钥。",
-
   "features_title": "想用鼠标时，它也是一个完整的代理。",
   "f_https_t": "读取 HTTPS",
   "f_https_d": "在你电脑上生成的根证书会为每个站点即时签发证书。自动解码 gzip、Brotli、deflate 和 zstd，并格式化显示 JSON。",
@@ -85,7 +78,6 @@
   "f_native_d": "单个 Rust 可执行文件，原生界面，不依赖 Electron，面对成千上万条请求依然流畅。",
   "f_private_t": "默认保护隐私",
   "f_private_d": "流量、规则和密钥都保存在你的电脑上。网络中的其他设备永远无法访问你的 localhost。",
-
   "setup_title": "连接你的设备。",
   "setup_intro": "每台设备都要完成两件事：把流量发送到代理，并信任证书以便读取 HTTPS。也可以直接让助手一步步带你完成。",
   "tab_ios_sim": "iOS 模拟器",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "运行 App",
   "s_fl_3_d": "它的请求会出现在列表中。",
   "s_fl_note_t": "仅用于 debug 的代理覆盖",
-
   "dl_title": "直接下载，或自行构建。",
-  "dl_intro": "每个版本都附带 macOS（Apple 芯片和 Intel）和 Windows 安装包。目前尚未进行代码签名：在 macOS 上，首次打开时请右键点击 › 打开；在 Windows 上，请选择“更多信息” › “仍要运行”。",
+  "dl_intro": "每个版本都附带 macOS（Apple 芯片和 Intel）和 Windows 安装包。目前尚未使用开发者证书签名：在 macOS 上，先打开一次 App，然后选择“系统设置” › “隐私与安全性” › “仍要打开”；在 Windows 上，请选择“更多信息” › “仍要运行”。",
   "dl_mac": "macOS（.dmg）",
   "dl_win": "Windows（.exe）",
   "dl_source": "或从源码构建",
   "dl_source_d": "需要 Rust 1.97 或更高版本。代理默认运行在 <code>127.0.0.1:8899</code>。",
-
   "faq_title": "常见问题",
   "faq_1_q": "是免费的吗？",
   "faq_1_a": "是的。项目以 MIT 或 Apache-2.0 许可证开源，无需账号，也没有付费版本。",
@@ -168,7 +158,6 @@
   "faq_6_a": "不能。做了证书固定的应用会拒绝任何非预期的证书。不对它们的域名解密，它们就能照常工作。",
   "faq_7_q": "在手机上安装证书安全吗？",
   "faq_7_a": "这张证书是你的电脑独有的，私钥永远不会离开这台电脑。不再用于测试的设备，请移除该证书。",
-
   "footer_license": "以 MIT 或 Apache-2.0 许可证开源。",
   "footer_source": "GitHub 源码",
   "footer_issue": "反馈问题",

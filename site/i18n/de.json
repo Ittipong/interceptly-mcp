@@ -10,13 +10,11 @@
   "nav_setup": "Geräte einrichten",
   "nav_download": "Download",
   "lang_label": "Sprache",
-
   "hero_title": "Debugge das Netzwerk deiner App, indem du einfach fragst.",
   "hero_lede": "Mobile Debug Proxy ist ein kostenloser HTTPS-Debugging-Proxy für iOS, Android und Flutter mit eingebautem MCP-Server. Sag Claude Code, Cursor oder VS Code, was du sehen oder kaputt machen willst. Der Assistent beobachtet den Traffic, mockt die API und bearbeitet Antworten, während du weitertestest.",
   "hero_cta": "Für macOS oder Windows herunterladen",
   "hero_cta2": "Quellcode auf GitHub",
   "hero_fine": "Open Source. Nativ, in Rust geschrieben. Kein Konto, nichts verlässt deinen Computer.",
-
   "demo_label": "Beispiel: Ein KI-Assistent steuert den Proxy",
   "demo_chat_title": "Dein KI-Assistent",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Hab ihn. Die App sendet den Warenkorb ohne currency-Feld.",
   "demo_ai_3": "Der Mock ist aktiv. Tipp noch mal auf Bezahlen, dann kommt der 500er-Screen.",
   "demo_done": "Erledigt mit 4 Tool-Aufrufen. Du hast kein einziges Menü geöffnet.",
-
   "loop_title": "Der komplette Debugging-Workflow als Tools.",
   "loop_intro": "Der MCP-Server deckt jeden Schritt ab, den du sonst durchklicken würdest. Dein Assistent verkettet sie, du beschreibst nur das Ergebnis.",
   "loop_1_t": "Verbinden",
@@ -40,7 +37,6 @@
   "loop_5_d": "Hält den nächsten passenden Request oder die nächste Antwort an, bearbeitet sie und lässt sie durch oder verwirft sie.",
   "loop_6_t": "Fokussieren und aufräumen",
   "loop_6_d": "Pinnt die APIs, an denen du arbeitest, beschränkt die HTTPS-Entschlüsselung auf sie und entfernt die Regeln, die er angelegt hat.",
-
   "roles_title": "Ein Proxy, drei Aufgaben.",
   "roles_intro": "Prompts in Alltagssprache, die zu präziser Netzwerkarbeit werden.",
   "role_dev": "Entwicklung",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Liste alle Hosts auf, mit denen diese App kommuniziert hat, und welche davon das Auth-Token bekommen haben.",
   "role_sec_p2": "Such nach Tokens, E-Mail-Adressen oder Kartennummern in URLs und Klartext-Bodys.",
   "role_sec_p3": "Halte den nächsten /orders-Request an, setz user_id auf 42 und sag mir, ob der Server das zulässt.",
-
   "focus_title": "Nur der Traffic, der dich interessiert.",
   "focus_intro": "Ein aktives Smartphone spricht mit Dutzenden Diensten. Konzentrier deine Aufmerksamkeit und deine Entschlüsselung auf deine eigenen.",
   "focus_1_t": "Domains und APIs pinnen",
@@ -67,11 +62,9 @@
   "focus_2_d": "Die Seitenleiste listet jeden Host mit einer Live-Anzahl der Requests, so fallen neue oder besonders gesprächige Dienste sofort auf.",
   "focus_3_t": "Nur entschlüsseln, was du auswählst",
   "focus_3_d": "Schalte die HTTPS-Entschlüsselung pro Domain ein. Alles andere wird verschlüsselt und unverändert durchgereicht, sodass Banking, Analytics und SDKs mit Certificate Pinning weiter funktionieren.",
-
   "connect_title": "Verbinde deinen Assistenten mit einer Zeile.",
   "connect_intro": "Öffne das MCP-Panel, klick auf Start und kopier die Zeile für deinen Assistenten. Das ist alles.",
   "connect_note": "Kein Schlüssel nötig: Der Server lauscht nur auf deinem Computer und weist Webseiten ab. Wenn andere Personen diesen Computer nutzen, aktiviere im Panel einen Zugriffsschlüssel.",
-
   "features_title": "Und ein vollwertiger Proxy, wenn du lieber zur Maus greifst.",
   "f_https_t": "HTTPS mitlesen",
   "f_https_d": "Ein auf deinem Computer erzeugtes Root-Zertifikat signiert jede Website im laufenden Betrieb. gzip, Brotli, deflate und zstd werden dekodiert, JSON wird formatiert angezeigt.",
@@ -85,7 +78,6 @@
   "f_native_d": "Ein einziges Rust-Binary mit nativer Oberfläche. Kein Electron, und auch bei Tausenden Requests bleibt es schnell.",
   "f_private_t": "Standardmäßig privat",
   "f_private_d": "Traffic, Regeln und Schlüssel bleiben auf deinem Computer. Andere Geräte im Netzwerk können deinen localhost nie erreichen.",
-
   "setup_title": "Verbinde dein Gerät.",
   "setup_intro": "Jedes Gerät braucht zwei Dinge: Es muss seinen Traffic an den Proxy schicken und dem Zertifikat vertrauen, damit HTTPS lesbar wird. Oder bitte einfach deinen Assistenten, dich durch die Einrichtung zu führen.",
   "tab_ios_sim": "iOS-Simulator",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "App starten",
   "s_fl_3_d": "Ihre Requests erscheinen in der Liste.",
   "s_fl_note_t": "Proxy-Override nur für Debug-Builds",
-
   "dl_title": "Herunterladen oder selbst bauen.",
-  "dl_intro": "Installer für macOS (Apple Silicon und Intel) und Windows hängen an jedem Release. Sie sind noch nicht code-signiert: Öffne die App unter macOS beim ersten Mal per Rechtsklick › Öffnen, unter Windows wählst du Weitere Informationen › Trotzdem ausführen.",
+  "dl_intro": "Installer für macOS (Apple Silicon und Intel) und Windows hängen an jedem Release. Sie sind noch nicht mit einem Entwicklerzertifikat signiert: Öffne die App unter macOS einmal und wähle dann Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen; unter Windows wählst du Weitere Informationen › Trotzdem ausführen.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Oder aus dem Quellcode bauen",
   "dl_source_d": "Benötigt Rust 1.97 oder neuer. Der Proxy startet auf <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Fragen.",
   "faq_1_q": "Ist es kostenlos?",
   "faq_1_a": "Ja. Es ist Open Source unter der MIT- oder Apache-2.0-Lizenz, ohne Konto und ohne kostenpflichtige Version.",
@@ -168,7 +158,6 @@
   "faq_6_a": "Nein. Apps mit Pinning lehnen jedes Zertifikat ab, das sie nicht erwarten. Nimm ihre Domains von der Entschlüsselung aus, dann funktionieren sie ganz normal weiter.",
   "faq_7_q": "Ist es sicher, das Zertifikat auf meinem Smartphone zu installieren?",
   "faq_7_a": "Das Zertifikat ist einzigartig für deinen Computer, und sein privater Schlüssel verlässt ihn nie. Entferne es von Geräten, auf denen du nicht mehr testest.",
-
   "footer_license": "Open Source unter MIT oder Apache-2.0.",
   "footer_source": "Quellcode auf GitHub",
   "footer_issue": "Problem melden",

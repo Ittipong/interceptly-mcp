@@ -10,13 +10,11 @@
   "nav_setup": "Configurar dispositivo",
   "nav_download": "Descargar",
   "lang_label": "Idioma",
-
   "hero_title": "Depura la red de tu app con solo pedirlo.",
   "hero_lede": "Mobile Debug Proxy es un proxy de depuración HTTPS gratuito para iOS, Android y Flutter con un servidor MCP integrado. Dile a Claude Code, Cursor o VS Code qué quieres ver o romper. Observa el tráfico, simula la API y edita respuestas mientras sigues probando.",
   "hero_cta": "Descargar para macOS o Windows",
   "hero_cta2": "Código en GitHub",
   "hero_fine": "Código abierto. Nativo, hecho en Rust. Sin cuenta; nada sale de tu computadora.",
-
   "demo_label": "Ejemplo: un asistente de IA controlando el proxy",
   "demo_chat_title": "Tu asistente de IA",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Listo, la tengo. La app envía el carrito sin el campo de moneda.",
   "demo_ai_3": "El mock está activo. Toca Pagar otra vez: verás la pantalla de error 500.",
   "demo_done": "Hecho en 4 llamadas a herramientas. No abriste ni un menú.",
-
   "loop_title": "Todo el ciclo de depuración, convertido en herramientas.",
   "loop_intro": "El servidor MCP cubre cada paso que de otro modo harías a clics. Tu asistente los encadena; tú describes el resultado.",
   "loop_1_t": "Conectar",
@@ -40,7 +37,6 @@
   "loop_5_d": "Pausa la siguiente solicitud o respuesta que coincida, la edita y la deja pasar, o la descarta.",
   "loop_6_t": "Enfocar y limpiar",
   "loop_6_d": "Fija las APIs con las que trabajas, limita el descifrado HTTPS a ellas y elimina las reglas que agregó.",
-
   "roles_title": "Un proxy, tres trabajos.",
   "roles_intro": "Instrucciones en lenguaje natural que se convierten en trabajo de red preciso.",
   "role_dev": "Desarrollo",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Lista todos los hosts con los que habló esta app y cuáles recibieron el token de autenticación.",
   "role_sec_p2": "Busca tokens, correos o números de tarjeta en URLs y en cuerpos en texto plano.",
   "role_sec_p3": "Pausa la próxima solicitud a /orders, cambia user_id a 42 y dime si el servidor lo permite.",
-
   "focus_title": "Solo el tráfico que te interesa.",
   "focus_intro": "Un teléfono en uso habla con decenas de servicios. Mantén tu atención, y el descifrado, en los tuyos.",
   "focus_1_t": "Fija dominios y APIs",
@@ -67,11 +62,9 @@
   "focus_2_d": "La barra lateral lista cada host con un contador de solicitudes en vivo, así que es fácil detectar un servicio nuevo o ruidoso.",
   "focus_3_t": "Descifra solo lo que elijas",
   "focus_3_d": "Activa el descifrado HTTPS por dominio. Todo lo demás pasa cifrado y sin cambios, así que la banca, la analítica y los SDK con pinning siguen funcionando.",
-
   "connect_title": "Conecta tu asistente con una sola línea.",
   "connect_intro": "Abre el panel MCP, presiona Start y copia la línea para tu asistente. Eso es todo.",
   "connect_note": "No hace falta clave: el servidor solo escucha en tu computadora y rechaza las páginas web. Si otras personas usan esta computadora, activa una clave de acceso en el panel.",
-
   "features_title": "Y un proxy completo cuando prefieras usar el mouse.",
   "f_https_t": "Lee HTTPS",
   "f_https_d": "Un certificado raíz generado en tu computadora firma cada sitio al vuelo. Decodifica gzip, Brotli, deflate y zstd, y formatea el JSON para que sea legible.",
@@ -85,7 +78,6 @@
   "f_native_d": "Un solo binario en Rust con interfaz nativa. Sin Electron, y sigue siendo rápido con miles de solicitudes.",
   "f_private_t": "Privado por defecto",
   "f_private_d": "El tráfico, las reglas y las claves se quedan en tu computadora. Los demás dispositivos de la red nunca pueden acceder a tu localhost.",
-
   "setup_title": "Conecta tu dispositivo.",
   "setup_intro": "Cada dispositivo necesita dos cosas: enviar su tráfico al proxy y confiar en el certificado para que se pueda leer HTTPS. O simplemente pídele a tu asistente que te guíe.",
   "tab_ios_sim": "Simulador de iOS",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Ejecuta la app",
   "s_fl_3_d": "Sus solicitudes aparecerán en la lista.",
   "s_fl_note_t": "Override del proxy solo para depuración",
-
   "dl_title": "Descárgalo o compílalo tú mismo.",
-  "dl_intro": "Cada versión incluye instaladores para macOS (Apple silicon e Intel) y Windows. Todavía no están firmados: en macOS, abre la app la primera vez con clic derecho › Abrir; en Windows, elige Más información › Ejecutar de todas formas.",
+  "dl_intro": "Cada versión incluye instaladores para macOS (Apple silicon e Intel) y Windows. Todavía no están firmados con un certificado de desarrollador: en macOS, abre la app una vez y luego elige Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente; en Windows, elige Más información › Ejecutar de todas formas.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "O compila desde el código fuente",
   "dl_source_d": "Requiere Rust 1.97 o posterior. El proxy se inicia en <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Preguntas.",
   "faq_1_q": "¿Es gratis?",
   "faq_1_a": "Sí. Es de código abierto bajo licencia MIT o Apache-2.0, sin cuenta y sin plan de pago.",
@@ -168,7 +158,6 @@
   "faq_6_a": "No. Las apps con pinning rechazan cualquier certificado que no esperan. Excluye sus dominios del descifrado y seguirán funcionando con normalidad.",
   "faq_7_q": "¿Es seguro instalar el certificado en mi teléfono?",
   "faq_7_a": "El certificado es único para tu computadora y su clave privada nunca sale de ella. Elimínalo de los dispositivos en los que ya no hagas pruebas.",
-
   "footer_license": "Código abierto bajo MIT o Apache-2.0.",
   "footer_source": "Código en GitHub",
   "footer_issue": "Reportar un problema",

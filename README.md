@@ -98,13 +98,16 @@ Get the latest installer from the [Releases page](https://github.com/Ittipong/mo
 | Windows | `Mobile.Debug.Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
 
 **macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
-The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't be checked.
-Open it once with right-click › **Open** › **Open**, or allow it in **System Settings › Privacy & Security**
-(**Open Anyway**). From a terminal you can also run:
+The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't check it.
+Click **Done**, open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**
+(on macOS 14 and earlier, right-click the app › **Open** › **Open** also works). From a terminal you can also run:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"
 ```
+
+If macOS says the app **"is damaged and can't be opened"**, you have `0.1.0-beta.2` or older, whose app
+bundle was not sealed. Download a newer release, or run the command above once.
 
 **Windows:** run the setup `.exe`. If SmartScreen says "Windows protected your PC", click
 **More info › Run anyway** (the installer is not code-signed yet).

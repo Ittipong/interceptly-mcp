@@ -10,13 +10,11 @@
   "nav_setup": "Configurar dispositivo",
   "nav_download": "Download",
   "lang_label": "Idioma",
-
   "hero_title": "Depure a rede do seu app só pedindo.",
   "hero_lede": "Mobile Debug Proxy é um proxy de depuração HTTPS gratuito para iOS, Android e Flutter, com um servidor MCP integrado. Diga ao Claude Code, Cursor ou VS Code o que você quer ver ou quebrar. Ele monitora o tráfego, mocka a API e edita respostas enquanto você continua testando.",
   "hero_cta": "Baixar para macOS ou Windows",
   "hero_cta2": "Código no GitHub",
   "hero_fine": "Código aberto. Nativo, feito em Rust. Sem conta; nada sai do seu computador.",
-
   "demo_label": "Exemplo: um assistente de IA controlando o proxy",
   "demo_chat_title": "Seu assistente de IA",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Peguei. O app envia o carrinho sem o campo de moeda.",
   "demo_ai_3": "Mock ativado. Toque em Pagar de novo: vai aparecer a tela de erro 500.",
   "demo_done": "Feito em 4 chamadas de ferramenta. Você não abriu nenhum menu.",
-
   "loop_title": "Todo o ciclo de depuração, em forma de ferramentas.",
   "loop_intro": "O servidor MCP cobre cada passo que você faria clicando. Seu assistente encadeia tudo; você descreve o resultado.",
   "loop_1_t": "Conectar",
@@ -40,7 +37,6 @@
   "loop_5_d": "Pausa a próxima requisição ou resposta correspondente, edita e deixa passar, ou descarta.",
   "loop_6_t": "Focar e limpar",
   "loop_6_d": "Fixa as APIs em que você trabalha, limita a descriptografia HTTPS a elas e remove as regras que adicionou.",
-
   "roles_title": "Um proxy, três trabalhos.",
   "roles_intro": "Pedidos em linguagem natural que viram trabalho de rede preciso.",
   "role_dev": "Desenvolvimento",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Lista todos os hosts com que este app se comunicou e quais receberam o token de autenticação.",
   "role_sec_p2": "Procura tokens, e-mails ou números de cartão em URLs e em corpos em texto puro.",
   "role_sec_p3": "Pausa a próxima requisição para /orders, muda o user_id para 42 e me diz se o servidor aceita.",
-
   "focus_title": "Só o tráfego que interessa.",
   "focus_intro": "Um celular em uso conversa com dezenas de serviços. Mantenha a atenção, e a descriptografia, nos seus.",
   "focus_1_t": "Fixe domínios e APIs",
@@ -67,11 +62,9 @@
   "focus_2_d": "A barra lateral lista cada host com a contagem de requisições ao vivo, então fica fácil notar um serviço novo ou barulhento.",
   "focus_3_t": "Descriptografe só o que você escolher",
   "focus_3_d": "Ative a descriptografia HTTPS por domínio. Todo o resto passa criptografado e intacto, então apps de banco, analytics e SDKs com pinning continuam funcionando.",
-
   "connect_title": "Conecte seu assistente com uma linha.",
   "connect_intro": "Abra o painel MCP, clique em Start e copie a linha do seu assistente. Só isso.",
   "connect_note": "Não precisa de chave: o servidor só escuta no seu computador e recusa páginas web. Se outras pessoas usam este computador, ative uma chave de acesso no painel.",
-
   "features_title": "E um proxy completo para quando você preferir o mouse.",
   "f_https_t": "Leia HTTPS",
   "f_https_d": "Um certificado raiz gerado no seu computador assina cada site na hora. gzip, Brotli, deflate e zstd são decodificados, e o JSON é formatado.",
@@ -85,7 +78,6 @@
   "f_native_d": "Um único binário em Rust com interface nativa. Sem Electron, e continua rápido com milhares de requisições.",
   "f_private_t": "Privado por padrão",
   "f_private_d": "Tráfego, regras e chaves ficam no seu computador. Outros dispositivos da rede nunca conseguem acessar o seu localhost.",
-
   "setup_title": "Conecte seu dispositivo.",
   "setup_intro": "Todo dispositivo precisa de duas coisas: enviar o tráfego para o proxy e confiar no certificado para que o HTTPS possa ser lido. Ou simplesmente peça ao seu assistente para guiar você.",
   "tab_ios_sim": "Simulador iOS",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Rode o app",
   "s_fl_3_d": "As requisições dele aparecem na lista.",
   "s_fl_note_t": "Override de proxy só para debug",
-
   "dl_title": "Baixe ou compile você mesmo.",
-  "dl_intro": "Os instaladores para macOS (Apple silicon e Intel) e Windows estão anexados a cada release. Eles ainda não têm assinatura de código: no macOS, abra o app na primeira vez com clique direito › Abrir; no Windows, escolha Mais informações › Executar assim mesmo.",
+  "dl_intro": "Os instaladores para macOS (Apple silicon e Intel) e Windows estão anexados a cada release. Eles ainda não são assinados com um certificado de desenvolvedor: no macOS, abra o app uma vez e depois escolha Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim; no Windows, escolha Mais informações › Executar assim mesmo.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Ou compile a partir do código-fonte",
   "dl_source_d": "Requer Rust 1.97 ou mais recente. O proxy inicia em <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Perguntas.",
   "faq_1_q": "É gratuito?",
   "faq_1_a": "Sim. É código aberto sob a licença MIT ou Apache-2.0, sem conta e sem plano pago.",
@@ -168,7 +158,6 @@
   "faq_6_a": "Não. Apps com pinning rejeitam qualquer certificado que não esperam. Deixe os domínios deles fora da descriptografia e eles continuam funcionando normalmente.",
   "faq_7_q": "É seguro instalar o certificado no meu celular?",
   "faq_7_a": "O certificado é exclusivo do seu computador, e a chave privada nunca sai dele. Remova-o dos dispositivos em que você não testa mais.",
-
   "footer_license": "Código aberto sob MIT ou Apache-2.0.",
   "footer_source": "Código no GitHub",
   "footer_issue": "Reportar um problema",

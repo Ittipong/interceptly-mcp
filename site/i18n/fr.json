@@ -10,13 +10,11 @@
   "nav_setup": "Configuration des appareils",
   "nav_download": "Télécharger",
   "lang_label": "Langue",
-
   "hero_title": "Déboguez le réseau de votre app, simplement en le demandant.",
   "hero_lede": "Mobile Debug Proxy est un proxy de débogage HTTPS gratuit pour iOS, Android et Flutter, avec un serveur MCP intégré. Dites à Claude Code, Cursor ou VS Code ce que vous voulez voir ou casser. Il observe le trafic, simule l’API et modifie les réponses pendant que vous continuez à tester.",
   "hero_cta": "Télécharger pour macOS ou Windows",
   "hero_cta2": "Code source sur GitHub",
   "hero_fine": "Open source. Natif, écrit en Rust. Pas de compte, rien ne quitte votre ordinateur.",
-
   "demo_label": "Exemple : un assistant IA pilote le proxy",
   "demo_chat_title": "Votre assistant IA",
   "demo_proxy_title": "Mobile Debug Proxy",
@@ -25,7 +23,6 @@
   "demo_ai_2": "Je l’ai. L’app envoie le panier sans champ currency.",
   "demo_ai_3": "Le mock est actif. Touchez à nouveau Payer : vous aurez l’écran d’erreur 500.",
   "demo_done": "Terminé en 4 appels d’outils. Vous n’avez ouvert aucun menu.",
-
   "loop_title": "Toute la boucle de débogage, sous forme d’outils.",
   "loop_intro": "Le serveur MCP couvre chaque étape que vous feriez sinon à la souris. Votre assistant les enchaîne ; vous décrivez le résultat voulu.",
   "loop_1_t": "Connecter",
@@ -40,7 +37,6 @@
   "loop_5_d": "Met en pause la prochaine requête ou réponse correspondante, la modifie puis la laisse passer, ou la bloque.",
   "loop_6_t": "Cibler et nettoyer",
   "loop_6_d": "Épingle les API sur lesquelles vous travaillez, limite le déchiffrement HTTPS à celles-ci et supprime les règles qu’il a ajoutées.",
-
   "roles_title": "Un proxy, trois métiers.",
   "roles_intro": "Des demandes en langage courant qui se traduisent en travail réseau précis.",
   "role_dev": "Développeurs",
@@ -58,7 +54,6 @@
   "role_sec_p1": "Liste tous les hôtes avec lesquels cette app a communiqué, et ceux qui ont reçu le token d’authentification.",
   "role_sec_p2": "Cherche des tokens, des adresses e-mail ou des numéros de carte dans les URL et les corps en clair.",
   "role_sec_p3": "Mets en pause la prochaine requête /orders, passe user_id à 42 et dis-moi si le serveur l’accepte.",
-
   "focus_title": "Uniquement le trafic qui vous intéresse.",
   "focus_intro": "Un téléphone actif communique avec des dizaines de services. Gardez votre attention, et votre déchiffrement, sur les vôtres.",
   "focus_1_t": "Épingler domaines et API",
@@ -67,11 +62,9 @@
   "focus_2_d": "La barre latérale liste chaque hôte avec son nombre de requêtes en direct : un service nouveau ou bavard se repère tout de suite.",
   "focus_3_t": "Ne déchiffrer que ce que vous choisissez",
   "focus_3_d": "Activez le déchiffrement HTTPS domaine par domaine. Tout le reste passe chiffré et sans modification, si bien que les apps bancaires, les outils d’analytics et les SDK avec certificate pinning continuent de fonctionner.",
-
   "connect_title": "Connectez votre assistant en une ligne.",
   "connect_intro": "Ouvrez le panneau MCP, cliquez sur Start, copiez la ligne correspondant à votre assistant. C’est tout.",
   "connect_note": "Aucune clé nécessaire : le serveur n’écoute que sur votre ordinateur et refuse les pages web. Si d’autres personnes utilisent cet ordinateur, activez une clé d’accès dans le panneau.",
-
   "features_title": "Et un proxy complet quand vous préférez la souris.",
   "f_https_t": "Lire le HTTPS",
   "f_https_d": "Un certificat racine généré sur votre ordinateur signe chaque site à la volée. gzip, Brotli, deflate et zstd sont décodés, le JSON est mis en forme.",
@@ -85,7 +78,6 @@
   "f_native_d": "Un seul binaire Rust avec une interface native. Pas d’Electron, et il reste rapide même avec des milliers de requêtes.",
   "f_private_t": "Privé par défaut",
   "f_private_d": "Trafic, règles et clés restent sur votre ordinateur. Les autres appareils du réseau ne peuvent jamais accéder à votre localhost.",
-
   "setup_title": "Connectez votre appareil.",
   "setup_intro": "Chaque appareil a besoin de deux choses : envoyer son trafic au proxy, et faire confiance au certificat pour que le HTTPS soit lisible. Ou demandez simplement à votre assistant de vous guider.",
   "tab_ios_sim": "Simulateur iOS",
@@ -145,14 +137,12 @@
   "s_fl_3_t": "Lancer l’app",
   "s_fl_3_d": "Ses requêtes apparaissent dans la liste.",
   "s_fl_note_t": "Surcharge du proxy, en debug uniquement",
-
   "dl_title": "Téléchargez-le, ou compilez-le vous-même.",
-  "dl_intro": "Les installeurs pour macOS (Apple Silicon et Intel) et Windows sont joints à chaque release. Ils ne sont pas encore signés : sur macOS, ouvrez l’app la première fois via clic droit › Ouvrir ; sur Windows, choisissez Informations complémentaires › Exécuter quand même.",
+  "dl_intro": "Les installeurs pour macOS (Apple Silicon et Intel) et Windows sont joints à chaque release. Ils ne sont pas encore signés avec un certificat de développeur : sur macOS, ouvrez l’app une fois, puis choisissez Réglages Système › Confidentialité et sécurité › Ouvrir quand même ; sur Windows, choisissez Informations complémentaires › Exécuter quand même.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Ou compilez depuis les sources",
   "dl_source_d": "Nécessite Rust 1.97 ou plus récent. Le proxy démarre sur <code>127.0.0.1:8899</code>.",
-
   "faq_title": "Questions.",
   "faq_1_q": "Est-ce gratuit ?",
   "faq_1_a": "Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante.",
@@ -168,7 +158,6 @@
   "faq_6_a": "Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement.",
   "faq_7_q": "Est-il sûr d’installer le certificat sur mon téléphone ?",
   "faq_7_a": "Le certificat est propre à votre ordinateur et sa clé privée ne le quitte jamais. Supprimez-le des appareils sur lesquels vous ne testez plus.",
-
   "footer_license": "Open source sous MIT ou Apache-2.0.",
   "footer_source": "Code source sur GitHub",
   "footer_issue": "Signaler un problème",
