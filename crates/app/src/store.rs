@@ -6,7 +6,8 @@ use std::fmt::Write as _;
 use std::time::Duration;
 
 use proxy_core::{
-    CapturedBody, CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent, decode_content,
+    CapturedBody, CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent, TUNNEL_NOTE,
+    decode_content,
 };
 use slint::SharedString;
 
@@ -158,6 +159,7 @@ impl Store {
         let tag = match &entry.outcome {
             Outcome::Done(res) => match res.note.as_deref() {
                 Some(n) if n.starts_with("Map Local") => "MAP",
+                Some(n) if n.starts_with(TUNNEL_NOTE) => "TUN",
                 Some(_) => "EDIT",
                 None => "",
             },
@@ -232,6 +234,13 @@ impl Store {
     }
 
     /// The URL of a request, for making a rule from it.
+    /// A connection passed through without decryption: nothing inside to edit.
+    pub fn is_tunnel(&self, id: u64) -> bool {
+        self.entry(id).is_some_and(|e| {
+            matches!(&e.outcome, Outcome::Done(r) if r.note.as_deref().is_some_and(|n| n.starts_with(TUNNEL_NOTE)))
+        })
+    }
+
     pub fn url_by_id(&self, id: u64) -> Option<String> {
         Some(self.entries[*self.by_id.get(&id)?].request.url.clone())
     }

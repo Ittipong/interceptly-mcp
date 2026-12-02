@@ -2,6 +2,8 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod device;
+mod domains;
+mod domains_view;
 mod hub;
 mod mcp;
 mod mcp_view;
@@ -21,6 +23,7 @@ use proxy_core::{Breakpoints, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
 use slint::{ComponentHandle, FilterModel, Model, ModelRc, Timer, TimerMode, VecModel};
 use tokio::sync::mpsc;
 
+use domains_view::Domains;
 use hub::{Hub, ProxyStatus, UiCommand};
 use paused_view::{PANEL_PAUSED, PausedQueue};
 use rules_view::RulesState;
@@ -118,15 +121,29 @@ fn main() -> Result<()> {
     let ca = RootCa::load_or_create(&data_dir)?;
     let ca_path = ca.cert_path().to_path_buf();
 
+    let (pins, decryption) = domains::load(&data_dir);
     let options = ProxyOptions {
         rules: std::sync::Arc::new(std::sync::RwLock::new(rules_file::load(&data_dir))),
+        decryption: Arc::new(std::sync::RwLock::new(decryption)),
         ..ProxyOptions::default()
     };
+    let pins: domains::SharedPins = Arc::new(std::sync::RwLock::new(pins));
+    let domains = Rc::new(Domains::new(
+        pins.clone(),
+        options.decryption.clone(),
+        data_dir.clone(),
+    ));
     let rules = Rc::new(RulesState::new(options.rules.clone(), data_dir.clone()));
     let breakpoints: Breakpoints = options.breakpoints.clone();
     let paused = Rc::new(PausedQueue::new(breakpoints.clone()));
 
-    let (hub, commands) = Hub::new(options.rules.clone(), breakpoints.clone(), data_dir.clone());
+    let (hub, commands) = Hub::new(
+        options.rules.clone(),
+        breakpoints.clone(),
+        pins,
+        options.decryption.clone(),
+        data_dir.clone(),
+    );
     let runtime = tokio::runtime::Runtime::new().context("could not start the async runtime")?;
     // Proxy events go through the hub (which keeps a copy for MCP) to the window.
     let (proxy_tx, proxy_rx) = mpsc::unbounded_channel();
@@ -168,6 +185,7 @@ fn main() -> Result<()> {
         hub.clone(),
         rules.clone(),
         paused.clone(),
+        domains,
     );
     wire_setup(&ui, control.clone(), ca_path, hub);
     rules_view::wire(&ui, rules);
@@ -278,14 +296,18 @@ fn wire_traffic(
     hub: Arc<Hub>,
     rules: Rc<RulesState>,
     paused: Rc<PausedQueue>,
+    domains: Rc<Domains>,
 ) {
     let store = Rc::new(RefCell::new(Store::default()));
+    ui.set_domain_rows(ModelRc::from(domains.model.clone()));
+    domains.show_mode(ui);
     // One row per store entry, same order, so a store index is a model index.
     let all_rows = Rc::new(VecModel::<RequestRow>::default());
     let filter = Rc::new(RefCell::new(String::new()));
     let visible = Rc::new(FilterModel::new(all_rows.clone(), {
         let filter = filter.clone();
-        move |row: &RequestRow| row_matches(row, &filter.borrow())
+        let domains = domains.clone();
+        move |row: &RequestRow| row_matches(row, &filter.borrow()) && domains.shows(row)
     }));
     let selected_id: Rc<Cell<Option<u64>>> = Rc::new(Cell::new(None));
 
@@ -305,6 +327,7 @@ fn wire_traffic(
                     ui.set_detail_response_headers(d.response_headers.into());
                     ui.set_detail_request_body(d.request_body.into());
                     ui.set_detail_response_body(d.response_body.into());
+                    ui.set_detail_tunnel(id.is_some_and(|id| store.borrow().is_tunnel(id)));
                 }
                 None => {
                     ui.set_detail_title("".into());
@@ -314,16 +337,40 @@ fn wire_traffic(
         }
     });
 
-    let apply_filter = Rc::new({
+    // Positions change when what is shown changes, so drop the selection.
+    let refilter = Rc::new({
         let visible = visible.clone();
         let selected_id = selected_id.clone();
         let show_detail = show_detail.clone();
-        move |text: &str| {
-            *filter.borrow_mut() = text.trim().to_lowercase();
+        move || {
             visible.reset();
-            // Positions change when the filter changes, so drop the selection.
             selected_id.set(None);
             show_detail(None);
+        }
+    });
+
+    let apply_filter = Rc::new({
+        let refilter = refilter.clone();
+        move |text: &str| {
+            *filter.borrow_mut() = text.trim().to_lowercase();
+            refilter();
+        }
+    });
+
+    // After pins or decryption change: save done by `Domains::edit`; recount and redraw.
+    let domains_changed = Rc::new({
+        let ui = ui.as_weak();
+        let store = store.clone();
+        let domains = domains.clone();
+        let refilter = refilter.clone();
+        move |message: &str| {
+            domains.recount(&store.borrow());
+            domains.rebuild();
+            refilter();
+            if let Some(ui) = ui.upgrade() {
+                domains.show_mode(&ui);
+                ui.set_domain_message(message.into());
+            }
         }
     });
 
@@ -333,9 +380,12 @@ fn wire_traffic(
         let all_rows = all_rows.clone();
         let selected_id = selected_id.clone();
         let show_detail = show_detail.clone();
+        let domains = domains.clone();
         move || {
             store.borrow_mut().clear();
             hub.traffic().clear();
+            domains.recount(&store.borrow());
+            domains.rebuild();
             all_rows.set_vec(Vec::new());
             selected_id.set(None);
             show_detail(None);
@@ -357,6 +407,8 @@ fn wire_traffic(
         let apply_filter = apply_filter.clone();
         let clear_all = clear_all.clone();
         let rules = rules.clone();
+        let domains = domains.clone();
+        let domains_changed = domains_changed.clone();
         move || {
             // Requests from the MCP server, done here so the window has one writer.
             while let Ok(command) = commands.try_recv() {
@@ -381,19 +433,33 @@ fn wire_traffic(
                         }
                         let _ = done.send(result.unwrap_or_else(|| Err("not run".into())));
                     }
+                    UiCommand::EditDomains(edit, done) => {
+                        let result = domains.edit(edit);
+                        if result.is_ok() {
+                            domains_changed(
+                                "Pins or HTTPS decryption changed by your AI assistant (MCP).",
+                            );
+                        }
+                        let _ = done.send(result);
+                    }
                 }
             }
             let mut selected_changed = false;
             let mut any = false;
             let mut paused_changed = false;
             let front_before = paused.front_id();
+            let mut new_host = false;
             let mut store_ref = store.borrow_mut();
             while let Ok(event) = rx.try_recv() {
                 any = true;
                 paused_changed |= paused.on_event(&event);
                 let id = event.id();
                 match store_ref.apply(event) {
-                    Some(Change::Added(i)) => all_rows.push(store_ref.row(i)),
+                    Some(Change::Added(i)) => {
+                        let r = &store_ref.entries()[i].request;
+                        new_host |= domains.on_request(&r.host, &r.path);
+                        all_rows.push(store_ref.row(i));
+                    }
                     Some(Change::Updated(i)) => all_rows.set_row_data(i, store_ref.row(i)),
                     None => {}
                 }
@@ -401,6 +467,13 @@ fn wire_traffic(
             }
             let total = store_ref.len();
             drop(store_ref);
+            if any {
+                if new_host {
+                    domains.rebuild();
+                } else {
+                    domains.refresh_counts();
+                }
+            }
             if any && let Some(ui) = ui.upgrade() {
                 ui.set_total_count(i32::try_from(total).unwrap_or(i32::MAX));
                 if paused_changed {
@@ -471,6 +544,114 @@ fn wire_traffic(
             let Some(id) = selected_id.get() else { return };
             let copy = store.borrow().response_copy(id);
             rules.map_local_from(&ui, id, copy);
+        }
+    });
+
+    ui.on_domain_clicked({
+        let domains = domains.clone();
+        let refilter = refilter.clone();
+        move |i| {
+            let row = usize::try_from(i)
+                .ok()
+                .and_then(|i| domains.model.row_data(i));
+            if let Some(scope) = row.as_ref().and_then(domains::scope_of)
+                && scope != domains.scope()
+            {
+                domains.set_scope(scope);
+                refilter();
+            }
+        }
+    });
+
+    let edit_domains = Rc::new({
+        let domains = domains.clone();
+        let domains_changed = domains_changed.clone();
+        let ui = ui.as_weak();
+        move |f: &dyn Fn(&mut Vec<String>, &mut proxy_core::Decryption) -> String| match domains
+            .edit(|p, d| Ok(serde_json::Value::String(f(p, d))))
+        {
+            Ok(v) => domains_changed(v.as_str().unwrap_or_default()),
+            Err(e) => {
+                if let Some(ui) = ui.upgrade() {
+                    ui.set_domain_message(e.into());
+                }
+            }
+        }
+    });
+
+    ui.on_domain_pin_toggled({
+        let domains = domains.clone();
+        let edit_domains = edit_domains.clone();
+        move |i| {
+            let Some(row) = usize::try_from(i)
+                .ok()
+                .and_then(|i| domains.model.row_data(i))
+            else {
+                return;
+            };
+            if row.kind >= domains::ROW_PIN {
+                let pin = row.label.to_string();
+                edit_domains(&|p, _| domains_view::toggle_pin(p, &pin));
+            }
+        }
+    });
+
+    ui.on_domain_decrypt_toggled({
+        let domains = domains.clone();
+        let edit_domains = edit_domains.clone();
+        move |i| {
+            let Some(row) = usize::try_from(i)
+                .ok()
+                .and_then(|i| domains.model.row_data(i))
+            else {
+                return;
+            };
+            if row.kind >= domains::ROW_PIN {
+                let host = row.label.split('/').next().unwrap_or_default().to_owned();
+                edit_domains(&|_, d| domains_view::toggle_decrypt(d, &host));
+            }
+        }
+    });
+
+    ui.on_decrypt_only_toggled({
+        let edit_domains = edit_domains.clone();
+        move |on| {
+            edit_domains(&|_, d| {
+                d.only_listed = on;
+                if on {
+                    "Only domains with TLS switched on are decrypted now. Reconnect the app for it to take effect.".into()
+                } else {
+                    "Every HTTPS domain is decrypted again. Reconnect the app for it to take effect.".into()
+                }
+            });
+        }
+    });
+
+    ui.on_pin_selected({
+        let store = store.clone();
+        let selected_id = selected_id.clone();
+        move |api| {
+            let Some(id) = selected_id.get() else { return };
+            let pin = {
+                let store = store.borrow();
+                let Some(e) = store.entry(id) else { return };
+                let text = if api {
+                    format!("{}{}", e.request.host, e.request.path)
+                } else {
+                    e.request.host.clone()
+                };
+                domains::normalize_pin(&text)
+            };
+            if let Some(pin) = pin {
+                edit_domains(&|p, _| {
+                    if p.contains(&pin) {
+                        format!("{pin} is already pinned.")
+                    } else {
+                        p.push(pin.clone());
+                        format!("Pinned {pin}. Choose it in the sidebar to see only its requests.")
+                    }
+                });
+            }
         }
     });
 

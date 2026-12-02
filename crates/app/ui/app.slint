@@ -16,6 +16,16 @@ export struct BreakRuleRow {
     response: bool,
 }
 
+// kind: 0 all requests, 1 pinned only, 2 section title, 3 a pin, 4 a host
+export struct DomainRow {
+    kind: int,
+    label: string,
+    count: int,
+    pinned: bool,
+    decrypted: bool,
+    selected: bool,
+}
+
 export struct RequestRow {
     id: int,
     tag: string,
@@ -83,7 +93,9 @@ component RequestRowView inherits Rectangle {
                 y: (parent.height - self.height) / 2;
                 height: 16px;
                 border-radius: 4px;
-                background: root.item.tag == "MAP" ? Theme.redirect : Theme.paused;
+                background: root.item.tag == "MAP" ? Theme.redirect
+                    : root.item.tag == "TUN" ? Theme.muted
+                    : Theme.paused;
                 Text {
                     text: root.item.tag;
                     color: white;
@@ -131,6 +143,117 @@ component CodeView inherits ScrollView {
     }
 }
 
+// A small text button for the sidebar rows (pin star, decryption switch).
+component RowToggle inherits Rectangle {
+    in property <string> text;
+    in property <color> text-color: Theme.muted;
+    in property <string> tip;
+    callback clicked();
+    width: 22px;
+    height: 20px;
+    border-radius: 4px;
+    background: touch.has-hover ? Palette.border.transparentize(0.4) : transparent;
+    accessible-role: button;
+    accessible-label: root.tip;
+    accessible-action-default => { root.clicked(); }
+    Text {
+        text: root.text;
+        color: root.text-color;
+        font-size: 12px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component DomainSidebar inherits Rectangle {
+    in property <[DomainRow]> rows;
+    in property <bool> only-listed;
+    callback clicked(int);
+    callback pin-toggled(int);
+    callback decrypt-toggled(int);
+    callback only-listed-toggled(bool);
+
+    background: Palette.alternate-background.transparentize(0.3);
+
+    VerticalLayout {
+        ListView {
+            vertical-stretch: 1;
+            for row[i] in root.rows: Rectangle {
+                height: row.kind == 2 ? 30px : 26px;
+                background: row.selected ? Palette.selection-background
+                    : row.kind != 2 && hover.has-hover ? Palette.alternate-background
+                    : transparent;
+                accessible-role: button;
+                accessible-label: row.label + " (" + row.count + ")";
+                accessible-action-default => { root.clicked(i); }
+                hover := TouchArea {
+                    enabled: row.kind != 2;
+                    clicked => { root.clicked(i); }
+                }
+                if row.kind == 2: SectionTitle {
+                    x: 12px;
+                    y: parent.height - self.height - 4px;
+                    text: row.label;
+                }
+                if row.kind != 2: HorizontalLayout {
+                    padding-left: row.kind >= 3 ? 4px : 12px;
+                    padding-right: 8px;
+                    spacing: 4px;
+                    if row.kind >= 3: RowToggle {
+                        y: (parent.height - self.height) / 2;
+                        text: row.pinned ? "★" : "☆";
+                        text-color: row.pinned ? #f59f00 : Theme.muted;
+                        tip: row.pinned ? "Unpin " + row.label : "Pin " + row.label;
+                        clicked => { root.pin-toggled(i); }
+                    }
+                    Cell {
+                        horizontal-stretch: 1;
+                        text: row.label;
+                        font-weight: row.kind <= 1 ? 600 : 400;
+                        color: row.selected ? Palette.selection-foreground
+                            : row.kind >= 3 && !row.decrypted ? Theme.muted
+                            : Palette.foreground;
+                    }
+                    Cell {
+                        text: row.count;
+                        color: Theme.muted;
+                        horizontal-alignment: right;
+                    }
+                    if row.kind >= 3 && root.only-listed: RowToggle {
+                        y: (parent.height - self.height) / 2;
+                        width: 30px;
+                        text: row.decrypted ? "TLS" : "off";
+                        text-color: row.decrypted ? Theme.ok : Theme.muted;
+                        tip: row.decrypted ? "Stop decrypting " + row.label : "Decrypt HTTPS for " + row.label;
+                        clicked => { root.decrypt-toggled(i); }
+                    }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Palette.border; }
+        VerticalLayout {
+            padding: 10px;
+            spacing: 4px;
+            CheckBox {
+                text: "Decrypt HTTPS only for chosen domains";
+                checked: root.only-listed;
+                toggled => { root.only-listed-toggled(self.checked); }
+            }
+            Text {
+                text: root.only-listed
+                    ? "Switch TLS on for the domains you work on. Others pass through untouched."
+                    : "Every HTTPS domain is decrypted.";
+                font-size: 11px;
+                color: Theme.muted;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
 component DetailPanel inherits Rectangle {
     in property <string> title;
     in property <string> summary;
@@ -138,8 +261,10 @@ component DetailPanel inherits Rectangle {
     in property <string> response-headers;
     in property <string> request-body;
     in property <string> response-body;
+    in property <bool> tunnel;
     callback add-breakpoint();
     callback map-local();
+    callback pin(bool);
 
     background: Palette.alternate-background;
 
@@ -168,13 +293,21 @@ component DetailPanel inherits Rectangle {
         HorizontalLayout {
             spacing: 8px;
             alignment: start;
-            Button {
+            if !root.tunnel: Button {
                 text: "Breakpoint";
                 clicked => { root.add-breakpoint(); }
             }
-            Button {
+            if !root.tunnel: Button {
                 text: "Map Local…";
                 clicked => { root.map-local(); }
+            }
+            Button {
+                text: "Pin domain";
+                clicked => { root.pin(false); }
+            }
+            if !root.tunnel: Button {
+                text: "Pin API";
+                clicked => { root.pin(true); }
             }
         }
         TabWidget {
@@ -354,6 +487,7 @@ component McpPanel inherits Rectangle {
     in property <bool> running;
     in property <string> url;
     in-out property <bool> autostart;
+    in-out property <bool> require-key;
     in property <int> client;
     in property <string> hint;
     in property <string> snippet;
@@ -361,6 +495,7 @@ component McpPanel inherits Rectangle {
     callback close();
     callback start-stop();
     callback autostart-toggled(bool);
+    callback require-key-toggled(bool);
     callback client-chosen(int);
     callback copy();
     callback new-key();
@@ -409,7 +544,16 @@ component McpPanel inherits Rectangle {
                 checked <=> root.autostart;
                 toggled => { root.autostart-toggled(self.checked); }
             }
-            Hint { text: "Only apps on this computer can connect, and only with the access key included below."; }
+            CheckBox {
+                text: "Require an access key";
+                checked <=> root.require-key;
+                toggled => { root.require-key-toggled(self.checked); }
+            }
+            Hint {
+                text: root.require-key
+                    ? "Only apps on this computer can connect, and only with the access key included below."
+                    : "Only apps on this computer can connect; web pages are turned away. Turn on the key if other people use this computer.";
+            }
 
             Rectangle { height: 6px; }
             SectionTitle { text: "ADD IT TO YOUR ASSISTANT"; }
@@ -447,7 +591,7 @@ component McpPanel inherits Rectangle {
                     primary: true;
                     clicked => { root.copy(); }
                 }
-                Button {
+                if root.require-key: Button {
                     text: "New access key";
                     clicked => { root.new-key(); }
                 }
@@ -473,6 +617,7 @@ component RulesPanel inherits Rectangle {
     in property <[MapRuleRow]> map-rules;
     in property <[BreakRuleRow]> break-rules;
     in property <string> message;
+    in property <bool> decrypt-only-listed;
     callback close();
     callback choose-file() -> string;
     callback map-rule-added(string, string, string);
@@ -494,6 +639,10 @@ component RulesPanel inherits Rectangle {
                 close => { root.close(); }
             }
             if root.message != "": Hint { text: root.message; color: Palette.foreground; }
+            if root.decrypt-only-listed: Hint {
+                text: "HTTPS is decrypted only for the domains switched on in the sidebar. Rules for other https:// domains will not apply.";
+                color: Theme.client-error;
+            }
 
             Rectangle { height: 4px; }
             SectionTitle { text: "MAP LOCAL: ANSWER FROM A FILE"; }
@@ -703,7 +852,7 @@ component PausedPanel inherits Rectangle {
 export component AppWindow inherits Window {
     title: "Mobile Debug Proxy";
     icon: @image-url("../../../assets/icon-256.png");
-    preferred-width: 1280px;
+    preferred-width: 1440px;
     preferred-height: 780px;
     min-width: 900px;
     min-height: 500px;
@@ -721,6 +870,16 @@ export component AppWindow inherits Window {
     in property <string> detail-response-headers;
     in property <string> detail-request-body;
     in property <string> detail-response-body;
+    in property <bool> detail-tunnel;
+    in property <[DomainRow]> domain-rows;
+    in property <bool> decrypt-only-listed;
+    in-out property <bool> sidebar-visible: true;
+    in-out property <string> domain-message;
+    callback domain-clicked(int);
+    callback domain-pin-toggled(int);
+    callback domain-decrypt-toggled(int);
+    callback decrypt-only-toggled(bool);
+    callback pin-selected(bool);
 
     // Side panel: 0 request details, 1 device setup, 2 rules, 3 paused message, 4 MCP
     in-out property <int> panel;
@@ -751,12 +910,14 @@ export component AppWindow inherits Window {
     in property <bool> mcp-running;
     in property <string> mcp-url;
     in-out property <bool> mcp-autostart;
+    in-out property <bool> mcp-require-key;
     in-out property <int> mcp-client;
     in property <string> mcp-hint;
     in property <string> mcp-snippet;
     in property <string> mcp-message;
     callback mcp-start-stop();
     callback mcp-autostart-toggled(bool);
+    callback mcp-require-key-toggled(bool);
     callback mcp-client-chosen(int);
     callback mcp-copy();
     callback mcp-new-key();
@@ -810,6 +971,11 @@ export component AppWindow inherits Window {
                     }
                 }
                 Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: "Domains";
+                    primary: root.sidebar-visible;
+                    clicked => { root.sidebar-visible = !root.sidebar-visible; }
+                }
                 filter := LineEdit {
                     width: 320px;
                     placeholder-text: "Filter by method, host or path";
@@ -843,8 +1009,36 @@ export component AppWindow inherits Window {
         // Main split: list on the left, details on the right
         HorizontalLayout {
             vertical-stretch: 1;
+            if root.sidebar-visible: DomainSidebar {
+                width: 230px;
+                rows: root.domain-rows;
+                only-listed: root.decrypt-only-listed;
+                clicked(i) => { root.domain-clicked(i); }
+                pin-toggled(i) => { root.domain-pin-toggled(i); }
+                decrypt-toggled(i) => { root.domain-decrypt-toggled(i); }
+                only-listed-toggled(on) => { root.decrypt-only-toggled(on); }
+            }
+            if root.sidebar-visible: Rectangle {
+                width: 1px;
+                background: Palette.border;
+            }
             VerticalLayout {
                 horizontal-stretch: 1;
+                if root.domain-message != "": Rectangle {
+                    height: 26px;
+                    background: Theme.redirect.transparentize(0.85);
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 6px;
+                        Cell { horizontal-stretch: 1; text: root.domain-message; }
+                        RowToggle {
+                            y: (parent.height - self.height) / 2;
+                            text: "×";
+                            tip: "Dismiss";
+                            clicked => { root.domain-message = ""; }
+                        }
+                    }
+                }
                 Rectangle {
                     height: 28px;
                     HorizontalLayout {
@@ -871,7 +1065,7 @@ export component AppWindow inherits Window {
                     vertical-stretch: 1;
                     text: root.total-count == 0
                         ? "Waiting for traffic. Point an app or device at " + root.listen-address + "."
-                        : "No requests match the filter.";
+                        : "No requests here. Choose All requests in the sidebar or change the filter.";
                     color: Theme.muted;
                     horizontal-alignment: center;
                     vertical-alignment: center;
@@ -904,8 +1098,10 @@ export component AppWindow inherits Window {
                 response-headers: root.detail-response-headers;
                 request-body: root.detail-request-body;
                 response-body: root.detail-response-body;
+                tunnel: root.detail-tunnel;
                 add-breakpoint => { root.add-breakpoint(); }
                 map-local => { root.map-local(); }
+                pin(api) => { root.pin-selected(api); }
             }
 
             if root.panel == 2: RulesPanel {
@@ -913,6 +1109,7 @@ export component AppWindow inherits Window {
                 map-rules: root.map-rules;
                 break-rules: root.break-rules;
                 message: root.rules-message;
+                decrypt-only-listed: root.decrypt-only-listed;
                 close => { root.panel = 0; }
                 choose-file => { return root.choose-file(); }
                 map-rule-added(p, f, s) => { root.map-rule-added(p, f, s); }
@@ -946,6 +1143,7 @@ export component AppWindow inherits Window {
                 running: root.mcp-running;
                 url: root.mcp-url;
                 autostart <=> root.mcp-autostart;
+                require-key <=> root.mcp-require-key;
                 client: root.mcp-client;
                 hint: root.mcp-hint;
                 snippet: root.mcp-snippet;
@@ -953,6 +1151,7 @@ export component AppWindow inherits Window {
                 close => { root.panel = 0; }
                 start-stop => { root.mcp-start-stop(); }
                 autostart-toggled(on) => { root.mcp-autostart-toggled(on); }
+                require-key-toggled(on) => { root.mcp-require-key-toggled(on); }
                 client-chosen(i) => { root.mcp-client-chosen(i); }
                 copy => { root.mcp-copy(); }
                 new-key => { root.mcp-new-key(); }

@@ -2,9 +2,10 @@
 //! can read captured traffic, add mocks and handle breakpoints.
 //!
 //! Streamable HTTP transport, answered with plain JSON (no server-initiated
-//! messages): `POST /mcp` carries JSON-RPC. It listens on 127.0.0.1 only and
-//! needs the access key from the app; Host and Origin are checked so web pages
-//! cannot reach it, even through DNS rebinding.
+//! messages): `POST /mcp` carries JSON-RPC. It listens on 127.0.0.1 only, and
+//! Host and Origin are checked so web pages cannot reach it, even through DNS
+//! rebinding. An access key can be required too, for computers shared with
+//! other people.
 
 pub mod tools;
 
@@ -41,6 +42,9 @@ const PROTOCOL_VERSIONS: [&str; 4] = ["2025-06-18", "2025-11-25", "2025-03-26", 
 pub struct Settings {
     pub autostart: bool,
     pub port: u16,
+    /// Ask for `Authorization: Bearer <key>` as well. Off by default: the server is
+    /// only reachable from this computer and web pages are already turned away.
+    pub require_key: bool,
 }
 
 impl Default for Settings {
@@ -48,6 +52,7 @@ impl Default for Settings {
         Self {
             autostart: false,
             port: DEFAULT_PORT,
+            require_key: false,
         }
     }
 }
@@ -66,9 +71,9 @@ impl Settings {
     }
 }
 
-/// The access key assistants send as `Authorization: Bearer <key>`.
-/// Shared with running servers, so a new key takes effect at once.
-pub type Token = Arc<RwLock<String>>;
+/// The access key assistants send as `Authorization: Bearer <key>`, or `None`
+/// when no key is asked for. Shared with running servers, so changes take effect at once.
+pub type Token = Arc<RwLock<Option<String>>>;
 
 /// Reads the saved key, or makes and saves a new one.
 pub fn load_or_create_token(dir: &Path) -> std::io::Result<String> {
@@ -221,8 +226,15 @@ async fn handle(req: Request<Incoming>, addr: SocketAddr, hub: &Arc<Hub>, token:
     if req.uri().path() != PATH {
         return text(StatusCode::NOT_FOUND, "The MCP endpoint is /mcp");
     }
-    let expected = format!("Bearer {}", token.read().unwrap_or_else(|e| e.into_inner()));
-    if !header(AUTHORIZATION).is_some_and(|got| same_secret(got.as_bytes(), expected.as_bytes())) {
+    let expected = token
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .map(|t| format!("Bearer {t}"));
+    if let Some(expected) = expected
+        && !header(AUTHORIZATION)
+            .is_some_and(|got| same_secret(got.as_bytes(), expected.as_bytes()))
+    {
         return text(
             StatusCode::UNAUTHORIZED,
             "Missing or wrong access key. Copy the configuration again from Mobile Debug Proxy › MCP.",
@@ -314,28 +326,46 @@ async fn rpc(m: Value, hub: &Arc<Hub>) -> Option<Value> {
 }
 
 /// Ready-to-paste setup for each assistant: (where it goes, text).
-pub fn client_config(client: i32, url: &str, token: &str) -> (String, String) {
+/// The key is left out when none is required.
+pub fn client_config(client: i32, url: &str, token: Option<&str>) -> (String, String) {
     let pretty = |v: Value| serde_json::to_string_pretty(&v).unwrap_or_default();
+    let bearer = token.map(|t| format!("Bearer {t}"));
+    let entry = |extra: Value| {
+        let mut e = extra;
+        if let Some(b) = &bearer {
+            e["headers"] = json!({ "Authorization": b });
+        }
+        e
+    };
     match client {
         1 => (
             "Cursor: add this to ~/.cursor/mcp.json (all projects) or .cursor/mcp.json in a project. If the file already has \"mcpServers\", add just the \"mobile-debug-proxy\" entry.".into(),
-            pretty(json!({ "mcpServers": { SERVER_NAME: { "url": url, "headers": { "Authorization": format!("Bearer {token}") } } } })),
+            pretty(json!({ "mcpServers": { SERVER_NAME: entry(json!({ "url": url })) } })),
         ),
         2 => (
             "VS Code: add this to .vscode/mcp.json in a project, or run \"MCP: Open User Configuration\" from the Command Palette for all projects.".into(),
-            pretty(json!({ "servers": { SERVER_NAME: { "type": "http", "url": url, "headers": { "Authorization": format!("Bearer {token}") } } } })),
+            pretty(json!({ "servers": { SERVER_NAME: entry(json!({ "type": "http", "url": url })) } })),
         ),
-        3 => (
-            "Claude Desktop: Settings › Developer › Edit Config, add this to claude_desktop_config.json, then quit and reopen Claude. Needs Node.js (it runs mcp-remote).".into(),
-            pretty(json!({ "mcpServers": { SERVER_NAME: {
-                "command": "npx",
-                "args": ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"],
-                "env": { "AUTH_HEADER": format!("Bearer {token}") },
-            } } })),
-        ),
+        3 => {
+            let server = match &bearer {
+                Some(b) => json!({
+                    "command": "npx",
+                    "args": ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"],
+                    "env": { "AUTH_HEADER": b },
+                }),
+                None => json!({ "command": "npx", "args": ["-y", "mcp-remote", url] }),
+            };
+            (
+                "Claude Desktop: Settings › Developer › Edit Config, add this to claude_desktop_config.json, then quit and reopen Claude. Needs Node.js (it runs mcp-remote).".into(),
+                pretty(json!({ "mcpServers": { SERVER_NAME: server } })),
+            )
+        }
         _ => (
             "Claude Code: run this once in a terminal. It is then available in every project; check with /mcp.".into(),
-            format!("claude mcp add --scope user --transport http {SERVER_NAME} {url} --header \"Authorization: Bearer {token}\""),
+            match &bearer {
+                Some(b) => format!("claude mcp add --scope user --transport http {SERVER_NAME} {url} --header \"Authorization: {b}\""),
+                None => format!("claude mcp add --scope user --transport http {SERVER_NAME} {url}"),
+            },
         ),
     }
 }
@@ -382,11 +412,18 @@ mod tests {
     #[test]
     fn config_snippets_are_valid_json() {
         for client in 1..=3 {
-            let (_, text) = client_config(client, "http://127.0.0.1:8900/mcp", "k");
+            let (_, text) = client_config(client, "http://127.0.0.1:8900/mcp", Some("k"));
             let v: Value = serde_json::from_str(&text).unwrap();
             assert!(text.contains("Bearer k"), "{v}");
+            let (_, text) = client_config(client, "http://127.0.0.1:8900/mcp", None);
+            let v: Value = serde_json::from_str(&text).unwrap();
+            assert!(!text.contains("Authorization"), "{v}");
         }
-        assert!(client_config(0, "u", "k").1.starts_with("claude mcp add"));
+        assert!(client_config(0, "u", Some("k")).1.contains("Bearer k"));
+        assert_eq!(
+            client_config(0, "u", None).1,
+            "claude mcp add --scope user --transport http mobile-debug-proxy u"
+        );
     }
 
     async fn post(addr: SocketAddr, extra: &str, body: &str) -> (u16, String) {
@@ -417,6 +454,8 @@ mod tests {
         let (hub, commands) = Hub::new(
             options.rules.clone(),
             options.breakpoints.clone(),
+            Default::default(),
+            options.decryption.clone(),
             dir.path().to_owned(),
         );
         // Stands in for the window: applies rule edits as the UI thread would.
@@ -429,8 +468,8 @@ mod tests {
                 }
             }
         });
-        let token: Token = Arc::new(RwLock::new("k".repeat(64)));
-        let server = start(0, hub.clone(), token).await.unwrap();
+        let token: Token = Arc::new(RwLock::new(Some("k".repeat(64))));
+        let server = start(0, hub.clone(), token.clone()).await.unwrap();
         let auth = format!("Authorization: Bearer {}\r\n", "k".repeat(64));
 
         let init = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#;
@@ -443,6 +482,16 @@ mod tests {
         );
         let evil = format!("{auth}Origin: https://evil.example\r\n");
         assert_eq!(post(server.addr, &evil, init).await.0, 403);
+        // With no key required, Host and Origin are still checked.
+        *token.write().unwrap() = None;
+        assert_eq!(post(server.addr, "", init).await.0, 200);
+        assert_eq!(
+            post(server.addr, "Origin: https://evil.example\r\n", init)
+                .await
+                .0,
+            403
+        );
+        *token.write().unwrap() = Some("k".repeat(64));
 
         let (status, body) = post(server.addr, &auth, init).await;
         assert_eq!(status, 200, "{body}");

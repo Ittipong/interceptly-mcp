@@ -26,11 +26,17 @@ impl McpControl {
         hub: Arc<Hub>,
         dir: PathBuf,
     ) -> std::io::Result<Self> {
-        let token = mcp::load_or_create_token(&dir)?;
+        let settings = Settings::load(&dir);
+        // The key file is only made once someone turns the key on.
+        let token = if settings.require_key {
+            Some(mcp::load_or_create_token(&dir)?)
+        } else {
+            None
+        };
         Ok(Self {
             runtime,
             hub,
-            settings: RefCell::new(Settings::load(&dir)),
+            settings: RefCell::new(settings),
             dir,
             token: Arc::new(RwLock::new(token)),
             running: RefCell::default(),
@@ -71,8 +77,10 @@ impl McpControl {
         ui.set_mcp_running(running);
         ui.set_mcp_url(self.url().into());
         ui.set_mcp_autostart(self.settings.borrow().autostart);
+        ui.set_mcp_require_key(self.settings.borrow().require_key);
         let token = self.token.read().unwrap_or_else(|e| e.into_inner()).clone();
-        let (hint, snippet) = mcp::client_config(ui.get_mcp_client(), &self.url(), &token);
+        let (hint, snippet) =
+            mcp::client_config(ui.get_mcp_client(), &self.url(), token.as_deref());
         ui.set_mcp_hint(hint.into());
         ui.set_mcp_snippet(snippet.into());
     }
@@ -124,6 +132,38 @@ pub fn wire(ui: &AppWindow, control: Rc<McpControl>) {
         }
     });
 
+    ui.on_mcp_require_key_toggled({
+        let (control, with) = (control.clone(), with.clone());
+        move |on| {
+            with(&|ui| {
+                let token = if on {
+                    match mcp::load_or_create_token(&control.dir) {
+                        Ok(t) => Some(t),
+                        Err(e) => {
+                            ui.set_mcp_message(format!("Could not make a key: {e}").into());
+                            control.show(ui);
+                            return;
+                        }
+                    }
+                } else {
+                    None
+                };
+                *control.token.write().unwrap_or_else(|e| e.into_inner()) = token;
+                control.settings.borrow_mut().require_key = on;
+                control.save_settings(ui);
+                ui.set_mcp_message(
+                    if on {
+                        "Access key on. Assistants set up before must be set up again with the configuration below."
+                    } else {
+                        "Access key off. Any app on this computer can connect; web pages still cannot."
+                    }
+                    .into(),
+                );
+                control.show(ui);
+            });
+        }
+    });
+
     ui.on_mcp_client_chosen({
         let (control, with) = (control.clone(), with.clone());
         move |i| {
@@ -158,7 +198,7 @@ pub fn wire(ui: &AppWindow, control: Rc<McpControl>) {
         with(&|ui| {
             match mcp::new_token(&control.dir) {
                 Ok(t) => {
-                    *control.token.write().unwrap_or_else(|e| e.into_inner()) = t;
+                    *control.token.write().unwrap_or_else(|e| e.into_inner()) = Some(t);
                     ui.set_mcp_message(
                         "New key made. Assistants set up before must be set up again with the new configuration.".into(),
                     );

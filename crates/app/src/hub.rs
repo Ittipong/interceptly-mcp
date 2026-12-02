@@ -12,19 +12,27 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use proxy_core::{Breakpoints, Paused, ProxyEvent, Rules, SharedRules};
+use proxy_core::{
+    Breakpoints, Decryption, Paused, ProxyEvent, Rules, SharedDecryption, SharedRules,
+};
 use serde_json::Value;
 use tokio::sync::{Notify, mpsc, oneshot};
 
+use crate::domains::SharedPins;
 use crate::store::Store;
 
 /// A rule change from MCP, run on the UI thread. Returns what to report back.
 pub type RuleEdit = Box<dyn FnOnce(&mut Rules) -> Result<Value, String> + Send>;
 
+/// A change to pins or decryption from MCP, run on the UI thread.
+pub type DomainEdit =
+    Box<dyn FnOnce(&mut Vec<String>, &mut Decryption) -> Result<Value, String> + Send>;
+
 pub enum UiCommand {
     Clear(oneshot::Sender<()>),
     SetFilter(String, oneshot::Sender<()>),
     EditRules(RuleEdit, oneshot::Sender<Result<Value, String>>),
+    EditDomains(DomainEdit, oneshot::Sender<Result<Value, String>>),
 }
 
 /// Where the proxy listens, for `get_status`. Updated by the window.
@@ -42,6 +50,8 @@ pub struct Hub {
     pub changed: Notify,
     pub rules: SharedRules,
     pub breakpoints: Breakpoints,
+    pub pins: SharedPins,
+    pub decryption: SharedDecryption,
     pub data_dir: PathBuf,
     status: Mutex<ProxyStatus>,
     commands: std::sync::mpsc::Sender<UiCommand>,
@@ -51,6 +61,8 @@ impl Hub {
     pub fn new(
         rules: SharedRules,
         breakpoints: Breakpoints,
+        pins: SharedPins,
+        decryption: SharedDecryption,
         data_dir: PathBuf,
     ) -> (Arc<Self>, std::sync::mpsc::Receiver<UiCommand>) {
         let (tx, rx) = std::sync::mpsc::channel();
@@ -60,6 +72,8 @@ impl Hub {
             changed: Notify::new(),
             rules,
             breakpoints,
+            pins,
+            decryption,
             data_dir,
             status: Mutex::default(),
             commands: tx,

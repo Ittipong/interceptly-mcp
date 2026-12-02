@@ -25,9 +25,10 @@ use tokio::task::JoinHandle;
 use crate::body::capture;
 use crate::breakpoint::{Breakpoints, Decision, EditableMessage, Paused, Stage};
 use crate::ca::{CaError, RootCa};
+use crate::decrypt::{SharedDecryption, normalize_host};
 use crate::event::{CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent};
 use crate::guard::{self, LanHosts, pin_to_checked_address, targets_this_computer};
-use crate::local::LocalSite;
+use crate::local::{CERT_HOST, LocalSite};
 use crate::rules::{MapLocalRule, SharedRules};
 
 #[derive(Debug, thiserror::Error)]
@@ -45,6 +46,9 @@ pub enum ProxyError {
     #[error("could not build the proxy: {0}")]
     Build(#[from] hudsucker::Error),
 }
+
+/// Starts the note on connections passed through without decryption.
+pub const TUNNEL_NOTE: &str = "Not decrypted";
 
 /// How long [`ProxyHandle::shutdown`] waits for open connections.
 pub const SHUTDOWN_GRACE: std::time::Duration = std::time::Duration::from_secs(1);
@@ -106,6 +110,8 @@ pub struct ProxyOptions {
     pub ids: RequestIds,
     pub rules: SharedRules,
     pub breakpoints: Breakpoints,
+    /// Which HTTPS hosts are decrypted; everything by default.
+    pub decryption: SharedDecryption,
 }
 
 /// Binds `addr` and starts the proxy on the current Tokio runtime with no rules,
@@ -145,6 +151,7 @@ pub async fn start_with(
             options,
             lan_hosts,
             tunnel_pin: None,
+            connect_host: None,
             local: Arc::new(LocalSite::new(ca.cert_pem().to_owned(), addr.port())),
             in_flight: None,
         })
@@ -190,6 +197,9 @@ struct CaptureHandler {
     /// was pointed at, and the name the device asked for. Requests inside the
     /// tunnel get the name back (see `handle_request`).
     tunnel_pin: Option<(Authority, Authority)>,
+    /// The host and port a CONNECT asked for, as the client named them, for
+    /// deciding whether to decrypt when the TLS hello carries no name.
+    connect_host: Option<(String, u16)>,
     local: Arc<LocalSite>,
     in_flight: Option<InFlight>,
 }
@@ -198,6 +208,37 @@ impl CaptureHandler {
     fn emit(&self, event: ProxyEvent) {
         // The receiver is gone only while the app shuts down; nothing to report to.
         let _ = self.events.send(event);
+    }
+
+    /// Shows a connection that passes through encrypted, so the host can be found
+    /// in the list and chosen for decryption.
+    fn report_tunnel(&self, client: SocketAddr, host: &str, port: u16) {
+        let id = self.options.ids.next();
+        let authority = if port == 443 {
+            host.to_owned()
+        } else {
+            format!("{host}:{port}")
+        };
+        self.emit(ProxyEvent::Request(CapturedRequest {
+            id,
+            started_at: SystemTime::now(),
+            client,
+            method: "CONNECT".into(),
+            url: format!("https://{authority}"),
+            host: host.to_owned(),
+            path: String::new(),
+            http_version: "TLS".into(),
+            headers: Vec::new(),
+        }));
+        self.emit(ProxyEvent::Response(CapturedResponse {
+            id,
+            status: 200,
+            duration: std::time::Duration::ZERO,
+            headers: Vec::new(),
+            content_type: None,
+            body_size: None,
+            note: Some(format!("{TUNNEL_NOTE}: HTTPS decryption is off for {host}")),
+        }));
     }
 
     /// The body could not be held for editing: report it and answer with a 502.
@@ -424,6 +465,11 @@ impl HttpHandler for CaptureHandler {
         }
         // CONNECT only opens the tunnel; the decrypted requests inside it are reported.
         if req.method() == Method::CONNECT {
+            // Kept before the address check below replaces the name with an IP.
+            self.connect_host = req
+                .uri()
+                .host()
+                .map(|h| (normalize_host(h), req.uri().port_u16().unwrap_or(443)));
             if from_other_device {
                 // A tunnel that is not decrypted is connected by hudsucker with its
                 // own DNS lookup, so point it at the address checked here.
@@ -529,6 +575,35 @@ impl HttpHandler for CaptureHandler {
             .status(StatusCode::BAD_GATEWAY)
             .body(Body::empty())
             .expect("a status-only response is always valid")
+    }
+
+    async fn should_intercept_tls(
+        &mut self,
+        ctx: &HttpContext,
+        hello: hudsucker::rustls::server::ClientHello<'_>,
+    ) -> bool {
+        let port = self.connect_host.as_ref().map_or(443, |(_, p)| *p);
+        let Some(host) = hello
+            .server_name()
+            .map(normalize_host)
+            .or_else(|| self.connect_host.as_ref().map(|(h, _)| h.clone()))
+        else {
+            return true;
+        };
+        // The certificate pages must open whatever is chosen.
+        if host == CERT_HOST {
+            return true;
+        }
+        let decrypt = self
+            .options
+            .decryption
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .decrypts(&host);
+        if !decrypt {
+            self.report_tunnel(ctx.client_addr, &host, port);
+        }
+        decrypt
     }
 }
 
