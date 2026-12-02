@@ -353,3 +353,49 @@ async fn rules_changed_while_running_apply_to_the_next_request() {
     assert!(reply.ends_with("from file"), "{reply}");
     proxy.shutdown().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn other_devices_cannot_reach_this_computers_localhost() {
+    let Some(lan_ip) = proxy_core::lan_addresses().into_iter().next() else {
+        eprintln!("no network address; skipping");
+        return;
+    };
+    let (up, hits) = echo_upstream(false).await;
+    let dir = tempfile::tempdir().unwrap();
+    let ca = RootCa::load_or_create(dir.path()).unwrap();
+    let (tx, _rx) = mpsc::unbounded_channel();
+    let proxy = start_with(
+        "0.0.0.0:0".parse().unwrap(),
+        &ca,
+        tx,
+        ProxyOptions::default(),
+    )
+    .await
+    .unwrap();
+    let via_lan = SocketAddr::new(lan_ip, proxy.addr().port());
+
+    // A client on the network (not loopback) asking for this computer's localhost.
+    for target in [
+        format!("http://{up}/secret"),
+        format!("http://localhost:{}/secret", up.port()),
+    ] {
+        let reply = send(via_lan, get(&target, up)).await;
+        assert!(reply.starts_with("HTTP/1.1 403"), "{target}: {reply}");
+    }
+    let connect = format!("CONNECT {up} HTTP/1.1\r\nhost: {up}\r\n\r\n");
+    let mut c = TcpStream::connect(via_lan).await.unwrap();
+    c.write_all(connect.as_bytes()).await.unwrap();
+    let mut buf = vec![0u8; 256];
+    let n = timeout(Duration::from_secs(5), c.read(&mut buf))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&buf[..n]).starts_with("HTTP/1.1 403"));
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+
+    // This computer itself still can.
+    let local = SocketAddr::new([127, 0, 0, 1].into(), proxy.addr().port());
+    let reply = send(local, get(&format!("http://{up}/ok"), up)).await;
+    assert!(reply.ends_with("GET /ok HTTP/1.1"), "{reply}");
+    proxy.shutdown().await;
+}

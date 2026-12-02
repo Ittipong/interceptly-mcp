@@ -17,7 +17,8 @@ The proxy engine uses [hudsucker](https://crates.io/crates/hudsucker) and the UI
 - **Breakpoints**: pause matching requests before they go to the server and/or responses before
   they reach the app. The Paused panel lets you edit the method, URL, status, headers and body,
   then Continue, Abort (the app gets a 502), or Continue all. Edited responses are tagged `EDIT`.
-  Compressed responses are shown decoded and sent on uncompressed. Closing the window lets every
+  Compressed responses are shown decoded and sent on uncompressed. Bodies over 32 MB (after
+  decoding) can't be edited; such a message gets a 502 instead. Closing the window lets every
   paused message continue unchanged.
 
 Rules live in the **Rules** panel and are saved to `rules.json` next to the root CA. Patterns
@@ -44,7 +45,9 @@ cargo run -p proxy-app
 
 The proxy listens on `127.0.0.1:8899` (this computer only). Turn on
 **Device setup › Let devices on this network use the proxy** to listen on all interfaces;
-anyone on that network can then use the proxy, so leave it off on shared Wi-Fi.
+anyone on that network can then use the proxy, so leave it off on shared Wi-Fi. Other devices
+are refused when they ask for this computer's `localhost` (or any loopback or link-local
+address), so services that listen only locally stay private.
 To start in that mode, set `PROXY_APP_LISTEN=0.0.0.0:8899`.
 
 ## HTTPS and the certificate

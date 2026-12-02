@@ -185,6 +185,18 @@ impl CaptureHandler {
         let _ = self.events.send(event);
     }
 
+    /// The body could not be held for editing: report it and answer with a 502.
+    fn breakpoint_failed(&self, id: u64, why: &str) -> Response<Body> {
+        self.emit(ProxyEvent::Failed {
+            id,
+            error: format!("Breakpoint: {why}"),
+        });
+        text_response(
+            StatusCode::BAD_GATEWAY,
+            &format!("Proxy App breakpoint: {why}."),
+        )
+    }
+
     /// Reports the message, waits for the user, and reports that it resumed.
     async fn pause(&self, id: u64, stage: Stage, message: EditableMessage) -> Decision {
         let (pause_id, rx) = self.options.breakpoints.register();
@@ -210,7 +222,10 @@ impl CaptureHandler {
         req: Request<Body>,
     ) -> Result<Request<Body>, Response<Body>> {
         let (mut parts, body) = req.into_parts();
-        let data = collect(body).await;
+        let data = match collect(body).await {
+            Ok(d) => d,
+            Err(e) => return Err(self.breakpoint_failed(id, &e)),
+        };
         let original = EditableMessage {
             method: parts.method.to_string(),
             url: display_url(&parts.uri),
@@ -276,7 +291,10 @@ impl CaptureHandler {
             res
         };
         let (mut parts, body) = res.into_parts();
-        let data = collect(body).await;
+        let data = match collect(body).await {
+            Ok(d) => d,
+            Err(e) => return Err(self.breakpoint_failed(f.id, &e)),
+        };
         let original = EditableMessage {
             method: f.method.clone(),
             url: f.url.clone(),
@@ -356,13 +374,22 @@ impl CaptureHandler {
 
 impl HttpHandler for CaptureHandler {
     async fn handle_request(&mut self, ctx: &HttpContext, req: Request<Body>) -> RequestOrResponse {
-        // CONNECT only opens the tunnel; the decrypted requests inside it are reported.
-        if req.method() == Method::CONNECT {
-            return req.into();
-        }
         // The certificate download pages; not shown in the request list.
         if self.local.is_for_us(req.uri()) {
             return self.local.respond(req.uri()).into();
+        }
+        // In network mode, other devices must not reach services that listen only on
+        // this computer's loopback (databases, dev servers) through the proxy.
+        if !ctx.client_addr.ip().is_loopback() && targets_this_computer(req.uri()).await {
+            return text_response(
+                StatusCode::FORBIDDEN,
+                "Proxy App does not forward other devices' requests to this computer's localhost.",
+            )
+            .into();
+        }
+        // CONNECT only opens the tunnel; the decrypted requests inside it are reported.
+        if req.method() == Method::CONNECT {
+            return req.into();
         }
 
         let id = self.options.ids.next();
@@ -509,12 +536,60 @@ fn text_response(status: StatusCode, text: &str) -> Response<Body> {
         .expect("text response parts are valid")
 }
 
-async fn collect(body: Body) -> Bytes {
-    match body.collect().await {
-        Ok(c) => c.to_bytes(),
-        Err(error) => {
-            tracing::warn!(%error, "could not read a body at a breakpoint");
-            Bytes::new()
+/// Largest body held in memory for editing at a breakpoint (after decoding).
+pub const BREAKPOINT_BODY_LIMIT: usize = 32 * 1024 * 1024;
+
+/// Reads a whole body for a breakpoint, stopping at [`BREAKPOINT_BODY_LIMIT`] so a
+/// huge or decompression-bomb body cannot exhaust memory.
+async fn collect(mut body: Body) -> Result<Bytes, String> {
+    let mut out = bytes::BytesMut::new();
+    while let Some(frame) = body.frame().await {
+        let frame = frame.map_err(|e| format!("could not read the body: {e}"))?;
+        if let Ok(data) = frame.into_data() {
+            if out.len() + data.len() > BREAKPOINT_BODY_LIMIT {
+                return Err(format!(
+                    "the body is larger than {} MB, too large to edit at a breakpoint",
+                    BREAKPOINT_BODY_LIMIT / (1024 * 1024)
+                ));
+            }
+            out.extend_from_slice(&data);
+        }
+    }
+    Ok(out.freeze())
+}
+
+/// True if the request goes to a loopback, unspecified or link-local address,
+/// directly or through a name that resolves to one (`localhost`, `*.localhost`, DNS).
+async fn targets_this_computer(uri: &Uri) -> bool {
+    let Some(host) = uri.host() else { return false };
+    let host = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_ascii_lowercase();
+    if host == "localhost" || host.ends_with(".localhost") {
+        return true;
+    }
+    if let Ok(ip) = host.parse::<std::net::IpAddr>() {
+        return is_local_ip(ip);
+    }
+    let port = uri.port_u16().unwrap_or(80);
+    match tokio::net::lookup_host((host.as_str(), port)).await {
+        Ok(mut addrs) => addrs.any(|a| is_local_ip(a.ip())),
+        // Unresolvable: the upstream connection will fail on its own.
+        Err(_) => false,
+    }
+}
+
+fn is_local_ip(ip: std::net::IpAddr) -> bool {
+    match ip {
+        std::net::IpAddr::V4(v4) => v4.is_loopback() || v4.is_unspecified() || v4.is_link_local(),
+        std::net::IpAddr::V6(v6) => {
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6
+                    .to_ipv4_mapped()
+                    .is_some_and(|v4| v4.is_loopback() || v4.is_unspecified())
+                || (v6.segments()[0] & 0xffc0) == 0xfe80
         }
     }
 }
@@ -605,7 +680,26 @@ fn error_chain(err: &dyn std::error::Error) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::display_url;
+    use super::{display_url, is_local_ip};
+
+    #[test]
+    fn local_addresses_are_recognised() {
+        for ip in [
+            "127.0.0.1",
+            "127.9.9.9",
+            "0.0.0.0",
+            "169.254.169.254",
+            "::1",
+            "::",
+            "::ffff:127.0.0.1",
+            "fe80::1",
+        ] {
+            assert!(is_local_ip(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["192.168.1.5", "8.8.8.8", "2001:db8::1"] {
+            assert!(!is_local_ip(ip.parse().unwrap()), "{ip}");
+        }
+    }
 
     #[test]
     fn drops_only_default_ports() {
