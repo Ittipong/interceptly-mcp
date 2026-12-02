@@ -397,5 +397,9 @@ async fn other_devices_cannot_reach_this_computers_localhost() {
     let local = SocketAddr::new([127, 0, 0, 1].into(), proxy.addr().port());
     let reply = send(local, get(&format!("http://{up}/ok"), up)).await;
     assert!(reply.ends_with("GET /ok HTTP/1.1"), "{reply}");
+    // Also through a name, which goes through the proxy's own DNS resolver.
+    let named = format!("http://localhost:{}/named", up.port());
+    let reply = send(local, get(&named, up)).await;
+    assert!(reply.ends_with("GET /named HTTP/1.1"), "{reply}");
     proxy.shutdown().await;
 }

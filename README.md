@@ -379,9 +379,11 @@ need only the steps above.
 - **Network mode lets anyone on the same network use the proxy.** Use it on networks you trust.
   Requests from other devices to this computer's loopback or link-local addresses (`localhost`,
   `127.0.0.1`, `169.254.x.x`, …) are refused, so services that listen only locally stay private.
-  The check resolves host names before forwarding. A DNS name that changes its answer between
-  that check and the connection (DNS rebinding) could still get through, so don't leave network
-  mode on with untrusted devices around.
+  This holds against DNS rebinding too (a name that answers with a public address when checked
+  and `127.0.0.1` a moment later): the proxy's own DNS lookup refuses local addresses for every
+  name another device has asked for, and `ws://` connections are sent to the exact address that
+  was checked. The one gap left is a raw tunnel (`CONNECT` carrying something other than HTTP or
+  TLS), which web pages cannot open; still, don't leave network mode on with untrusted devices around.
 - Rules and captured traffic stay on your computer. Nothing is sent anywhere else.
 
 ---

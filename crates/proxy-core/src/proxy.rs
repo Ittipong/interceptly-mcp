@@ -15,7 +15,7 @@ use hudsucker::hyper::header::{
 };
 use hudsucker::hyper::http::request::Parts;
 use hudsucker::hyper::{Method, Request, Response, StatusCode, Uri};
-use hudsucker::rustls::crypto::aws_lc_rs;
+use hudsucker::tokio_tungstenite::Connector;
 use hudsucker::{Body, HttpContext, HttpHandler, Proxy, RequestOrResponse};
 use tokio::net::TcpListener;
 use tokio::sync::{mpsc, oneshot};
@@ -25,6 +25,7 @@ use crate::body::capture;
 use crate::breakpoint::{Breakpoints, Decision, EditableMessage, Paused, Stage};
 use crate::ca::{CaError, RootCa};
 use crate::event::{CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent};
+use crate::guard::{self, LanHosts, pin_to_checked_address, targets_this_computer};
 use crate::local::LocalSite;
 use crate::rules::{MapLocalRule, SharedRules};
 
@@ -38,6 +39,8 @@ pub enum ProxyError {
     },
     #[error(transparent)]
     Ca(#[from] CaError),
+    #[error("could not set up TLS for upstream servers: {0}")]
+    Tls(#[from] hudsucker::rustls::Error),
     #[error("could not build the proxy: {0}")]
     Build(#[from] hudsucker::Error),
 }
@@ -130,16 +133,20 @@ pub async fn start_with(
         .map_err(|source| ProxyError::Bind { addr, source })?;
 
     let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
+    let tls = guard::client_tls()?;
+    let lan_hosts = LanHosts::default();
     let proxy = Proxy::builder()
         .with_listener(listener)
         .with_ca(ca.authority()?)
-        .with_rustls_connector(aws_lc_rs::default_provider())
+        .with_http_connector(guard::https_connector(tls.clone(), lan_hosts.clone()))
         .with_http_handler(CaptureHandler {
             events,
             options,
+            lan_hosts,
             local: Arc::new(LocalSite::new(ca.cert_pem().to_owned(), addr.port())),
             in_flight: None,
         })
+        .with_websocket_connector(Connector::Rustls(Arc::new(tls)))
         .with_graceful_shutdown(async {
             let _ = shutdown_rx.await;
         })
@@ -175,6 +182,8 @@ struct InFlight {
 struct CaptureHandler {
     events: mpsc::UnboundedSender<ProxyEvent>,
     options: ProxyOptions,
+    /// Names other devices asked for; see [`crate::guard`].
+    lan_hosts: LanHosts,
     local: Arc<LocalSite>,
     in_flight: Option<InFlight>,
 }
@@ -380,12 +389,16 @@ impl HttpHandler for CaptureHandler {
         }
         // In network mode, other devices must not reach services that listen only on
         // this computer's loopback (databases, dev servers) through the proxy.
-        if !ctx.client_addr.ip().is_loopback() && targets_this_computer(req.uri()).await {
-            return text_response(
-                StatusCode::FORBIDDEN,
-                "Mobile Debug Proxy does not forward other devices' requests to this computer's localhost.",
-            )
-            .into();
+        let from_other_device = !ctx.client_addr.ip().is_loopback();
+        if from_other_device {
+            if targets_this_computer(req.uri()).await {
+                return forbidden_local();
+            }
+            // The name may be re-pointed at 127.0.0.1 before the proxy connects;
+            // the resolver refuses that for every name remembered here.
+            if let Some(host) = req.uri().host() {
+                self.lan_hosts.remember(host);
+            }
         }
         // CONNECT only opens the tunnel; the decrypted requests inside it are reported.
         if req.method() == Method::CONNECT {
@@ -435,6 +448,21 @@ impl HttpHandler for CaptureHandler {
             return self.finish_response(flight, res, note).await.into();
         }
 
+        let mut parts = parts;
+        if from_other_device && is_plain_websocket(&parts) {
+            // ws:// is connected by a library that does its own DNS lookup, so send
+            // it to the address checked here; the Host header keeps the name.
+            match pin_to_checked_address(&parts.uri).await {
+                Some(uri) => parts.uri = uri,
+                None => {
+                    self.emit(ProxyEvent::Failed {
+                        id,
+                        error: "refused: the WebSocket host points to this computer".into(),
+                    });
+                    return forbidden_local();
+                }
+            }
+        }
         self.in_flight = Some(flight);
         Request::from_parts(parts, body).into()
     }
@@ -462,6 +490,24 @@ impl HttpHandler for CaptureHandler {
             .body(Body::empty())
             .expect("a status-only response is always valid")
     }
+}
+
+fn forbidden_local() -> RequestOrResponse {
+    text_response(
+        StatusCode::FORBIDDEN,
+        "Mobile Debug Proxy does not forward other devices' requests to this computer's localhost.",
+    )
+    .into()
+}
+
+/// An unencrypted WebSocket upgrade (`ws://`).
+fn is_plain_websocket(parts: &Parts) -> bool {
+    parts.uri.scheme_str() != Some("https")
+        && parts
+            .headers
+            .get(hudsucker::hyper::header::UPGRADE)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.eq_ignore_ascii_case("websocket"))
 }
 
 fn captured_request(id: u64, client: SocketAddr, parts: &Parts) -> CapturedRequest {
@@ -558,45 +604,6 @@ async fn collect(mut body: Body) -> Result<Bytes, String> {
     Ok(out.freeze())
 }
 
-/// True if the request goes to a loopback, unspecified or link-local address,
-/// directly or through a name that resolves to one (`localhost`, `*.localhost`, DNS).
-async fn targets_this_computer(uri: &Uri) -> bool {
-    let Some(host) = uri.host() else { return false };
-    let host = host
-        .trim_start_matches('[')
-        .trim_end_matches(']')
-        .to_ascii_lowercase();
-    if host == "localhost" || host.ends_with(".localhost") {
-        return true;
-    }
-    if let Ok(ip) = host.parse::<std::net::IpAddr>() {
-        return is_local_ip(ip);
-    }
-    let port = uri.port_u16().unwrap_or(80);
-    match tokio::net::lookup_host((host.as_str(), port)).await {
-        Ok(mut addrs) => addrs.any(|a| is_local_ip(a.ip())),
-        // Unresolvable: the upstream connection will fail on its own.
-        Err(_) => false,
-    }
-}
-
-fn is_local_ip(ip: std::net::IpAddr) -> bool {
-    let v4_local = |v4: std::net::Ipv4Addr| {
-        // 0.0.0.0/8 ("this network") is answered by this computer on some systems.
-        v4.is_loopback() || v4.is_link_local() || v4.octets()[0] == 0
-    };
-    match ip {
-        std::net::IpAddr::V4(v4) => v4_local(v4),
-        std::net::IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
-            // ::ffff:a.b.c.d is the IPv4 address a.b.c.d: apply the same checks.
-            Some(v4) => v4_local(v4),
-            None => {
-                v6.is_loopback() || v6.is_unspecified() || (v6.segments()[0] & 0xffc0) == 0xfe80
-            }
-        },
-    }
-}
-
 /// True when every `Content-Encoding` is one hudsucker can decode.
 fn decodable(headers: &HeaderMap) -> bool {
     headers
@@ -683,26 +690,7 @@ fn error_chain(err: &dyn std::error::Error) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{display_url, is_local_ip};
-
-    #[test]
-    fn local_addresses_are_recognised() {
-        for ip in [
-            "127.0.0.1",
-            "127.9.9.9",
-            "0.0.0.0",
-            "169.254.169.254",
-            "::1",
-            "::",
-            "::ffff:127.0.0.1",
-            "fe80::1",
-        ] {
-            assert!(is_local_ip(ip.parse().unwrap()), "{ip}");
-        }
-        for ip in ["192.168.1.5", "8.8.8.8", "2001:db8::1"] {
-            assert!(!is_local_ip(ip.parse().unwrap()), "{ip}");
-        }
-    }
+    use super::display_url;
 
     #[test]
     fn drops_only_default_ports() {

@@ -4171,6 +4171,7 @@ dependencies = [
  "http-body",
  "http-body-util",
  "hudsucker",
+ "hyper-rustls",
  "if-addrs",
  "serde",
  "serde_json",
@@ -4178,6 +4179,7 @@ dependencies = [
  "thiserror 2.0.21",
  "time",
  "tokio",
+ "tower-service",
  "tracing",
  "zstd 0.13.6",
 ]
