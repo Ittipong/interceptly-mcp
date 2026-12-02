@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Source of docs/og-image.png (1200x630), the picture shown when the site is shared.
+     Render: see site/og/render.sh -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    color: #EEF2FF;
+    background:
+      radial-gradient(700px 420px at 92% 8%, rgba(34, 211, 238, .22), transparent 60%),
+      radial-gradient(640px 480px at 70% 110%, rgba(124, 58, 237, .32), transparent 60%),
+      #0F0D2E;
+    position: relative;
+  }
+  /* faint grid, like a packet capture */
+  body::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(165,180,252,.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(165,180,252,.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: linear-gradient(90deg, transparent, #000 60%);
+  }
+  .left { position: absolute; left: 64px; top: 52px; width: 520px; }
+  .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 24px; color: #C7D2FE; }
+  .brand img { width: 50px; height: 50px; }
+  h1 {
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+    font-size: 66px; line-height: 1.0; letter-spacing: -0.025em;
+    margin-top: 34px;
+  }
+  h1 em { font-style: normal; color: #22D3EE; }
+  .sub { margin-top: 22px; font-size: 22px; line-height: 1.4; color: #C7D2FE; max-width: 500px; }
+  .plats { position: absolute; left: 64px; bottom: 54px; display: flex; gap: 10px; }
+  .plats span {
+    font-size: 18px; font-weight: 500; padding: 7px 15px; border-radius: 999px;
+    background: rgba(99, 102, 241, .18); box-shadow: inset 0 0 0 1.5px rgba(129, 140, 248, .45);
+  }
+
+  .right { position: absolute; right: 52px; top: 50px; width: 530px; }
+  .card {
+    background: #1E1B4B; border-radius: 18px;
+    box-shadow: inset 0 0 0 1.5px #312E81, 0 24px 60px rgba(0,0,0,.45);
+  }
+  .chat { padding: 20px 22px 18px; }
+  .who { font-size: 15px; font-weight: 600; color: #A5B4FC; display: flex; gap: 8px; align-items: center; }
+  .who i { width: 9px; height: 9px; border-radius: 50%; background: #22D3EE; display: inline-block; }
+  .ask {
+    margin-top: 12px; margin-left: 48px; padding: 13px 16px; border-radius: 14px 14px 4px 14px;
+    background: #3B3790; font-size: 19px; line-height: 1.35;
+  }
+  .calls { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .call {
+    font-family: "IBM Plex Mono", monospace; font-size: 15.5px; color: #22D3EE;
+    padding: 6px 11px; border-radius: 8px; width: max-content;
+    background: #0E2A3F; box-shadow: inset 0 0 0 1px #1E6A82;
+  }
+  .call b { color: #EEF2FF; font-weight: 600; }
+
+  .mcp {
+    position: relative; height: 64px; display: flex; align-items: center; justify-content: center;
+  }
+  .mcp::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%);
+    background: repeating-linear-gradient(#22D3EE 0 8px, transparent 8px 14px);
+  }
+  .mcp span {
+    position: relative; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 17px;
+    color: #0F0D2E; background: #22D3EE; padding: 6px 18px; border-radius: 999px;
+    box-shadow: 0 0 0 7px rgba(34, 211, 238, .16), 0 0 34px rgba(34, 211, 238, .55);
+  }
+
+  .traffic { padding: 8px 0 8px; font-family: "IBM Plex Mono", monospace; font-size: 16px; }
+  .traffic .head { display: flex; justify-content: space-between; padding: 6px 20px 10px; font-family: "IBM Plex Sans", sans-serif; font-size: 15px; font-weight: 600; color: #A5B4FC; }
+  .row { display: grid; grid-template-columns: 58px 50px 1fr 46px; align-items: center; gap: 8px; padding: 9px 20px; border-top: 1px solid #2A2766; }
+  .m { font-weight: 600; }
+  .p { color: #C7D2FE; white-space: nowrap; overflow: hidden; }
+  .s { text-align: right; font-weight: 600; }
+  .ok { color: #4ADE80; } .err { color: #F87171; }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-align: center; color: #fff; }
+  .tag.map { background: #3B82F6; } .tag.tun { background: #4B4880; color: #C7D2FE; }
+  .row.hit { background: linear-gradient(90deg, rgba(124, 58, 237, .45), rgba(124, 58, 237, .12)); box-shadow: inset 3px 0 0 #A78BFA; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand"><img src="icon.svg" alt="">Mobile Debug Proxy</div>
+    <h1>Let <em>AI</em> debug your app’s network with <em>MCP</em>.</h1>
+    <p class="sub">Open-source HTTPS proxy for mobile apps. Your AI assistant watches traffic, mocks APIs and edits responses.</p>
+  </div>
+  <div class="plats"><span>iOS</span><span>Android</span><span>Flutter</span><span>Claude Code</span><span>Cursor</span></div>
+
+  <div class="right">
+    <div class="card chat">
+      <div class="who"><i></i>AI assistant</div>
+      <div class="ask">Make checkout fail with a 500 and tell me what the app sends.</div>
+      <div class="calls">
+        <div class="call">→ <b>wait_for_request</b> {"host": "api.shop.test"}</div>
+        <div class="call">→ <b>add_mock</b> {"*/v2/checkout", status: 500}</div>
+      </div>
+    </div>
+    <div class="mcp"><span>MCP</span></div>
+    <div class="card traffic">
+      <div class="head"><span>Live traffic</span><span>4 requests</span></div>
+      <div class="row"><span class="m">GET</span><span></span><span class="p">/v2/products</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">GET</span><span class="tag tun">TUN</span><span class="p">analytics.example</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">POST</span><span></span><span class="p">/v2/cart</span><span class="s ok">201</span></div>
+      <div class="row hit"><span class="m">POST</span><span class="tag map">MAP</span><span class="p">/v2/checkout</span><span class="s err">500</span></div>
+    </div>
+  </div>
+</body>
+</html>
