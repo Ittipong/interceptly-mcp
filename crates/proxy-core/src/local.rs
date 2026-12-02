@@ -1,6 +1,6 @@
 //! Pages the proxy serves itself, so a phone can download the root CA:
 //! open `http://<this computer's IP>:<port>/` without a proxy, or
-//! `http://cert.proxyapp/` once the phone already uses the proxy.
+//! `http://cert.debugproxy/` once the phone already uses the proxy.
 
 use std::net::IpAddr;
 
@@ -9,7 +9,7 @@ use hudsucker::hyper::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE}
 use hudsucker::hyper::{Response, StatusCode, Uri};
 
 /// Hostname that always reaches the proxy's own pages through the proxy.
-pub const CERT_HOST: &str = "cert.proxyapp";
+pub const CERT_HOST: &str = "cert.debugproxy";
 
 /// The computer's IPv4 addresses that a phone on the same network can likely reach,
 /// best first: Wi-Fi/Ethernet with a private address before VPN, tunnel and
@@ -124,7 +124,7 @@ impl LocalSite {
                 .header(
                     CONTENT_DISPOSITION,
                     format!(
-                        "attachment; filename=\"proxy-app-root-ca.{}\"",
+                        "attachment; filename=\"mobile-debug-proxy-root-ca.{}\"",
                         if uri.path() == "/ca.crt" {
                             "crt"
                         } else {
@@ -157,15 +157,15 @@ fn html(page: &'static str) -> Response<Body> {
 const INDEX_HTML: &str = r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proxy App certificate</title>
+<title>Mobile Debug Proxy certificate</title>
 <style>
  body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color:#222}
  a.btn{display:block;text-align:center;padding:14px;margin:10px 0;border-radius:10px;background:#1c7ed6;color:#fff;text-decoration:none;font-weight:600}
  h2{font-size:17px;margin-top:28px} li{margin:4px 0} code{background:#f1f3f5;padding:1px 5px;border-radius:4px}
  @media (prefers-color-scheme:dark){body{background:#1a1b1e;color:#e9ecef}code{background:#2c2e33}}
 </style></head><body>
-<h1>Proxy App root certificate</h1>
-<p>Install and trust this certificate so Proxy App can show HTTPS traffic from this device.
+<h1>Mobile Debug Proxy root certificate</h1>
+<p>Install and trust this certificate so Mobile Debug Proxy can show HTTPS traffic from this device.
 Only do this on devices you use for development.</p>
 <a class="btn" href="/ca.pem">Download for iPhone / iPad</a>
 <a class="btn" href="/ca.crt">Download for Android</a>
@@ -173,7 +173,7 @@ Only do this on devices you use for development.</p>
 <ol>
 <li>Tap the iPhone button above and allow the download.</li>
 <li>Settings &rarr; <b>Profile Downloaded</b> &rarr; Install.</li>
-<li>Settings &rarr; General &rarr; About &rarr; <b>Certificate Trust Settings</b> &rarr; turn on <b>Proxy App Root CA</b>.</li>
+<li>Settings &rarr; General &rarr; About &rarr; <b>Certificate Trust Settings</b> &rarr; turn on <b>Mobile Debug Proxy Root CA</b>.</li>
 </ol>
 <h2>Android</h2>
 <ol>
@@ -218,7 +218,7 @@ mod tests {
         let s = site();
         assert!(s.is_for_us(&"/".parse().unwrap()));
         assert!(s.is_for_us(&"/ca.pem".parse().unwrap()));
-        assert!(s.is_for_us(&"http://cert.proxyapp/".parse().unwrap()));
+        assert!(s.is_for_us(&"http://cert.debugproxy/".parse().unwrap()));
         assert!(s.is_for_us(&"http://127.0.0.1:8899/".parse().unwrap()));
         assert!(s.is_for_us(&"http://localhost:8899/ca.pem".parse().unwrap()));
     }

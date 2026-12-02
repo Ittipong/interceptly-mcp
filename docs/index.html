@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Debug Proxy: free HTTP/HTTPS debugging proxy for iOS, Android and Flutter</title>
+<meta name="description" content="Open-source HTTP and HTTPS debugging proxy for mobile developers. See every request from an iPhone, Android phone, simulator or emulator, mock API responses with Map Local, and edit traffic with breakpoints. Native app for macOS and Windows, built in Rust.">
+<meta name="keywords" content="mobile debug proxy, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
+<link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/">
+<meta name="theme-color" content="#14123A">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mobile Debug Proxy">
+<meta property="og:title" content="Mobile Debug Proxy: see every request your mobile app makes">
+<meta property="og:description" content="Free, open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers. Map Local, breakpoints, QR-code phone setup.">
+<meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/">
+<meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg">
+<meta property="og:image:alt" content="Mobile Debug Proxy window listing HTTPS requests with a pretty-printed JSON response">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Mobile Debug Proxy",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Windows",
+  "description": "Open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, with Map Local and breakpoints.",
+  "url": "https://ittipong.github.io/mobile-debug-proxy/",
+  "downloadUrl": "https://github.com/Ittipong/mobile-debug-proxy",
+  "image": "https://ittipong.github.io/mobile-debug-proxy/icon-512.png",
+  "screenshot": "https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg",
+  "license": "https://github.com/Ittipong/mobile-debug-proxy#license",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is Mobile Debug Proxy free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is open source under the MIT or Apache-2.0 license, with no account and no paid tier."}},
+    {"@type": "Question", "name": "Why doesn't my Flutter app's traffic show up?", "acceptedAnswer": {"@type": "Answer", "text": "Dart's HttpClient ignores the device proxy setting. Set HttpOverrides.global in debug builds so it uses the proxy, as shown in the setup guide."}},
+    {"@type": "Question", "name": "Why does my Android app fail over HTTPS while Chrome works?", "acceptedAnswer": {"@type": "Answer", "text": "Since Android 7, apps ignore user-installed certificates unless they opt in. Add a network_security_config.xml with debug-overrides that trusts user certificates."}},
+    {"@type": "Question", "name": "Can it read traffic from apps that use certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app."}},
+    {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Captured traffic, rules and the root certificate stay on your computer."}}
+  ]
+}
+</script>
+
+<style>
+:root {
+  --night: #14123A;
+  --panel: #1E1B4B;
+  --line: #312E81;
+  --signal: #22D3EE;
+  --blue: #3B82F6;
+  --violet: #7C3AED;
+  --paper: #F5F7FF;
+  --ink: #1E1B4B;
+  --text: #EEF2FF;
+  --soft: #A5B4FC;
+  --ok: #4ADE80;
+  --warn: #FB923C;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --measure: 38rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--signal); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+img { max-width: 100%; display: block; }
+code, pre, kbd { font-family: var(--mono); font-size: 0.9em; }
+.wrap { width: min(72rem, 100% - 3rem); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 10; }
+
+/* Header */
+.top { padding: 1.25rem 0; }
+.top .wrap { display: flex; align-items: center; gap: 1rem; }
+.brand { display: flex; align-items: center; gap: .65rem; color: var(--text); text-decoration: none; font: 700 1.1rem var(--display); }
+.brand img { width: 36px; height: 36px; }
+.top nav { margin-left: auto; display: flex; gap: 1.5rem; }
+.top nav a { color: var(--soft); text-decoration: none; font-weight: 500; }
+.top nav a:hover { color: var(--text); }
+@media (max-width: 640px) { .top nav a:not(.gh) { display: none; } }
+
+/* Hero */
+.hero { padding: 4rem 0 5rem; }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3.5rem; align-items: center; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); font-weight: 800; }
+.lede { font-size: 1.25rem; color: var(--soft); max-width: var(--measure); margin: 1.5rem 0 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 1.4rem; border-radius: 12px;
+  font: 600 1rem var(--body); text-decoration: none;
+}
+.btn-primary { background: linear-gradient(135deg, var(--signal), var(--blue) 55%, var(--violet)); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--soft); }
+.fine { margin-top: 1.25rem; color: var(--soft); font-size: .95rem; }
+
+/* Hero stage: a phone feeding a live request list */
+.stage { display: grid; grid-template-columns: auto auto 1fr; align-items: center; }
+.phone {
+  width: 128px; height: 236px; border-radius: 28px;
+  border: 6px solid #fff; position: relative;
+  background: linear-gradient(160deg, rgba(34,211,238,.25), rgba(124,58,237,.25));
+  box-shadow: 0 20px 50px rgba(5, 4, 30, .5);
+}
+.phone::before { content: ""; position: absolute; top: 10px; left: 50%; width: 36px; height: 6px; margin-left: -18px; border-radius: 3px; background: #fff; }
+.phone span { position: absolute; left: 16px; right: 16px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.55); }
+.phone span:nth-child(1) { top: 44px; right: 40px; }
+.phone span:nth-child(2) { top: 66px; }
+.phone span:nth-child(3) { top: 88px; right: 28px; }
+.phone span:nth-child(4) { top: 150px; height: 46px; border-radius: 10px; background: rgba(255,255,255,.3); }
+.wire { height: 3px; width: 56px; background: repeating-linear-gradient(90deg, var(--signal) 0 8px, transparent 8px 14px); align-self: center; }
+.traffic {
+  background: var(--panel); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 60px rgba(5, 4, 30, .55);
+  font: 400 .82rem/1 var(--mono);
+}
+.traffic header { display: flex; gap: .4rem; padding: .7rem .9rem; background: #191640; }
+.traffic header i { width: 10px; height: 10px; border-radius: 50%; background: #3f3a85; }
+.row { display: grid; grid-template-columns: 3.2rem 3rem 1fr 3.4rem; gap: .6rem; align-items: center; padding: .62rem .9rem; border-top: 1px solid #262257; }
+.row .m { font-weight: 600; }
+.row .p { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { text-align: right; font-weight: 600; }
+.s.ok { color: var(--ok); } .s.err { color: var(--warn); } .s.wait { color: #c084fc; }
+.tag { font: 700 .62rem var(--body); padding: .2rem .35rem; border-radius: 4px; color: #fff; justify-self: start; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); }
+.row.on { background: rgba(59,130,246,.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .traffic .row { opacity: 0; transform: translateX(-14px); animation: arrive .45s ease-out forwards; }
+  .traffic .row:nth-child(2) { animation-delay: .5s; }
+  .traffic .row:nth-child(3) { animation-delay: 1.0s; }
+  .traffic .row:nth-child(4) { animation-delay: 1.5s; }
+  .traffic .row:nth-child(5) { animation-delay: 2.0s; }
+  .traffic .row:nth-child(6) { animation-delay: 2.5s; }
+  .wire { animation: flow 1s linear infinite; animation-iteration-count: 4; }
+}
+@keyframes arrive { to { opacity: 1; transform: none; } }
+@keyframes flow { from { background-position: 0 0; } to { background-position: 28px 0; } }
+@media (max-width: 520px) { .stage { grid-template-columns: 1fr; } .phone, .wire { display: none; } }
+
+/* Screenshot band */
+.shot { padding: 0 0 5rem; }
+.shot figure { margin: 0; }
+.shot img { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 80px rgba(5,4,30,.6); }
+.shot figcaption { color: var(--soft); font-size: .95rem; margin-top: 1rem; }
+
+/* Sections */
+section.block { padding: 5rem 0; }
+h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; max-width: 20ch; }
+.intro { color: var(--soft); max-width: var(--measure); margin: 1rem 0 3rem; font-size: 1.125rem; }
+
+/* What it does: a two-column definition list, not a card grid */
+.does { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.75rem 4rem; margin: 0; }
+@media (max-width: 760px) { .does { grid-template-columns: 1fr; } }
+.does dt { font: 700 1.3rem var(--display); display: flex; gap: .75rem; align-items: center; }
+.does dt svg { flex: none; }
+.does dd { margin: .6rem 0 0; color: var(--soft); max-width: 34rem; }
+.does .lead { grid-column: 1 / -1; padding: 2rem; border-radius: 20px; background: linear-gradient(135deg, rgba(34,211,238,.14), rgba(124,58,237,.18)); box-shadow: inset 0 0 0 1px var(--line); }
+.does .lead dt { font-size: 1.7rem; }
+
+/* Setup guide: light section for long reading */
+.guide { background: var(--paper); color: var(--ink); }
+.guide .intro { color: #4338CA; }
+.guide a { color: #4338CA; }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+.tabs button {
+  font: 600 1rem var(--body); color: var(--ink); background: #fff; cursor: pointer;
+  border: 0; border-radius: 999px; padding: .65rem 1.2rem; box-shadow: inset 0 0 0 1.5px #C7D2FE;
+}
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.panel { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; }
+@media (max-width: 860px) { .panel { grid-template-columns: 1fr; } }
+.panel[hidden] { display: none; }
+.panel > *, .install > *, .hero .wrap > * { min-width: 0; }
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 0; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.6rem 3.25rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -.1rem;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center;
+  font: 700 1rem var(--display); color: #fff; background: linear-gradient(135deg, var(--blue), var(--violet));
+}
+.steps strong { display: block; font-size: 1.05rem; }
+.steps p { margin: .25rem 0 0; color: #3730A3; }
+.note { background: #fff; border-radius: 16px; padding: 1.5rem; box-shadow: inset 0 0 0 1.5px #E0E7FF; align-self: start; }
+.note h3 { font-size: 1.2rem; margin-bottom: .5rem; }
+.note p { margin: .5rem 0; color: #3730A3; }
+.code {
+  position: relative; background: var(--night); color: var(--text);
+  border-radius: 12px; padding: 1rem 4.5rem 1rem 1.1rem; margin: .75rem 0; overflow-x: auto;
+}
+.code pre { margin: 0; white-space: pre; line-height: 1.5; }
+.copy {
+  position: absolute; top: .5rem; right: .5rem; font: 600 .8rem var(--body);
+  color: var(--soft); background: var(--panel); border: 0; border-radius: 8px; padding: .35rem .6rem; cursor: pointer;
+}
+.copy:hover { color: #fff; }
+
+/* Install */
+.install { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+@media (max-width: 860px) { .install { grid-template-columns: 1fr; } }
+.install h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+.install p { color: var(--soft); margin: 0 0 .5rem; }
+
+/* FAQ */
+.faq details { border-top: 1px solid var(--line); padding: 1.25rem 0; max-width: 48rem; }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font: 700 1.2rem var(--display); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+.faq summary::after { content: "+"; color: var(--signal); font-size: 1.5rem; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq p { color: var(--soft); margin: .75rem 0 0; max-width: var(--measure); }
+
+footer { padding: 3rem 0 4rem; color: var(--soft); border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+footer .brand { font-size: 1rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="36" height="36">Mobile Debug Proxy</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#setup">Device setup</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>See what your mobile app sends.</h1>
+        <p class="lede">A free HTTP and HTTPS debugging proxy for iOS, Android and Flutter developers.
+          Watch every request from a phone or simulator, fake API responses, and pause traffic to edit it.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#install">Install for macOS or Windows</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">View source on GitHub</a>
+        </div>
+        <p class="fine">Open source, native, built in Rust. No account, no tracking.</p>
+      </div>
+
+      <div class="stage" aria-label="Example: requests from a phone appearing in the app">
+        <div class="phone" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="traffic" role="table" aria-label="Captured requests">
+          <header aria-hidden="true"><i></i><i></i><i></i></header>
+          <div class="row" role="row"><span class="m" role="cell">GET</span><span role="cell"></span><span class="p" role="cell">api.myshop.app/v2/products?page=1</span><span class="s ok" role="cell">200</span></div>
+          <div class="row" role="row"><span class="m" role="cell">POST</span><span role="cell"></span><span class="p" role="cell">api.myshop.app/v2/cart/items</span><span class="s ok" role="cell">201</span></div>
+          <div class="row" role="row"><span class="m" role="cell">GET</span><span class="tag map" role="cell">MAP</span><span class="p" role="cell">api.myshop.app/v2/me</span><span class="s ok" role="cell">200</span></div>
+          <div class="row on" role="row"><span class="m" role="cell">GET</span><span class="tag edit" role="cell">EDIT</span><span class="p" role="cell">api.myshop.app/v2/orders/8841</span><span class="s err" role="cell">500</span></div>
+          <div class="row" role="row"><span class="m" role="cell">GET</span><span role="cell"></span><span class="p" role="cell">cdn.myshop.app/img/banner@3x.webp</span><span class="s ok" role="cell">200</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shot" aria-label="Screenshot">
+    <div class="wrap">
+      <figure>
+        <img src="screenshot.jpg" width="1362" height="836" loading="lazy"
+             alt="Mobile Debug Proxy on macOS: a list of captured HTTPS requests with status codes, and the selected request's JSON response pretty-printed on the right">
+        <figcaption>Decrypted HTTPS, decompressed bodies and pretty-printed JSON, captured in real time.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <h2>Built for the way mobile apps break.</h2>
+      <p class="intro">Bugs in mobile apps often come down to one request: the wrong header, a slow
+        endpoint, an error the UI never shows. Mobile Debug Proxy puts that request in front of you.</p>
+      <dl class="does">
+        <div class="lead">
+          <dt><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Set up a phone in a minute</dt>
+          <dd>Turn on network mode, then scan a QR code to get the certificate. The app shows exactly
+            what to type into the phone's Wi-Fi settings, with steps for iPhone, Android, the Android
+            Emulator and the iOS Simulator. A single button installs the certificate in every running simulator.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>Read HTTPS traffic</dt>
+          <dd>The app makes its own root certificate and signs a certificate for each site on the fly,
+            so devices that trust it show their encrypted traffic in full.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3H6a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-2"/></svg>Bodies you can read</dt>
+          <dd>gzip, Brotli, deflate and zstd are decompressed. JSON is pretty-printed, and binary data
+            shows as a hex preview.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>Mock an API with Map Local</dt>
+          <dd>Turn any captured response into a file on disk with one click. Edit the file, and your
+            app gets the new response on its next request, without a mock server or a backend change.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>Pause and edit with breakpoints</dt>
+          <dd>Stop a request before it reaches the server, or a response before it reaches the app.
+            Change the URL, status, headers or body, then let it through, or abort it to test your
+            error handling.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Native and light</dt>
+          <dd>One Rust binary with a native UI. No Electron, no browser tab, and it stays fast with
+            thousands of requests in the list.</dd>
+        </div>
+        <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Private by default</dt>
+          <dd>Traffic, rules and keys stay on your computer. The proxy listens only on this computer
+            until you turn on network mode, and even then other devices can't reach your localhost.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block guide" id="setup">
+    <div class="wrap">
+      <h2>Connect your device.</h2>
+      <p class="intro">Every device needs two things: send its traffic to the proxy, and trust the
+        certificate so HTTPS can be read. Pick yours.</p>
+
+      <div class="tabs" role="tablist" aria-label="Device">
+        <button role="tab" id="t-ios-sim" aria-controls="p-ios-sim" aria-selected="true">iOS Simulator</button>
+        <button role="tab" id="t-android-emu" aria-controls="p-android-emu" aria-selected="false" tabindex="-1">Android Emulator</button>
+        <button role="tab" id="t-iphone" aria-controls="p-iphone" aria-selected="false" tabindex="-1">iPhone or iPad</button>
+        <button role="tab" id="t-android" aria-controls="p-android" aria-selected="false" tabindex="-1">Android phone</button>
+        <button role="tab" id="t-flutter" aria-controls="p-flutter" aria-selected="false" tabindex="-1">Flutter</button>
+      </div>
+
+      <div class="panel" id="p-ios-sim" role="tabpanel" aria-labelledby="t-ios-sim">
+        <ol class="steps">
+          <li><strong>Point the Mac at the proxy</strong>
+            <p>The simulator uses the Mac's network settings. In System Settings › Network › Wi-Fi › Details › Proxies,
+              turn on Web proxy and Secure web proxy with server <code>127.0.0.1</code>, port <code>8899</code>. Or run:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
+          <li><strong>Install the certificate</strong>
+            <p>Boot the simulator, open Device setup in the app and press Install certificate in running simulators. Or run:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
+          <li><strong>Open any HTTPS site in Safari</strong><p>It appears in the request list.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Turn it off afterwards</h3>
+          <p>While the Mac's proxy is on, all of its traffic goes through the app. When you're done:</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>networksetup -setwebproxystate Wi-Fi off &amp;&amp; networksetup -setsecurewebproxystate Wi-Fi off</pre></div>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-android-emu" role="tabpanel" aria-labelledby="t-android-emu" hidden>
+        <ol class="steps">
+          <li><strong>Set the proxy</strong>
+            <p>The emulator reaches your computer at <code>10.0.2.2</code>. In the emulator's Wi-Fi network settings,
+              set Proxy to Manual with host <code>10.0.2.2</code>, port <code>8899</code>. Or start it with:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre>emulator -avd &lt;your_avd&gt; -http-proxy http://127.0.0.1:8899</pre></div></li>
+          <li><strong>Download the certificate</strong><p>Open <code>http://cert.debugproxy/</code> in Chrome in the emulator and tap the download link.</p></li>
+          <li><strong>Install it</strong><p>Settings › Security › Encryption &amp; credentials › Install a certificate › CA certificate, then choose the file.</p></li>
+          <li><strong>Let your app trust it</strong><p>Add the network security config shown here to your debug build.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Android apps and user certificates</h3>
+          <p>Since Android 7, apps ignore user-installed certificates unless they opt in. Save this as
+            <code>res/xml/network_security_config.xml</code> and point <code>android:networkSecurityConfig</code> at it.
+            It applies to debug builds only.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>&lt;network-security-config&gt;
+  &lt;debug-overrides&gt;
+    &lt;trust-anchors&gt;
+      &lt;certificates src="user" /&gt;
+    &lt;/trust-anchors&gt;
+  &lt;/debug-overrides&gt;
+&lt;/network-security-config&gt;</pre></div>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-iphone" role="tabpanel" aria-labelledby="t-iphone" hidden>
+        <ol class="steps">
+          <li><strong>Turn on network mode</strong><p>In the app, open Device setup and tick Let devices on this network use the proxy. Note the server and port it shows.</p></li>
+          <li><strong>Set the proxy</strong><p>On the iPhone, on the same Wi-Fi: Settings › Wi-Fi › ⓘ › Configure Proxy › Manual. Enter the server and port.</p></li>
+          <li><strong>Download the certificate</strong><p>Scan the QR code in Device setup with the Camera, or open <code>http://&lt;server&gt;:8899/</code> in Safari, then tap Allow.</p></li>
+          <li><strong>Install the profile</strong><p>Settings › General › VPN &amp; Device Management › Mobile Debug Proxy Root CA › Install.</p></li>
+          <li><strong>Trust it</strong><p>Settings › General › About › Certificate Trust Settings › turn on Mobile Debug Proxy Root CA. This step is easy to miss.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Can't connect?</h3>
+          <p>Check that the phone and computer are on the same Wi-Fi, and allow incoming connections if macOS asks.
+            Office and café networks often block devices from reaching each other, so try a phone hotspot.</p>
+          <p>Turn the phone's proxy off when you're done, or it loses internet while the app isn't running.</p>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-android" role="tabpanel" aria-labelledby="t-android" hidden>
+        <ol class="steps">
+          <li><strong>Turn on network mode</strong><p>In the app, open Device setup and tick Let devices on this network use the proxy. Note the server and port.</p></li>
+          <li><strong>Set the proxy</strong><p>On the phone, on the same Wi-Fi: Settings › Network &amp; internet › Internet › your network › Edit › Advanced › Proxy › Manual.</p></li>
+          <li><strong>Download the certificate</strong><p>Scan the QR code, or open <code>http://&lt;server&gt;:8899/</code> in Chrome, and tap the download link.</p></li>
+          <li><strong>Install it</strong><p>Settings › Security › Encryption &amp; credentials › Install a certificate › CA certificate. On Android 11 and later, opening the file from the browser isn't enough.</p></li>
+          <li><strong>Let your app trust it</strong><p>Add the network security config from the Android Emulator tab to your debug build.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Browser works, app doesn't?</h3>
+          <p>That's the Android 7+ rule about user certificates. Chrome accepts them, but your app only does
+            with the network security config.</p>
+          <p>Apps that pin their certificates can't be read by any debugging proxy.</p>
+        </aside>
+      </div>
+
+      <div class="panel" id="p-flutter" role="tabpanel" aria-labelledby="t-flutter" hidden>
+        <ol class="steps">
+          <li><strong>Set up the device first</strong><p>Follow the tab for your simulator, emulator or phone.</p></li>
+          <li><strong>Point Dart at the proxy</strong><p>Dart's <code>HttpClient</code> (used by <code>package:http</code> and <code>dio</code>) ignores the device proxy. Add this override for debug builds.</p></li>
+          <li><strong>Run the app</strong><p>Its requests appear in the list.</p></li>
+        </ol>
+        <aside class="note">
+          <h3>Debug-only proxy override</h3>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>class DebugProxy extends HttpOverrides {
+  DebugProxy(this.address);
+  final String address; // '192.168.1.20:8899' or '10.0.2.2:8899'
+
+  @override
+  HttpClient createHttpClient(SecurityContext? c) =>
+      super.createHttpClient(c)
+        ..findProxy = (_) => 'PROXY $address; DIRECT'
+        ..badCertificateCallback = (_, __, ___) => kDebugMode;
+}
+
+// in main():
+if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="install">
+    <div class="wrap">
+      <h2>Install in three commands.</h2>
+      <p class="intro">Prebuilt downloads are on the roadmap. For now, build from source. It takes a
+        couple of minutes the first time.</p>
+      <div class="install">
+        <div>
+          <h3>Get Rust</h3>
+          <p>Version 1.97 or newer. On Windows, install Visual Studio Build Tools first.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</pre></div>
+        </div>
+        <div>
+          <h3>Get the code</h3>
+          <p>Clone the repository.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git</pre></div>
+        </div>
+        <div>
+          <h3>Build and run</h3>
+          <p>The proxy starts on <code>127.0.0.1:8899</code>.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre>cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block faq" id="faq">
+    <div class="wrap">
+      <h2>Questions.</h2>
+      <p class="intro">The things that most often trip people up.</p>
+      <details><summary>Is it free?</summary><p>Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier.</p></details>
+      <details><summary>Why doesn't my Flutter app's traffic show up?</summary><p>Dart's HttpClient ignores the device proxy setting. Set <code>HttpOverrides.global</code> in debug builds, as shown in the Flutter tab above.</p></details>
+      <details><summary>Why does my Android app fail over HTTPS while Chrome works?</summary><p>Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab.</p></details>
+      <details><summary>Can it read apps that use certificate pinning?</summary><p>No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app.</p></details>
+      <details><summary>Does my traffic leave my computer?</summary><p>No. Captured traffic, rules and the root certificate stay on your computer.</p></details>
+      <details><summary>Is it safe to install the certificate on my phone?</summary><p>The certificate is unique to your computer, and its private key never leaves it. Keep that key private, and remove the certificate from devices you no longer test on.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">Mobile Debug Proxy</a>
+    <span>Open source under MIT or Apache-2.0.</span>
+    <a href="https://github.com/Ittipong/mobile-debug-proxy">Source on GitHub</a>
+    <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">Report a problem</a>
+  </div>
+</footer>
+
+<script>
+// Device tabs (arrow keys move between them, per the ARIA tabs pattern).
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function select(tab) {
+  tabs.forEach(t => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t));
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+    if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+  });
+});
+// Copy buttons.
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const text = b.nextElementSibling.textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Select and copy'; }
+  setTimeout(() => (b.textContent = 'Copy'), 1600);
+}));
+</script>
+</body>
+</html>

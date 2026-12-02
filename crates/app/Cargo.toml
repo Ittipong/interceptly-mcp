@@ -1,10 +1,12 @@
 [package]
-name = "proxy-app"
-description = "Desktop HTTP/HTTPS debugging proxy for macOS and Windows"
+name = "mobile-debug-proxy"
+description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, for macOS and Windows"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 
 [dependencies]
 proxy-core = { workspace = true }

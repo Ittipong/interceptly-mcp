@@ -212,12 +212,12 @@ async fn serves_certificate_page_directly_without_listing_it() {
 
     for (request, expect) in [
         ("GET /ca.pem HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "-----BEGIN CERTIFICATE-----"),
-        ("GET / HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "Proxy App root certificate"),
+        ("GET / HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "Mobile Debug Proxy root certificate"),
         (
             format!("GET http://{}/ca.pem HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n", proxy.addr()),
             "-----BEGIN CERTIFICATE-----",
         ),
-        ("GET http://cert.proxyapp/ HTTP/1.1\r\nhost: cert.proxyapp\r\nconnection: close\r\n\r\n".to_owned(), "Proxy App root certificate"),
+        ("GET http://cert.debugproxy/ HTTP/1.1\r\nhost: cert.debugproxy\r\nconnection: close\r\n\r\n".to_owned(), "Mobile Debug Proxy root certificate"),
     ] {
         let mut client = TcpStream::connect(proxy.addr()).await.unwrap();
         client.write_all(request.as_bytes()).await.unwrap();

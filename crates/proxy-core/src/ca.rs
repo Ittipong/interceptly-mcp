@@ -15,7 +15,7 @@ use hudsucker::rustls::crypto::aws_lc_rs;
 
 const CERT_FILE: &str = "root-ca.pem";
 const KEY_FILE: &str = "root-ca.key";
-const COMMON_NAME: &str = "Proxy App Root CA";
+const COMMON_NAME: &str = "Mobile Debug Proxy Root CA";
 /// How many per-host certificates the proxy keeps in memory.
 const HOST_CERT_CACHE: u64 = 1_000;
 /// Roughly ten years; the CA is regenerated only if its files are deleted.
@@ -103,7 +103,7 @@ fn generate() -> Result<(String, String), hudsucker::rcgen::Error> {
     let mut params = CertificateParams::default();
     let mut name = DistinguishedName::new();
     name.push(DnType::CommonName, COMMON_NAME);
-    name.push(DnType::OrganizationName, "Proxy App");
+    name.push(DnType::OrganizationName, "Mobile Debug Proxy");
     params.distinguished_name = name;
     params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     params.key_usages = vec![

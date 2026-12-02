@@ -308,7 +308,7 @@ component SetupPanel inherits Rectangle {
 
             Rectangle { height: 6px; }
             SectionTitle { text: "ANDROID EMULATOR"; }
-            Hint { text: "Works without the option above. In the emulator: Settings › Network & internet › Wi-Fi › (network) › Proxy › Manual, host 10.0.2.2, port " + root.proxy-port + ". Then open http://cert.proxyapp/ in its browser to get the certificate."; }
+            Hint { text: "Works without the option above. In the emulator: Settings › Network & internet › Wi-Fi › (network) › Proxy › Manual, host 10.0.2.2, port " + root.proxy-port + ". Then open http://cert.debugproxy/ in its browser to get the certificate."; }
 
             if root.is-macos: VerticalLayout {
                 spacing: 10px;
@@ -582,7 +582,8 @@ component PausedPanel inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
-    title: "Proxy App";
+    title: "Mobile Debug Proxy";
+    icon: @image-url("../../../assets/icon-256.png");
     preferred-width: 1280px;
     preferred-height: 780px;
     min-width: 900px;

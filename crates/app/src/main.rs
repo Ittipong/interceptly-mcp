@@ -23,7 +23,7 @@ use store::{Change, Store, row_matches};
 
 slint::include_modules!();
 
-/// Override with the PROXY_APP_LISTEN environment variable. Loopback only by default,
+/// Override with the MOBILE_DEBUG_PROXY_LISTEN environment variable. Loopback only by default,
 /// so the proxy is not open to the whole network until the user turns that on.
 const DEFAULT_LISTEN: &str = "127.0.0.1:8899";
 /// New events are applied to the UI in batches, at most this often.
@@ -101,13 +101,13 @@ fn main() -> Result<()> {
         )
         .init();
 
-    let listen: SocketAddr = std::env::var("PROXY_APP_LISTEN")
+    let listen: SocketAddr = std::env::var("MOBILE_DEBUG_PROXY_LISTEN")
         .unwrap_or_else(|_| DEFAULT_LISTEN.to_owned())
         .parse()
-        .context("PROXY_APP_LISTEN must look like 127.0.0.1:8899")?;
+        .context("MOBILE_DEBUG_PROXY_LISTEN must look like 127.0.0.1:8899")?;
     let data_dir = dirs::data_dir()
         .context("could not find the user's application data folder")?
-        .join("proxy-app");
+        .join("mobile-debug-proxy");
     let ca = RootCa::load_or_create(&data_dir)?;
     let ca_path = ca.cert_path().to_path_buf();
 

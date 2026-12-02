@@ -193,7 +193,7 @@ impl CaptureHandler {
         });
         text_response(
             StatusCode::BAD_GATEWAY,
-            &format!("Proxy App breakpoint: {why}."),
+            &format!("Mobile Debug Proxy breakpoint: {why}."),
         )
     }
 
@@ -261,7 +261,7 @@ impl CaptureHandler {
                 });
                 Err(text_response(
                     StatusCode::BAD_GATEWAY,
-                    "Aborted at a breakpoint in Proxy App.",
+                    "Aborted at a breakpoint in Mobile Debug Proxy.",
                 ))
             }
         }
@@ -283,7 +283,7 @@ impl CaptureHandler {
                 Err(e) => {
                     return Err(text_response(
                         StatusCode::BAD_GATEWAY,
-                        &format!("Proxy App could not decode the response: {e}"),
+                        &format!("Mobile Debug Proxy could not decode the response: {e}"),
                     ));
                 }
             }
@@ -320,7 +320,7 @@ impl CaptureHandler {
                 });
                 return Err(text_response(
                     StatusCode::BAD_GATEWAY,
-                    "Response dropped at a breakpoint in Proxy App.",
+                    "Response dropped at a breakpoint in Mobile Debug Proxy.",
                 ));
             }
         };
@@ -383,7 +383,7 @@ impl HttpHandler for CaptureHandler {
         if !ctx.client_addr.ip().is_loopback() && targets_this_computer(req.uri()).await {
             return text_response(
                 StatusCode::FORBIDDEN,
-                "Proxy App does not forward other devices' requests to this computer's localhost.",
+                "Mobile Debug Proxy does not forward other devices' requests to this computer's localhost.",
             )
             .into();
         }
@@ -492,13 +492,13 @@ async fn map_local_response(rule: &MapLocalRule) -> Response<Body> {
             .status(StatusCode::from_u16(rule.status).unwrap_or(StatusCode::OK))
             .header(CONTENT_TYPE, content_type_for(&rule.file))
             .header(CONTENT_LENGTH, data.len())
-            .header("x-proxy-app", "map-local")
+            .header("x-mobile-debug-proxy", "map-local")
             .body(Body::from(data))
             .expect("map local response parts are valid"),
         Err(e) => text_response(
             StatusCode::BAD_GATEWAY,
             &format!(
-                "Proxy App Map Local could not read {}: {e}",
+                "Mobile Debug Proxy Map Local could not read {}: {e}",
                 rule.file.display()
             ),
         ),

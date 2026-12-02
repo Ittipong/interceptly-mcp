@@ -1,83 +1,425 @@
-# Proxy App
+<div align="center">
 
-Desktop HTTP/HTTPS debugging proxy for macOS and Windows, written in Rust.
-The proxy engine uses [hudsucker](https://crates.io/crates/hudsucker) and the UI uses [Slint](https://slint.dev).
+<img src="assets/icon.svg" width="128" height="128" alt="Mobile Debug Proxy icon">
 
-## What it does
+# Mobile Debug Proxy
 
-- Captures HTTP and decrypted HTTPS traffic and lists it live (method, status, host, path, time, size).
-- Shows request and response headers and bodies. Bodies are decompressed (gzip, deflate, br, zstd)
-  and JSON is pretty-printed; binary bodies show a hex preview. The first 2 MB of each body is kept.
-- Device setup panel: lets phones on the same Wi-Fi use the proxy, shows the address to enter,
-  a QR code for the certificate page, and steps for iPhone, Android, the Android emulator and the
-  iOS Simulator (including a button that installs the certificate in running simulators).
-- **Map Local**: answers matching requests from a file on disk, without contacting the server.
-  Select a request and press **Map Local…** to save its response to a file and add a rule for
-  it; edit the file to change what apps get. Rows answered this way are tagged `MAP`.
-- **Breakpoints**: pause matching requests before they go to the server and/or responses before
-  they reach the app. The Paused panel lets you edit the method, URL, status, headers and body,
-  then Continue, Abort (the app gets a 502), or Continue all. Edited responses are tagged `EDIT`.
-  Compressed responses are shown decoded and sent on uncompressed. Bodies over 32 MB (after
-  decoding) can't be edited; such a message gets a 502 instead. Closing the window lets every
-  paused message continue unchanged.
+**See every request your app makes. Change any response without touching the server.**
 
-Rules live in the **Rules** panel and are saved to `rules.json` next to the root CA. Patterns
-use `*` (anything) and `?` (one character), ignore case, and match both http and https when
-they leave out the scheme, e.g. `api.example.com/users*`.
+A free, open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers.
+Native app for macOS and Windows, built in Rust.
+Made for mobile and web developers who want to watch traffic from an iPhone, Android phone,
+simulator or browser, fake API responses, and pause requests to edit them on the fly.
 
-Not built yet: network throttling, setting the system proxy, saving sessions.
+![Rust](https://img.shields.io/badge/Rust-1.97%2B-orange?logo=rust)
+![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-blue)
+![UI](https://img.shields.io/badge/UI-Slint-6f42c1)
+![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green)
 
-## Layout
+**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)**
+
+</div>
+
+<p align="center"><img src="assets/screenshot.jpg" alt="Mobile Debug Proxy listing HTTPS requests with a pretty-printed JSON response"></p>
+
+---
+
+## Why Mobile Debug Proxy
+
+- **One native binary.** No Electron and no web server. It starts instantly and stays light,
+  even with thousands of requests in the list.
+- **HTTPS included.** Mobile Debug Proxy makes its own root certificate on first run, so you can read
+  encrypted traffic from devices that trust it.
+- **Phone setup in under a minute.** Scan a QR code to get the certificate. The app shows
+  exactly what to type into the phone's Wi-Fi settings.
+- **Mock APIs without a mock server.** Map Local answers a request from a file on your disk.
+  Edit the file, and the app gets the new response on its next request.
+- **Breakpoints.** Stop a request before it reaches the server, or a response before it reaches
+  the app. Change the URL, status, headers or body, then send it on.
+
+## Features
+
+| | |
+|---|---|
+| 🔍 **Live traffic** | Method, status, host, path, time and size, updated as traffic flows. Filter by method, host or path. |
+| 🔓 **HTTPS decryption** | MITM with a local root CA. Certificates for each site are generated on the fly. |
+| 📦 **Readable bodies** | gzip, deflate, Brotli and zstd are decompressed. JSON is pretty-printed. Binary bodies get a hex preview. |
+| 📱 **Device setup** | Network mode, QR code for the certificate, and steps for iPhone, Android, the Android Emulator and the iOS Simulator. |
+| 🗂️ **Map Local** | Answer matching URLs from a file. One click turns a captured response into a mock. |
+| ⏸️ **Breakpoints** | Pause requests and/or responses. Edit, continue, abort, or continue all. |
+| 💾 **Saved rules** | Rules are kept between runs in `rules.json`. |
+
+Rows answered by Map Local are tagged **MAP**, and rows edited at a breakpoint are tagged **EDIT**.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[App on phone,<br/>simulator or browser] -- HTTP / HTTPS --> P[Mobile Debug Proxy<br/>:8899]
+    P -- forwards --> S[(Real server)]
+    P -. Map Local .-> F[[File on disk]]
+    P -. Breakpoint .-> U((You edit it))
+    P --> W[Window: list,<br/>headers, bodies]
+```
+
+For HTTPS, the device opens a tunnel through the proxy. Mobile Debug Proxy answers the TLS handshake with
+a certificate for that site, signed by its own root CA. That only works when the device trusts
+the CA, which is why each device needs the certificate installed once.
+
+---
+
+## Install
+
+There are no prebuilt downloads yet. Build from source. It takes a couple of minutes the first time.
+
+### 1. Install Rust (1.97 or newer)
+
+**macOS**
+
+```bash
+xcode-select --install
+```
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+**Windows**
+
+Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+with the "Desktop development with C++" workload, then
+[rustup-init.exe](https://rustup.rs).
+
+Already have Rust? Update it:
+
+```bash
+rustup update stable
+```
+
+### 2. Build and run
+
+```bash
+git clone https://github.com/Ittipong/mobile-debug-proxy.git
+```
+
+```bash
+cd mobile-debug-proxy
+```
+
+```bash
+cargo run --release -p mobile-debug-proxy
+```
+
+The window opens and the proxy listens on **`127.0.0.1:8899`** (this computer only).
+The finished binary is at `target/release/mobile-debug-proxy` (`mobile-debug-proxy.exe` on Windows).
+
+### 3. Check that it works
+
+From a terminal on the same computer:
+
+```bash
+curl -x http://127.0.0.1:8899 http://example.com/
+```
+
+The request shows up in the list. To check HTTPS without changing any trust settings
+(macOS path shown):
+
+```bash
+curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem" https://example.com/
+```
+
+### Where Mobile Debug Proxy keeps its files
+
+| | macOS | Windows |
+|---|---|---|
+| Folder | `~/Library/Application Support/mobile-debug-proxy/` | `%APPDATA%\mobile-debug-proxy\` |
+| `root-ca.pem` | Root certificate, installed on devices | same |
+| `root-ca.key` | Its private key. **Keep it private.** | same |
+| `rules.json` | Map Local and Breakpoint rules | same |
+| `maps/` | Files made with **Map Local…** | same |
+
+The certificate path is also shown in the window's status bar.
+
+---
+
+## Set up a device
+
+Pick your device. Each needs two things:
+
+1. **Send traffic to the proxy.** Point the device's HTTP proxy at Mobile Debug Proxy.
+2. **Trust the certificate.** Needed for HTTPS only.
+
+| Device | Proxy address | Network mode needed? |
+|---|---|---|
+| [iOS Simulator](#ios-simulator-macos) | The Mac's own proxy setting, `127.0.0.1:8899` | No |
+| [Android Emulator](#android-emulator) | `10.0.2.2:8899` | No |
+| [Real iPhone / iPad](#real-iphone-or-ipad) | Your computer's IP, port `8899` | **Yes** |
+| [Real Android phone](#real-android-phone) | Your computer's IP, port `8899` | **Yes** |
+
+> **Network mode.** Real devices connect over Wi-Fi, so the proxy must accept connections from
+> the network. In the app, open **Device setup** and tick
+> **Let devices on this network use the proxy**. The panel then shows the address to enter and a
+> QR code for the certificate. Turn it off again on shared or public Wi-Fi.
+> The first time, macOS may ask whether to allow incoming connections. Choose **Allow**.
+
+### iOS Simulator (macOS)
+
+The simulator has no proxy setting of its own. It uses the Mac's network settings.
+
+**1. Point the Mac at the proxy**
+
+System Settings › Network › Wi-Fi (or your active network) › Details… › Proxies. Turn on
+**Web proxy (HTTP)** and **Secure web proxy (HTTPS)** with server `127.0.0.1` and port `8899`.
+
+Or from the terminal (use `Ethernet` or your service name instead of `Wi-Fi` if needed):
+
+```bash
+networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 && networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899
+```
+
+> While this is on, all of the Mac's traffic goes through Mobile Debug Proxy. When you're done, turn it off:
+>
+> ```bash
+> networksetup -setwebproxystate Wi-Fi off && networksetup -setsecurewebproxystate Wi-Fi off
+> ```
+
+**2. Install the certificate**
+
+Boot the simulator, then in Mobile Debug Proxy open **Device setup** and press
+**Install certificate in running simulators**. Or run:
+
+```bash
+xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"
+```
+
+**3. Try it.** Open Safari in the simulator and go to any HTTPS site. It shows up in the list.
+
+### Android Emulator
+
+The emulator reaches your computer at the special address `10.0.2.2`, so network mode is not needed.
+
+**1. Set the proxy.** Use one of these:
+
+- In the emulator: Settings › Network & internet › Internet › the Wi-Fi network (e.g.
+  *AndroidWifi*) › ✏️ › Advanced › Proxy: **Manual**, hostname `10.0.2.2`, port `8899`.
+- Or in the emulator window: **⋯ (Extended controls)** › Settings › Proxy › Manual proxy
+  configuration: host `127.0.0.1`, port `8899`.
+- Or start it from the command line:
+
+  ```bash
+  emulator -avd <your_avd_name> -http-proxy http://127.0.0.1:8899
+  ```
+
+**2. Get the certificate.** Open Chrome in the emulator and go to **`http://cert.debugproxy/`**.
+Tap the download link.
+
+**3. Install it.** Settings › Security & privacy › More security settings › Encryption &
+credentials › Install a certificate › **CA certificate** › Install anyway › choose the
+downloaded file. Menu names differ slightly between Android versions. If you can't find it,
+search Settings for "CA certificate".
+
+**4. Let your app trust it.** See [Android apps and user certificates](#android-apps-and-user-certificates).
+
+### Real iPhone or iPad
+
+**1. Turn on network mode** in Mobile Debug Proxy (**Device setup**). Note the **Server** and **Port** shown,
+e.g. `192.168.1.20` and `8899`.
+
+**2. Join the same Wi-Fi** as your computer.
+
+**3. Set the proxy.** Settings › Wi-Fi › tap ⓘ next to the network › Configure Proxy ›
+**Manual**. Enter the server and port from step 1, then tap Save.
+
+**4. Download the certificate.** Scan the QR code in **Device setup** with the Camera, or open
+`http://<server>:8899/` **in Safari**. Other browsers can't install profiles. Tap
+**Allow** when asked to download a configuration profile.
+
+**5. Install the profile.** Settings › General › VPN & Device Management › **Mobile Debug Proxy Root CA** ›
+Install. On recent iOS there's also a shortcut at the top of Settings: *Profile Downloaded*.
+
+**6. Trust it (easy to miss).** Settings › General › About › Certificate Trust Settings ›
+turn on **Mobile Debug Proxy Root CA**.
+
+**7. Try it.** Open any HTTPS site in Safari. It shows up in the list.
+
+### Real Android phone
+
+**1. Turn on network mode** in Mobile Debug Proxy (**Device setup**). Note the **Server** and **Port**.
+
+**2. Join the same Wi-Fi** as your computer.
+
+**3. Set the proxy.** Settings › Network & internet › Internet › tap the network › ✏️ (or long-press › Modify)
+› Advanced options › Proxy: **Manual**. Enter the server and port, then save.
+
+**4. Download the certificate.** Scan the QR code in **Device setup**, or open
+`http://<server>:8899/` in Chrome, and tap the download link.
+
+**5. Install it.** Settings › Security & privacy › More security settings › Encryption &
+credentials › Install a certificate › **CA certificate** › choose the downloaded file.
+Opening the file from the browser is not enough on Android 11 and later.
+
+**6. Let your app trust it.** See the next section.
+
+### Android apps and user certificates
+
+Since Android 7, apps ignore certificates the user installed unless the app opts in. Browsers
+such as Chrome accept them, but **your own app needs this in its debug build**:
+
+`android/app/src/main/res/xml/network_security_config.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
+```
+
+`AndroidManifest.xml`
+
+```xml
+<application
+    android:networkSecurityConfig="@xml/network_security_config"
+    ... >
+```
+
+`debug-overrides` applies to debuggable builds only, so release builds are unaffected.
+
+### Flutter apps
+
+Dart's `HttpClient`, which `package:http` and `dio` use by default, **ignores the device's proxy
+setting**. On Android it also ignores user-installed certificates. Point it at the proxy yourself,
+in debug builds only:
+
+```dart
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+
+class DebugProxy extends HttpOverrides {
+  DebugProxy(this.address); // e.g. '192.168.1.20:8899', or '10.0.2.2:8899' on the emulator
+  final String address;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..findProxy = (uri) => 'PROXY $address; DIRECT'
+      // Debug only: accept Mobile Debug Proxy's certificates.
+      ..badCertificateCallback = (cert, host, port) => kDebugMode;
+  }
+}
+
+void main() {
+  if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');
+  runApp(const MyApp());
+}
+```
+
+React Native, native iOS (`URLSession`) and native Android (OkHttp) use the system proxy, so they
+need only the steps above.
+
+### When you're done
+
+- **Turn off the device proxy.** Otherwise the device loses internet when Mobile Debug Proxy isn't running.
+- **Optionally remove the certificate:**
+  - iPhone: Settings › General › VPN & Device Management › the profile › Remove.
+  - Android: Encryption & credentials › User credentials › remove.
+  - Simulator: Device › Erase All Content and Settings.
+
+---
+
+## Using Map Local and Breakpoints
+
+**Mock a response**
+
+1. Select a request and press **Map Local…**.
+2. Mobile Debug Proxy saves the response to a file in `maps/` and adds a rule for that URL.
+3. Edit the file. The next matching request gets the file's contents and never reaches the server.
+
+**Pause and edit**
+
+1. Select a request and press **Breakpoint**, or add a pattern in **Rules**.
+2. The next matching request pauses, and the **Paused** panel opens.
+3. Change the method, URL, status, headers or body, then press **Continue**, **Abort** (the app
+   gets a 502), or **Continue all**.
+
+**Patterns**
+
+- `*` matches anything, and `?` matches one character.
+- Case is ignored.
+- Without `http://` or `https://`, a pattern matches both, e.g. `api.example.com/users*`.
+
+**Notes**
+
+- Compressed responses are shown decoded and sent on uncompressed.
+- Bodies over 32 MB can't be edited.
+- Closing the window lets every paused message continue unchanged.
+
+---
+
+## Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| Phone can't connect at all | Same Wi-Fi as the computer? Network mode on? macOS firewall allowed it? Some office and café Wi-Fi block devices from talking to each other. Try a phone hotspot. |
+| Wrong IP shown, e.g. `100.x.x.x` | That's a VPN interface. Use the computer's Wi-Fi IP, or turn the VPN off. |
+| HTTPS sites show certificate errors | The certificate isn't trusted yet. On iPhone, check step 6 (Certificate Trust Settings). |
+| Browser works, but my Android app shows nothing or fails | Add the [network security config](#android-apps-and-user-certificates). |
+| Flutter app traffic doesn't appear | Dart ignores the system proxy. See [Flutter apps](#flutter-apps). |
+| One specific app always fails over HTTPS | It probably uses certificate pinning, which no debugging proxy can get around without changing the app. |
+| "Could not switch" when turning on network mode | Another program is using port 8899. Close it, or start with `MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:9000`. |
+| Device has no internet after testing | Turn the proxy off in its Wi-Fi settings. |
+
+## Security
+
+- **`root-ca.key` can impersonate any website** to a device that trusts the certificate.
+  Keep it private, never commit it, and remove the certificate from devices you no longer test on.
+- **Network mode lets anyone on the same network use the proxy.** Use it on networks you trust.
+  Requests from other devices to this computer's loopback or link-local addresses (`localhost`,
+  `127.0.0.1`, `169.254.x.x`, …) are refused, so services that listen only locally stay private.
+  The check resolves host names before forwarding. A DNS name that changes its answer between
+  that check and the connection (DNS rebinding) could still get through, so don't leave network
+  mode on with untrusted devices around.
+- Rules and captured traffic stay on your computer. Nothing is sent anywhere else.
+
+---
+
+## For developers
 
 | Path | What it is |
 |---|---|
-| `crates/proxy-core` | MITM proxy engine: root CA, forwarding, body capture, certificate pages, one event per request/response/body |
-| `crates/proxy-core` › `rules.rs`, `breakpoint.rs` | URL patterns, Map Local and Breakpoint rules, pausing and resuming messages |
-| `crates/app` | Desktop window (Slint): request list, filter, headers/body tabs, device setup, rules, paused messages |
+| `crates/proxy-core` | Proxy engine: root CA, forwarding, body capture and decoding, certificate pages, events |
+| `crates/proxy-core/src/rules.rs` | URL patterns, Map Local and Breakpoint rules |
+| `crates/proxy-core/src/breakpoint.rs` | Pausing and resuming messages |
+| `crates/app` | Desktop window (Slint): list, details, device setup, rules, paused messages |
 
-## Run
+Built on [hudsucker](https://crates.io/crates/hudsucker) (MITM proxy), [Slint](https://slint.dev)
+(native UI) and [rcgen](https://crates.io/crates/rcgen) (certificates).
 
-Needs Rust 1.97 or newer.
-
-```bash
-cargo run -p proxy-app
-```
-
-The proxy listens on `127.0.0.1:8899` (this computer only). Turn on
-**Device setup › Let devices on this network use the proxy** to listen on all interfaces;
-anyone on that network can then use the proxy, so leave it off on shared Wi-Fi. Other devices
-are refused when they ask for this computer's `localhost` (or any loopback or link-local
-address), so services that listen only locally stay private.
-To start in that mode, set `PROXY_APP_LISTEN=0.0.0.0:8899`.
-
-## HTTPS and the certificate
-
-On first start the app creates a root CA in the user's app data folder and shows its path in
-the status bar:
-
-- macOS: `~/Library/Application Support/proxy-app/root-ca.pem`
-- Windows: `%APPDATA%\proxy-app\root-ca.pem`
-
-Map Local files made from a response go into the `maps` folder there.
-
-Devices download it from the proxy itself:
-
-- `http://<this computer's IP>:8899/` works without setting a proxy (the QR code opens this).
-- `http://cert.proxyapp/` works once the device already uses the proxy (also the Android emulator).
-
-These pages are not shown in the request list. Keep `root-ca.key` private: anyone with it can
-impersonate any site to a device that trusts the CA.
-
-To try HTTPS from a terminal without changing system trust:
-
-```bash
-curl --proxy http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/proxy-app/root-ca.pem" https://example.com/
-```
-
-## Test
+Run the tests. They use a local test server and need no internet:
 
 ```bash
 cargo test --workspace
 ```
 
-The proxy tests run a local upstream server, so they need no internet access.
+Start listening on another address:
+
+```bash
+MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
+```
+
+## Roadmap
+
+- [x] HTTP/HTTPS capture with readable bodies
+- [x] Device setup with QR code, iOS Simulator certificate install
+- [x] Map Local and Breakpoints
+- [ ] Network throttling (simulate 3G, high latency)
+- [ ] Set and restore the system proxy with one click
+- [ ] Save and reopen sessions (HAR export)
+- [ ] Prebuilt downloads for macOS and Windows
+
+## License
+
+Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

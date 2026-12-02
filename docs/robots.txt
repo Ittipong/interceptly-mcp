@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ittipong.github.io/mobile-debug-proxy/sitemap.xml

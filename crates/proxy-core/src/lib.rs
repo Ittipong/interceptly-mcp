@@ -1,4 +1,4 @@
-//! Proxy engine for Proxy App: a MITM HTTP/HTTPS proxy that reports every
+//! Proxy engine for Mobile Debug Proxy: a MITM HTTP/HTTPS proxy that reports every
 //! request and response it forwards, plus the root CA it signs with.
 //!
 //! ```no_run
