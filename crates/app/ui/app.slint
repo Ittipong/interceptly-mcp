@@ -350,6 +350,125 @@ component PanelHeader inherits HorizontalLayout {
     }
 }
 
+component McpPanel inherits Rectangle {
+    in property <bool> running;
+    in property <string> url;
+    in-out property <bool> autostart;
+    in property <int> client;
+    in property <string> hint;
+    in property <string> snippet;
+    in property <string> message;
+    callback close();
+    callback start-stop();
+    callback autostart-toggled(bool);
+    callback client-chosen(int);
+    callback copy();
+    callback new-key();
+
+    background: Palette.alternate-background;
+
+    ScrollView {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            alignment: start;
+
+            PanelHeader {
+                text: "AI assistant (MCP)";
+                close => { root.close(); }
+            }
+            Hint {
+                text: "Let an AI assistant like Claude Code, Cursor or VS Code read the captured requests, mock server answers and edit messages at breakpoints for you, through the Model Context Protocol.";
+            }
+
+            SectionTitle { text: "SERVER"; }
+            HorizontalLayout {
+                spacing: 8px;
+                Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    width: 9px;
+                    height: 9px;
+                    border-radius: 4.5px;
+                    background: root.running ? Theme.ok : Theme.muted;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.running ? "Running at " + root.url : "Stopped";
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+                Button {
+                    text: root.running ? "Stop" : "Start";
+                    primary: !root.running;
+                    clicked => { root.start-stop(); }
+                }
+            }
+            CheckBox {
+                text: "Start when Mobile Debug Proxy opens";
+                checked <=> root.autostart;
+                toggled => { root.autostart-toggled(self.checked); }
+            }
+            Hint { text: "Only apps on this computer can connect, and only with the access key included below."; }
+
+            Rectangle { height: 6px; }
+            SectionTitle { text: "ADD IT TO YOUR ASSISTANT"; }
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: start;
+                Button { text: "Claude Code"; primary: root.client == 0; clicked => { root.client-chosen(0); } }
+                Button { text: "Cursor"; primary: root.client == 1; clicked => { root.client-chosen(1); } }
+                Button { text: "VS Code"; primary: root.client == 2; clicked => { root.client-chosen(2); } }
+                Button { text: "Claude Desktop"; primary: root.client == 3; clicked => { root.client-chosen(3); } }
+            }
+            Hint { text: root.hint; }
+            Rectangle {
+                border-width: 1px;
+                border-color: Palette.border;
+                border-radius: 4px;
+                background: Palette.background;
+                VerticalLayout {
+                    padding: 8px;
+                    TextInput {
+                        text: root.snippet;
+                        read-only: true;
+                        single-line: false;
+                        wrap: char-wrap;
+                        font-family: "Menlo";
+                        font-size: 11px;
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Button {
+                    text: "Copy";
+                    primary: true;
+                    clicked => { root.copy(); }
+                }
+                Button {
+                    text: "New access key";
+                    clicked => { root.new-key(); }
+                }
+            }
+            if root.message != "": Text {
+                text: root.message;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+            if !root.running: Hint { text: "Start the server above before your assistant connects."; }
+
+            Rectangle { height: 6px; }
+            SectionTitle { text: "THEN ASK YOUR ASSISTANT, FOR EXAMPLE"; }
+            Hint { text: "\"Watch the login request while I sign in on the simulator and tell me why it fails.\""; }
+            Hint { text: "\"Mock GET /v1/profile to return a 500 so I can check the error screen.\""; }
+            Hint { text: "\"Pause the next /checkout response and change the total to 0.\""; }
+            Hint { text: "\"Help me set up my Android phone to use this proxy.\""; }
+        }
+    }
+}
+
 component RulesPanel inherits Rectangle {
     in property <[MapRuleRow]> map-rules;
     in property <[BreakRuleRow]> break-rules;
@@ -603,7 +722,7 @@ export component AppWindow inherits Window {
     in property <string> detail-request-body;
     in property <string> detail-response-body;
 
-    // Side panel: 0 request details, 1 device setup, 2 rules, 3 paused message
+    // Side panel: 0 request details, 1 device setup, 2 rules, 3 paused message, 4 MCP
     in-out property <int> panel;
     in property <[MapRuleRow]> map-rules;
     in property <[BreakRuleRow]> break-rules;
@@ -628,6 +747,19 @@ export component AppWindow inherits Window {
     in property <string> simulator-status;
     in property <bool> simulator-ok;
     in property <bool> simulator-busy;
+    in-out property <string> filter-text;
+    in property <bool> mcp-running;
+    in property <string> mcp-url;
+    in-out property <bool> mcp-autostart;
+    in-out property <int> mcp-client;
+    in property <string> mcp-hint;
+    in property <string> mcp-snippet;
+    in property <string> mcp-message;
+    callback mcp-start-stop();
+    callback mcp-autostart-toggled(bool);
+    callback mcp-client-chosen(int);
+    callback mcp-copy();
+    callback mcp-new-key();
 
     callback lan-toggled(bool);
     callback install-in-simulator();
@@ -680,6 +812,7 @@ export component AppWindow inherits Window {
                 filter := LineEdit {
                     width: 320px;
                     placeholder-text: "Filter by method, host or path";
+                    text <=> root.filter-text;
                     edited(text) => { root.filter-edited(text); }
                 }
                 Button {
@@ -694,6 +827,10 @@ export component AppWindow inherits Window {
                 Button {
                     text: "Rules";
                     clicked => { root.panel = root.panel == 2 ? 0 : 2; }
+                }
+                Button {
+                    text: root.mcp-running ? "MCP on" : "MCP";
+                    clicked => { root.panel = root.panel == 4 ? 0 : 4; }
                 }
                 Button {
                     text: "Device setup";
@@ -801,6 +938,23 @@ export component AppWindow inherits Window {
                 continue-edited => { root.paused-continue(); }
                 abort => { root.paused-abort(); }
                 continue-all => { root.paused-continue-all(); }
+            }
+
+            if root.panel == 4: McpPanel {
+                width: 440px;
+                running: root.mcp-running;
+                url: root.mcp-url;
+                autostart <=> root.mcp-autostart;
+                client: root.mcp-client;
+                hint: root.mcp-hint;
+                snippet: root.mcp-snippet;
+                message: root.mcp-message;
+                close => { root.panel = 0; }
+                start-stop => { root.mcp-start-stop(); }
+                autostart-toggled(on) => { root.mcp-autostart-toggled(on); }
+                client-chosen(i) => { root.mcp-client-chosen(i); }
+                copy => { root.mcp-copy(); }
+                new-key => { root.mcp-new-key(); }
             }
 
             if root.panel == 1: SetupPanel {

@@ -16,7 +16,7 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 ![UI](https://img.shields.io/badge/UI-Slint-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green)
 
-**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)**
+**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
 
 </div>
 
@@ -48,6 +48,7 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 | 🗂️ **Map Local** | Answer matching URLs from a file. One click turns a captured response into a mock. |
 | ⏸️ **Breakpoints** | Pause requests and/or responses. Edit, continue, abort, or continue all. |
 | 💾 **Saved rules** | Rules are kept between runs in `rules.json`. |
+| 🤖 **MCP server** | Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints for you. |
 
 Rows answered by Map Local are tagged **MAP**, and rows edited at a breakpoint are tagged **EDIT**.
 
@@ -136,7 +137,9 @@ curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile
 | `root-ca.pem` | Root certificate, installed on devices | same |
 | `root-ca.key` | Its private key. **Keep it private.** | same |
 | `rules.json` | Map Local and Breakpoint rules | same |
-| `maps/` | Files made with **Map Local…** | same |
+| `maps/` | Files made with **Map Local…** and by AI assistants | same |
+| `mcp-token` | Access key for AI assistants (readable by you only) | same |
+| `mcp.json` | MCP server settings | same |
 
 The certificate path is also shown in the window's status bar.
 
@@ -359,6 +362,41 @@ need only the steps above.
 
 ---
 
+## Let an AI assistant drive it (MCP)
+
+Mobile Debug Proxy has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server.
+Connect your AI coding assistant once and it can watch requests while you use the app, read headers
+and bodies, mock server answers and edit messages at breakpoints, without you setting up rules by hand.
+
+1. Click **MCP** in the toolbar, then **Start**. Tick **Start when Mobile Debug Proxy opens** to keep it on.
+2. Pick your assistant (**Claude Code**, **Cursor**, **VS Code** or **Claude Desktop**), click **Copy** and
+   paste where the panel says. For Claude Code that is one terminal command:
+
+   ```bash
+   claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp --header "Authorization: Bearer <key from the app>"
+   ```
+
+3. Ask it things like:
+   - *"Watch the login request while I sign in on the simulator and tell me why it fails."*
+   - *"Mock GET /v1/profile to return a 500 so I can check the error screen."*
+   - *"Pause the next /checkout response and change the total to 0."*
+   - *"Help me set up my Android phone to use this proxy."*
+
+| Tools | What they do |
+|---|---|
+| `get_status`, `device_setup`, `install_simulator_certificate` | Where the proxy listens and how to point a device at it |
+| `list_requests`, `get_request`, `wait_for_request` | Find requests by host, method, status, URL or body text; full headers, decoded bodies and a curl command |
+| `clear_requests`, `set_ui_filter` | Tidy the list, show the developer what the assistant is looking at |
+| `add_mock`, `mock_from_request` | Answer an endpoint with a chosen status and body, or start from a captured response |
+| `add_breakpoint`, `wait_for_pause`, `list_paused`, `resume_paused`, `abort_paused`, `resume_all_paused` | Pause, edit and release live requests and responses |
+| `list_rules`, `set_rule_enabled`, `remove_rule` | Manage mocks and breakpoints |
+
+The server listens on `127.0.0.1` only (port 8900, or the next free one), even in network mode, and
+every call needs the access key. **New access key** in the panel replaces it. An assistant cannot turn
+network mode on, and its mocks are always saved inside the app's `maps/` folder.
+
+---
+
 ## Troubleshooting
 
 | Problem | Try this |
@@ -383,7 +421,10 @@ need only the steps above.
   and `127.0.0.1` a moment later): the proxy's own DNS lookup refuses local addresses for every
   name another device has asked for, and tunnels (`CONNECT`) and `ws://` connections are sent to
   the exact address that was checked. Still, don't leave network mode on with untrusted devices around.
-- Rules and captured traffic stay on your computer. Nothing is sent anywhere else.
+- **The MCP server gives AI assistants your captured traffic**, which can include tokens and cookies.
+  Only add it to assistants you trust. It only accepts connections from this computer with the access key,
+  and checks `Host` and `Origin` so web pages cannot reach it.
+- Rules and captured traffic stay on your computer. Nothing is sent anywhere else unless you connect an AI assistant, which then sees what its tools return.
 
 ---
 
@@ -416,6 +457,7 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [x] HTTP/HTTPS capture with readable bodies
 - [x] Device setup with QR code, iOS Simulator certificate install
 - [x] Map Local and Breakpoints
+- [x] MCP server for AI assistants
 - [ ] Network throttling (simulate 3G, high latency)
 - [ ] Set and restore the system proxy with one click
 - [ ] Save and reopen sessions (HAR export)

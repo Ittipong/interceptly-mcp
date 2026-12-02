@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile Debug Proxy: free HTTP/HTTPS debugging proxy for iOS, Android and Flutter</title>
 <meta name="description" content="Open-source HTTP and HTTPS debugging proxy for mobile developers. See every request from an iPhone, Android phone, simulator or emulator, mock API responses with Map Local, and edit traffic with breakpoints. Native app for macOS and Windows, built in Rust.">
-<meta name="keywords" content="mobile debug proxy, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
+<meta name="keywords" content="mobile debug proxy, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, mcp server, ai debugging, claude code, cursor, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/">
 <meta name="theme-color" content="#14123A">
 
@@ -51,7 +51,8 @@
     {"@type": "Question", "name": "Why doesn't my Flutter app's traffic show up?", "acceptedAnswer": {"@type": "Answer", "text": "Dart's HttpClient ignores the device proxy setting. Set HttpOverrides.global in debug builds so it uses the proxy, as shown in the setup guide."}},
     {"@type": "Question", "name": "Why does my Android app fail over HTTPS while Chrome works?", "acceptedAnswer": {"@type": "Answer", "text": "Since Android 7, apps ignore user-installed certificates unless they opt in. Add a network_security_config.xml with debug-overrides that trusts user certificates."}},
     {"@type": "Question", "name": "Can it read traffic from apps that use certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app."}},
-    {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Captured traffic, rules and the root certificate stay on your computer."}}
+    {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "No. Captured traffic, rules and the root certificate stay on your computer. If you connect an AI assistant through MCP, it sees what you let it read."}},
+    {"@type": "Question", "name": "How do I connect Claude Code or Cursor?", "acceptedAnswer": {"@type": "Answer", "text": "Click MCP in the toolbar, then Start. Pick your assistant, copy the configuration it shows (it includes a private access key) and paste it where the panel says. The server only accepts connections from your own computer."}}
   ]
 }
 </script>
@@ -333,6 +334,12 @@ footer .brand { font-size: 1rem; }
             error handling.</dd>
         </div>
         <div>
+          <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>Let an AI assistant drive it</dt>
+          <dd>A built-in MCP server lets Claude Code, Cursor, VS Code or Claude Desktop watch requests
+            while you test, mock an endpoint, or pause and edit a response. Start it from the MCP
+            panel and paste one line into your assistant.</dd>
+        </div>
+        <div>
           <dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Native and light</dt>
           <dd>One Rust binary with a native UI. No Electron, no browser tab, and it stays fast with
             thousands of requests in the list.</dd>
@@ -494,7 +501,8 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
       <details><summary>Why doesn't my Flutter app's traffic show up?</summary><p>Dart's HttpClient ignores the device proxy setting. Set <code>HttpOverrides.global</code> in debug builds, as shown in the Flutter tab above.</p></details>
       <details><summary>Why does my Android app fail over HTTPS while Chrome works?</summary><p>Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab.</p></details>
       <details><summary>Can it read apps that use certificate pinning?</summary><p>No. Pinned apps reject any certificate they don't expect, so no debugging proxy can read them without changing the app.</p></details>
-      <details><summary>Does my traffic leave my computer?</summary><p>No. Captured traffic, rules and the root certificate stay on your computer.</p></details>
+      <details><summary>Does my traffic leave my computer?</summary><p>No. Captured traffic, rules and the root certificate stay on your computer. If you connect an AI assistant through MCP, it sees what you let it read.</p></details>
+      <details><summary>How do I connect Claude Code or Cursor?</summary><p>Click MCP in the toolbar, then Start. Pick your assistant, copy the configuration it shows (it includes a private access key) and paste it where the panel says. The server only accepts connections from your own computer.</p></details>
       <details><summary>Is it safe to install the certificate on my phone?</summary><p>The certificate is unique to your computer, and its private key never leaves it. Keep that key private, and remove the certificate from devices you no longer test on.</p></details>
     </div>
   </section>

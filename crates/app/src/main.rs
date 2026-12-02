@@ -2,6 +2,9 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod device;
+mod hub;
+mod mcp;
+mod mcp_view;
 mod paused_view;
 mod rules_file;
 mod rules_view;
@@ -10,6 +13,7 @@ mod store;
 use std::cell::{Cell, RefCell};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
@@ -17,6 +21,7 @@ use proxy_core::{Breakpoints, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
 use slint::{ComponentHandle, FilterModel, Model, ModelRc, Timer, TimerMode, VecModel};
 use tokio::sync::mpsc;
 
+use hub::{Hub, ProxyStatus, UiCommand};
 use paused_view::{PANEL_PAUSED, PausedQueue};
 use rules_view::RulesState;
 use store::{Change, Store, row_matches};
@@ -119,11 +124,21 @@ fn main() -> Result<()> {
     let breakpoints: Breakpoints = options.breakpoints.clone();
     let paused = Rc::new(PausedQueue::new(breakpoints.clone()));
 
-    let (tx, rx) = mpsc::unbounded_channel();
+    let (hub, commands) = Hub::new(options.rules.clone(), breakpoints.clone(), data_dir.clone());
+    let runtime = tokio::runtime::Runtime::new().context("could not start the async runtime")?;
+    // Proxy events go through the hub (which keeps a copy for MCP) to the window.
+    let (proxy_tx, proxy_rx) = mpsc::unbounded_channel();
+    let (window_tx, window_rx) = mpsc::unbounded_channel();
+    hub::spawn_relay(runtime.handle(), hub.clone(), proxy_rx, window_tx);
+    let mcp = Rc::new(
+        mcp_view::McpControl::new(runtime.handle().clone(), hub.clone(), data_dir.clone())
+            .context("could not set up the MCP access key")?,
+    );
+
     let mut control = ProxyControl {
-        runtime: tokio::runtime::Runtime::new().context("could not start the async runtime")?,
+        runtime,
         ca,
-        events: tx,
+        events: proxy_tx,
         options,
         handle: None,
         port: listen.port(),
@@ -138,14 +153,27 @@ fn main() -> Result<()> {
     ui.set_ca_path(ca_path.display().to_string().into());
     ui.set_is_macos(cfg!(target_os = "macos"));
     ui.set_lan_enabled(listen.ip().is_unspecified());
-    show_address(&ui, &control.borrow());
+    hub.set_status(ProxyStatus {
+        ca_path: ca_path.clone(),
+        ..ProxyStatus::default()
+    });
+    show_address(&ui, &control.borrow(), &hub);
 
-    wire_traffic(&ui, rx, rules.clone(), paused.clone());
-    wire_setup(&ui, control.clone(), ca_path);
+    wire_traffic(
+        &ui,
+        window_rx,
+        commands,
+        hub.clone(),
+        rules.clone(),
+        paused.clone(),
+    );
+    wire_setup(&ui, control.clone(), ca_path, hub);
     rules_view::wire(&ui, rules);
     paused_view::wire(&ui, paused);
+    mcp_view::wire(&ui, mcp.clone());
     ui.run()?;
 
+    mcp.stop();
     // Nothing is left hanging in a client when the window closes.
     breakpoints.release_all();
     control.borrow_mut().shutdown();
@@ -153,7 +181,13 @@ fn main() -> Result<()> {
 }
 
 /// Updates everything in the UI that depends on where the proxy listens.
-fn show_address(ui: &AppWindow, control: &ProxyControl) {
+fn show_address(ui: &AppWindow, control: &ProxyControl, hub: &Hub) {
+    let lan_ips = proxy_core::lan_addresses();
+    hub.set_status(ProxyStatus {
+        listen: control.addr(),
+        lan_ips: lan_ips.clone(),
+        ..hub.status()
+    });
     let Some(addr) = control.addr() else { return };
     let port = addr.port();
     let shown = if addr.ip().is_unspecified() {
@@ -164,7 +198,6 @@ fn show_address(ui: &AppWindow, control: &ProxyControl) {
     ui.set_listen_address(shown.to_string().into());
     ui.set_proxy_port(port.to_string().into());
 
-    let lan_ips = proxy_core::lan_addresses();
     let lines: Vec<String> = lan_ips
         .iter()
         .map(|ip| format!("Server {ip}   Port {port}"))
@@ -182,7 +215,12 @@ fn show_address(ui: &AppWindow, control: &ProxyControl) {
     }
 }
 
-fn wire_setup(ui: &AppWindow, control: Rc<RefCell<ProxyControl>>, ca_path: std::path::PathBuf) {
+fn wire_setup(
+    ui: &AppWindow,
+    control: Rc<RefCell<ProxyControl>>,
+    ca_path: std::path::PathBuf,
+    hub: Arc<Hub>,
+) {
     ui.on_lan_toggled({
         let ui = ui.as_weak();
         move |on| {
@@ -199,7 +237,7 @@ fn wire_setup(ui: &AppWindow, control: Rc<RefCell<ProxyControl>>, ca_path: std::
                     ui.set_lan_enabled(actual);
                 }
             }
-            show_address(&ui, &control.borrow());
+            show_address(&ui, &control.borrow(), &hub);
         }
     });
 
@@ -233,6 +271,8 @@ fn wire_setup(ui: &AppWindow, control: Rc<RefCell<ProxyControl>>, ca_path: std::
 fn wire_traffic(
     ui: &AppWindow,
     mut rx: mpsc::UnboundedReceiver<ProxyEvent>,
+    commands: std::sync::mpsc::Receiver<UiCommand>,
+    hub: Arc<Hub>,
     rules: Rc<RulesState>,
     paused: Rc<PausedQueue>,
 ) {
@@ -271,6 +311,37 @@ fn wire_traffic(
         }
     });
 
+    let apply_filter = Rc::new({
+        let visible = visible.clone();
+        let selected_id = selected_id.clone();
+        let show_detail = show_detail.clone();
+        move |text: &str| {
+            *filter.borrow_mut() = text.trim().to_lowercase();
+            visible.reset();
+            // Positions change when the filter changes, so drop the selection.
+            selected_id.set(None);
+            show_detail(None);
+        }
+    });
+
+    let clear_all = Rc::new({
+        let ui = ui.as_weak();
+        let store = store.clone();
+        let all_rows = all_rows.clone();
+        let selected_id = selected_id.clone();
+        let show_detail = show_detail.clone();
+        move || {
+            store.borrow_mut().clear();
+            hub.traffic().clear();
+            all_rows.set_vec(Vec::new());
+            selected_id.set(None);
+            show_detail(None);
+            if let Some(ui) = ui.upgrade() {
+                ui.set_total_count(0);
+            }
+        }
+    });
+
     // Drain proxy events in batches so heavy traffic doesn't redraw per request.
     let timer = Timer::default();
     timer.start(TimerMode::Repeated, UI_REFRESH, {
@@ -280,7 +351,35 @@ fn wire_traffic(
         let selected_id = selected_id.clone();
         let show_detail = show_detail.clone();
         let paused = paused.clone();
+        let apply_filter = apply_filter.clone();
+        let clear_all = clear_all.clone();
+        let rules = rules.clone();
         move || {
+            // Requests from the MCP server, done here so the window has one writer.
+            while let Ok(command) = commands.try_recv() {
+                let Some(ui) = ui.upgrade() else { break };
+                match command {
+                    UiCommand::Clear(done) => {
+                        clear_all();
+                        let _ = done.send(());
+                    }
+                    UiCommand::SetFilter(text, done) => {
+                        ui.set_filter_text(text.as_str().into());
+                        apply_filter(&text);
+                        let _ = done.send(());
+                    }
+                    UiCommand::EditRules(edit, done) => {
+                        let mut result = None;
+                        rules.update(&ui, |r| result = Some(edit(r)));
+                        if matches!(result, Some(Ok(_))) {
+                            ui.set_rules_message(
+                                "Rules changed by your AI assistant (MCP).".into(),
+                            );
+                        }
+                        let _ = done.send(result.unwrap_or_else(|| Err("not run".into())));
+                    }
+                }
+            }
             let mut selected_changed = false;
             let mut any = false;
             let mut paused_changed = false;
@@ -372,29 +471,6 @@ fn wire_traffic(
         }
     });
 
-    ui.on_filter_edited({
-        let visible = visible.clone();
-        let selected_id = selected_id.clone();
-        let show_detail = show_detail.clone();
-        move |text| {
-            *filter.borrow_mut() = text.trim().to_lowercase();
-            visible.reset();
-            // Positions change when the filter changes, so drop the selection.
-            selected_id.set(None);
-            show_detail(None);
-        }
-    });
-
-    ui.on_clear_requested({
-        let ui = ui.as_weak();
-        move || {
-            store.borrow_mut().clear();
-            all_rows.set_vec(Vec::new());
-            selected_id.set(None);
-            show_detail(None);
-            if let Some(ui) = ui.upgrade() {
-                ui.set_total_count(0);
-            }
-        }
-    });
+    ui.on_filter_edited(move |text| apply_filter(&text));
+    ui.on_clear_requested(move || clear_all());
 }

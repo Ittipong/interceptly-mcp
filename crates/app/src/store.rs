@@ -117,6 +117,15 @@ impl Store {
         }
     }
 
+    /// Every entry, oldest first.
+    pub fn entries(&self) -> &[Entry] {
+        &self.entries
+    }
+
+    pub fn entry(&self, id: u64) -> Option<&Entry> {
+        self.entries.get(*self.by_id.get(&id)?)
+    }
+
     pub fn clear(&mut self) {
         self.entries.clear();
         self.by_id.clear();
@@ -261,7 +270,7 @@ pub fn row_matches(row: &RequestRow, filter: &str) -> bool {
             .any(|field: &&SharedString| field.to_lowercase().contains(filter))
 }
 
-fn header<'a>(headers: &'a [Header], name: &str) -> Option<&'a str> {
+pub fn header<'a>(headers: &'a [Header], name: &str) -> Option<&'a str> {
     headers
         .iter()
         .find(|(k, _)| k.eq_ignore_ascii_case(name))
