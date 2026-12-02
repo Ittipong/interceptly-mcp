@@ -14,6 +14,7 @@ use hudsucker::hyper::header::{
     TRANSFER_ENCODING,
 };
 use hudsucker::hyper::http::request::Parts;
+use hudsucker::hyper::http::uri::Authority;
 use hudsucker::hyper::{Method, Request, Response, StatusCode, Uri};
 use hudsucker::tokio_tungstenite::Connector;
 use hudsucker::{Body, HttpContext, HttpHandler, Proxy, RequestOrResponse};
@@ -143,6 +144,7 @@ pub async fn start_with(
             events,
             options,
             lan_hosts,
+            tunnel_pin: None,
             local: Arc::new(LocalSite::new(ca.cert_pem().to_owned(), addr.port())),
             in_flight: None,
         })
@@ -184,6 +186,10 @@ struct CaptureHandler {
     options: ProxyOptions,
     /// Names other devices asked for; see [`crate::guard`].
     lan_hosts: LanHosts,
+    /// Set on a tunnel opened by another device: the checked address the tunnel
+    /// was pointed at, and the name the device asked for. Requests inside the
+    /// tunnel get the name back (see `handle_request`).
+    tunnel_pin: Option<(Authority, Authority)>,
     local: Arc<LocalSite>,
     in_flight: Option<InFlight>,
 }
@@ -382,7 +388,23 @@ impl CaptureHandler {
 }
 
 impl HttpHandler for CaptureHandler {
-    async fn handle_request(&mut self, ctx: &HttpContext, req: Request<Body>) -> RequestOrResponse {
+    async fn handle_request(
+        &mut self,
+        ctx: &HttpContext,
+        mut req: Request<Body>,
+    ) -> RequestOrResponse {
+        // Inside a pinned tunnel hudsucker addresses requests to the checked IP;
+        // put the name back so TLS to the server is verified against it.
+        if let Some((pinned, name)) = &self.tunnel_pin
+            && req.method() != Method::CONNECT
+            && req.uri().authority() == Some(pinned)
+        {
+            let mut parts = req.uri().clone().into_parts();
+            parts.authority = Some(name.clone());
+            if let Ok(uri) = Uri::from_parts(parts) {
+                *req.uri_mut() = uri;
+            }
+        }
         // The certificate download pages; not shown in the request list.
         if self.local.is_for_us(req.uri()) {
             return self.local.respond(req.uri()).into();
@@ -402,6 +424,24 @@ impl HttpHandler for CaptureHandler {
         }
         // CONNECT only opens the tunnel; the decrypted requests inside it are reported.
         if req.method() == Method::CONNECT {
+            if from_other_device {
+                // A tunnel that is not decrypted is connected by hudsucker with its
+                // own DNS lookup, so point it at the address checked here.
+                let Some(name) = req.uri().authority().cloned() else {
+                    return forbidden_local();
+                };
+                match pin_to_checked_address(req.uri()).await {
+                    Some(uri) => {
+                        if let Some(pinned) = uri.authority().cloned()
+                            && pinned != name
+                        {
+                            self.tunnel_pin = Some((pinned, name));
+                        }
+                        *req.uri_mut() = uri;
+                    }
+                    None => return forbidden_local(),
+                }
+            }
             return req.into();
         }
 

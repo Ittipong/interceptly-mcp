@@ -403,3 +403,59 @@ async fn other_devices_cannot_reach_this_computers_localhost() {
     assert!(reply.ends_with("GET /named HTTP/1.1"), "{reply}");
     proxy.shutdown().await;
 }
+
+/// Needs the internet and curl: `cargo test -p proxy-core -- --ignored`.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore]
+async fn other_devices_still_reach_https_sites_through_a_pinned_tunnel() {
+    let Some(lan_ip) = proxy_core::lan_addresses().into_iter().next() else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let ca = RootCa::load_or_create(dir.path()).unwrap();
+    let (tx, mut rx) = mpsc::unbounded_channel();
+    let proxy = start_with(
+        "0.0.0.0:0".parse().unwrap(),
+        &ca,
+        tx,
+        ProxyOptions::default(),
+    )
+    .await
+    .unwrap();
+    let via_lan = format!("http://{lan_ip}:{}", proxy.addr().port());
+    let cert = ca.cert_path().to_path_buf();
+    let out = tokio::task::spawn_blocking(move || {
+        std::process::Command::new("curl")
+            .args([
+                "-sS",
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code}",
+                "-x",
+                &via_lan,
+            ])
+            .arg("--cacert")
+            .arg(&cert)
+            .arg("https://example.com/")
+            .output()
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "200",
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // The request is reported under its name, not the pinned address.
+    let mut urls = Vec::new();
+    while let Ok(event) = rx.try_recv() {
+        if let ProxyEvent::Request(r) = event {
+            urls.push(r.url);
+        }
+    }
+    assert_eq!(urls, ["https://example.com/"]);
+    proxy.shutdown().await;
+}
