@@ -53,15 +53,13 @@ jobs:
         working-directory: crates/app
         run: cargo packager --release --target ${{ matrix.target }} -f ${{ matrix.formats }}
 
-      - name: Name the files by platform
+      # The packager already puts the architecture in each name
+      # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi).
+      - name: Collect the installers
         shell: bash
         run: |
           mkdir -p dist
-          for f in target/installers/*.dmg target/installers/*.exe target/installers/*.msi; do
-            [ -e "$f" ] || continue
-            base=$(basename "$f")
-            cp "$f" "dist/${base%.*}-${{ matrix.target }}.${base##*.}"
-          done
+          cp target/installers/*.dmg target/installers/*.exe target/installers/*.msi dist/ 2>/dev/null || true
           ls -la dist
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -88,4 +86,4 @@ jobs:
           gh release create "${{ github.ref_name }}" dist/* \
             --repo "${{ github.repository }}" \
             --draft --title "Mobile Debug Proxy ${{ github.ref_name }}" \
-            --notes "Download the .dmg for macOS (aarch64 = Apple silicon, x86_64 = Intel) or the -setup.exe / .msi for Windows. The apps are not code-signed yet: see the README for how to open them."
+            --notes "Download the .dmg for macOS (aarch64 = Apple silicon, x64 = Intel) or the -setup.exe / .msi for Windows. The apps are not code-signed yet: see the README for how to open them."

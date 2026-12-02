@@ -33,6 +33,8 @@ slint::include_modules!();
 const DEFAULT_LISTEN: &str = "127.0.0.1:8899";
 /// New events are applied to the UI in batches, at most this often.
 const UI_REFRESH: Duration = Duration::from_millis(100);
+/// Where "Buy me a coffee" in the status bar goes.
+const SUPPORT_URL: &str = "https://www.buymeacoffee.com/ittipongit7";
 
 /// Owns the running proxy and can restart it on another address.
 struct ProxyControl {
@@ -171,6 +173,7 @@ fn main() -> Result<()> {
     rules_view::wire(&ui, rules);
     paused_view::wire(&ui, paused);
     mcp_view::wire(&ui, mcp.clone());
+    ui.on_support_clicked(|| open_in_browser(SUPPORT_URL));
     ui.run()?;
 
     mcp.stop();
@@ -473,4 +476,21 @@ fn wire_traffic(
 
     ui.on_filter_edited(move |text| apply_filter(&text));
     ui.on_clear_requested(move || clear_all());
+}
+
+/// Opens a fixed https URL in the default browser.
+fn open_in_browser(url: &str) {
+    use std::process::Command;
+    #[cfg(target_os = "macos")]
+    let result = Command::new("open").arg(url).spawn();
+    // rundll32 takes the URL as one argument, with no shell to interpret it.
+    #[cfg(windows)]
+    let result = Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", url])
+        .spawn();
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let result = Command::new("xdg-open").arg(url).spawn();
+    if let Err(e) = result {
+        tracing::warn!("could not open {url}: {e}");
+    }
 }

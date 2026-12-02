@@ -760,6 +760,7 @@ export component AppWindow inherits Window {
     callback mcp-client-chosen(int);
     callback mcp-copy();
     callback mcp-new-key();
+    callback support-clicked();
 
     callback lan-toggled(bool);
     callback install-in-simulator();
@@ -993,6 +994,28 @@ export component AppWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    y: (parent.height - self.height) / 2;
+                    height: 18px;
+                    width: coffee-text.preferred-width + 16px;
+                    border-radius: 9px;
+                    background: coffee-touch.has-hover ? #ffe74d : #FFDD00;
+                    accessible-role: button;
+                    accessible-label: "Buy me a coffee";
+                    accessible-action-default => { root.support-clicked(); }
+                    coffee-text := Text {
+                        text: "Buy me a coffee";
+                        color: #000000;
+                        font-size: 11px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    coffee-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.support-clicked(); }
+                    }
+                }
                 Text {
                     text: "Root CA: " + root.ca-path;
                     font-size: 11px;

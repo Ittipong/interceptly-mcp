@@ -16,6 +16,8 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 ![UI](https://img.shields.io/badge/UI-Slint-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green)
 
+<a href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+
 **[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
 
 </div>
@@ -78,9 +80,9 @@ Get the latest installer from the [Releases page](https://github.com/Ittipong/mo
 
 | System | File |
 |---|---|
-| macOS, Apple silicon (M1 and later) | `Mobile Debug Proxy_<version>_aarch64-apple-darwin.dmg` |
-| macOS, Intel | `Mobile Debug Proxy_<version>_x86_64-apple-darwin.dmg` |
-| Windows | `…-setup-x86_64-pc-windows-msvc.exe` (no admin rights needed) or the `.msi` |
+| macOS, Apple silicon (M1 and later) | `Mobile Debug Proxy_<version>_aarch64.dmg` |
+| macOS, Intel | `Mobile Debug Proxy_<version>_x64.dmg` |
+| Windows | `Mobile Debug Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
 
 **macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
 The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't be checked.
@@ -504,6 +506,14 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [ ] Save and reopen sessions (HAR export)
 - [x] Installers for macOS (.dmg) and Windows (.exe, .msi)
 - [ ] Code-signed and notarized builds
+
+## Support the project
+
+Mobile Debug Proxy is free and open source. If it saves you time, you can buy me a coffee:
+
+<a href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
+
+Stars, bug reports and pull requests help too.
 
 ## License
 
