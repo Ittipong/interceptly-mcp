@@ -581,16 +581,19 @@ async fn targets_this_computer(uri: &Uri) -> bool {
 }
 
 fn is_local_ip(ip: std::net::IpAddr) -> bool {
+    let v4_local = |v4: std::net::Ipv4Addr| {
+        // 0.0.0.0/8 ("this network") is answered by this computer on some systems.
+        v4.is_loopback() || v4.is_link_local() || v4.octets()[0] == 0
+    };
     match ip {
-        std::net::IpAddr::V4(v4) => v4.is_loopback() || v4.is_unspecified() || v4.is_link_local(),
-        std::net::IpAddr::V6(v6) => {
-            v6.is_loopback()
-                || v6.is_unspecified()
-                || v6
-                    .to_ipv4_mapped()
-                    .is_some_and(|v4| v4.is_loopback() || v4.is_unspecified())
-                || (v6.segments()[0] & 0xffc0) == 0xfe80
-        }
+        std::net::IpAddr::V4(v4) => v4_local(v4),
+        std::net::IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            // ::ffff:a.b.c.d is the IPv4 address a.b.c.d: apply the same checks.
+            Some(v4) => v4_local(v4),
+            None => {
+                v6.is_loopback() || v6.is_unspecified() || (v6.segments()[0] & 0xffc0) == 0xfe80
+            }
+        },
     }
 }
 
