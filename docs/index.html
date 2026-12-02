@@ -35,7 +35,7 @@
   "operatingSystem": "macOS, Windows",
   "description": "Open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, with Map Local and breakpoints.",
   "url": "https://ittipong.github.io/mobile-debug-proxy/",
-  "downloadUrl": "https://github.com/Ittipong/mobile-debug-proxy",
+  "downloadUrl": "https://github.com/Ittipong/mobile-debug-proxy/releases/latest",
   "image": "https://ittipong.github.io/mobile-debug-proxy/icon-512.png",
   "screenshot": "https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg",
   "license": "https://github.com/Ittipong/mobile-debug-proxy#license",
@@ -231,6 +231,8 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; max-width: 20ch; }
 .install { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
 @media (max-width: 860px) { .install { grid-template-columns: 1fr; } }
 .install h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+.downloads { margin: 0 0 3rem; }
+.from-source { font-size: 1.4rem; margin-bottom: 1.5rem; }
 .install p { color: var(--soft); margin: 0 0 .5rem; }
 
 /* FAQ */
@@ -269,7 +271,7 @@ footer .brand { font-size: 1rem; }
         <p class="lede">A free HTTP and HTTPS debugging proxy for iOS, Android and Flutter developers.
           Watch every request from a phone or simulator, fake API responses, and pause traffic to edit it.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#install">Install for macOS or Windows</a>
+          <a class="btn btn-primary" href="#install">Download for macOS or Windows</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">View source on GitHub</a>
         </div>
         <p class="fine">Open source, native, built in Rust. No account, no tracking.</p>
@@ -470,9 +472,15 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
 
   <section class="block" id="install">
     <div class="wrap">
-      <h2>Install in three commands.</h2>
-      <p class="intro">Prebuilt downloads are on the roadmap. For now, build from source. It takes a
-        couple of minutes the first time.</p>
+      <h2>Download, or build it yourself.</h2>
+      <p class="intro">Installers for macOS (Apple silicon and Intel) and Windows are attached to each
+        release. They aren't code-signed yet: on macOS open the app with right-click › Open the first
+        time; on Windows choose More info › Run anyway.</p>
+      <div class="actions downloads">
+        <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Download for macOS (.dmg)</a>
+        <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Download for Windows (.exe)</a>
+      </div>
+      <h3 class="from-source">Or build from source in three commands</h3>
       <div class="install">
         <div>
           <h3>Get Rust</h3>

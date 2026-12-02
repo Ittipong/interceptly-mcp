@@ -71,7 +71,32 @@ the CA, which is why each device needs the certificate installed once.
 
 ## Install
 
-There are no prebuilt downloads yet. Build from source. It takes a couple of minutes the first time.
+### Download the installer
+
+Get the latest installer from the [Releases page](https://github.com/Ittipong/mobile-debug-proxy/releases)
+(if there is no release yet, [build from source](#build-from-source)):
+
+| System | File |
+|---|---|
+| macOS, Apple silicon (M1 and later) | `Mobile Debug Proxy_<version>_aarch64-apple-darwin.dmg` |
+| macOS, Intel | `Mobile Debug Proxy_<version>_x86_64-apple-darwin.dmg` |
+| Windows | `…-setup-x86_64-pc-windows-msvc.exe` (no admin rights needed) or the `.msi` |
+
+**macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
+The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't be checked.
+Open it once with right-click › **Open** › **Open**, or allow it in **System Settings › Privacy & Security**
+(**Open Anyway**). From a terminal you can also run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"
+```
+
+**Windows:** run the setup `.exe`. If SmartScreen says "Windows protected your PC", click
+**More info › Run anyway** (the installer is not code-signed yet).
+
+### Build from source
+
+It takes a couple of minutes the first time.
 
 ### 1. Install Rust (1.97 or newer)
 
@@ -436,6 +461,7 @@ network mode on, and its mocks are always saved inside the app's `maps/` folder.
 | `crates/proxy-core/src/rules.rs` | URL patterns, Map Local and Breakpoint rules |
 | `crates/proxy-core/src/breakpoint.rs` | Pausing and resuming messages |
 | `crates/app` | Desktop window (Slint): list, details, device setup, rules, paused messages |
+| `crates/app/src/mcp` | MCP server and its tools for AI assistants |
 
 Built on [hudsucker](https://crates.io/crates/hudsucker) (MITM proxy), [Slint](https://slint.dev)
 (native UI) and [rcgen](https://crates.io/crates/rcgen) (certificates).
@@ -445,6 +471,21 @@ Run the tests. They use a local test server and need no internet:
 ```bash
 cargo test --workspace
 ```
+
+Build the installers on your own machine (macOS gives `.app` + `.dmg`, Windows gives a setup `.exe` + `.msi`
+in `target/installers/`):
+
+```bash
+cargo install cargo-packager --locked
+```
+
+```bash
+cargo build --release -p mobile-debug-proxy && cd crates/app && cargo packager --release
+```
+
+The [Installers workflow](.github/workflows/installers.yml) builds them for macOS (Apple silicon and Intel)
+and Windows. Run it by hand from the Actions tab, or push a tag like `v0.2.0` to get a draft release with
+the files attached.
 
 Start listening on another address:
 
@@ -461,7 +502,8 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [ ] Network throttling (simulate 3G, high latency)
 - [ ] Set and restore the system proxy with one click
 - [ ] Save and reopen sessions (HAR export)
-- [ ] Prebuilt downloads for macOS and Windows
+- [x] Installers for macOS (.dmg) and Windows (.exe, .msi)
+- [ ] Code-signed and notarized builds
 
 ## License
 

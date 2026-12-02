@@ -1,0 +1,87 @@
+name: Installers
+
+# Run by hand to check the installers build, or push a tag like v0.2.0 to
+# attach them to a draft GitHub Release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+            formats: app,dmg
+          - name: macOS (Intel)
+            os: macos-latest
+            target: x86_64-apple-darwin
+            formats: app,dmg
+          - name: Windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            formats: nsis,wix
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Install cargo-packager
+        run: cargo install cargo-packager --locked --version 0.11.8
+
+      - name: Build
+        run: cargo build --release --locked -p mobile-debug-proxy --target ${{ matrix.target }}
+
+      - name: Package
+        working-directory: crates/app
+        run: cargo packager --release --target ${{ matrix.target }} -f ${{ matrix.formats }}
+
+      - name: Name the files by platform
+        shell: bash
+        run: |
+          mkdir -p dist
+          for f in target/installers/*.dmg target/installers/*.exe target/installers/*.msi; do
+            [ -e "$f" ] || continue
+            base=$(basename "$f")
+            cp "$f" "dist/${base%.*}-${{ matrix.target }}.${base##*.}"
+          done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create a draft release with the installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --draft --title "Mobile Debug Proxy ${{ github.ref_name }}" \
+            --notes "Download the .dmg for macOS (aarch64 = Apple silicon, x86_64 = Intel) or the -setup.exe / .msi for Windows. The apps are not code-signed yet: see the README for how to open them."

@@ -32,3 +32,28 @@ slint-build = { workspace = true }
 [dev-dependencies]
 flate2 = "1"
 tempfile = "3"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+# Installers, from crates/app: `cargo build --release -p mobile-debug-proxy`,
+# then `cargo packager --release` (macOS: .app and .dmg; Windows: .exe setup and .msi).
+[package.metadata.packager]
+product-name = "Mobile Debug Proxy"
+identifier = "io.github.ittipong.mobile-debug-proxy"
+description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers"
+homepage = "https://ittipong.github.io/mobile-debug-proxy/"
+authors = ["The Mobile Debug Proxy contributors"]
+publisher = "Mobile Debug Proxy"
+copyright = "Copyright (c) 2026 The Mobile Debug Proxy contributors"
+category = "DeveloperTool"
+license-file = "../../LICENSE-MIT"
+out-dir = "../../target/installers"
+icons = ["../../assets/icon.icns", "../../assets/icon.ico", "../../assets/icon-256.png"]
+binaries = [{ path = "mobile-debug-proxy", main = true }]
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"
+
+[package.metadata.packager.nsis]
+installer-mode = "currentUser"
