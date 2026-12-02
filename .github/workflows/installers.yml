@@ -82,8 +82,37 @@ jobs:
       - name: Create a draft release with the installers
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
         run: |
-          gh release create "${{ github.ref_name }}" dist/* \
+          # A tag with a suffix (v0.1.0-beta.1) is published right away as a pre-release;
+          # a plain version tag (v0.1.0) becomes a draft to review first.
+          case "$TAG" in
+            *-*) kind=(--prerelease) ;;
+            *) kind=(--draft) ;;
+          esac
+          gh release create "$TAG" dist/* \
             --repo "${{ github.repository }}" \
-            --draft --title "Mobile Debug Proxy ${{ github.ref_name }}" \
-            --notes "Download the .dmg for macOS (aarch64 = Apple silicon, x64 = Intel) or the -setup.exe / .msi for Windows. The apps are not code-signed yet: see the README for how to open them."
+            "${kind[@]}" --title "Mobile Debug Proxy $TAG" \
+            --notes-file - <<'NOTES'
+          ## Downloads
+
+          | System | File |
+          |---|---|
+          | macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_*_aarch64.dmg` |
+          | macOS, Intel | `Mobile.Debug.Proxy_*_x64.dmg` |
+          | Windows | `Mobile.Debug.Proxy_*_x64-setup.exe` (no admin rights needed) or the `.msi` |
+
+          The apps are not code-signed yet. On macOS, open the app the first time with right-click › Open.
+          On Windows, choose More info › Run anyway. Details: https://github.com/Ittipong/mobile-debug-proxy#install
+
+          ## What's in it
+
+          - HTTP/HTTPS capture with decoded, pretty-printed bodies
+          - Device setup with a QR code for phones, the Android Emulator and the iOS Simulator
+          - Map Local (mock responses) and Breakpoints (pause and edit)
+          - MCP server, so Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints
+          - Other devices on the network can't reach this computer's localhost, including through DNS rebinding
+
+          This is a beta: please report problems at https://github.com/Ittipong/mobile-debug-proxy/issues
+          NOTES

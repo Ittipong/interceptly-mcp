@@ -80,9 +80,9 @@ Get the latest installer from the [Releases page](https://github.com/Ittipong/mo
 
 | System | File |
 |---|---|
-| macOS, Apple silicon (M1 and later) | `Mobile Debug Proxy_<version>_aarch64.dmg` |
-| macOS, Intel | `Mobile Debug Proxy_<version>_x64.dmg` |
-| Windows | `Mobile Debug Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
+| macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_<version>_aarch64.dmg` |
+| macOS, Intel | `Mobile.Debug.Proxy_<version>_x64.dmg` |
+| Windows | `Mobile.Debug.Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
 
 **macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
 The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't be checked.
