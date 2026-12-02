@@ -45,7 +45,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="de_DE">
-<meta property="og:title" content="Mobile Debug Proxy: Netzwerk-Debugging auf Zuruf">
+<meta property="og:title" content="Mobile Debug Proxy: Lass KI das Netzwerk deiner App per MCP debuggen">
 <meta property="og:description" content="Ein Open-Source-HTTPS-Debugging-Proxy für iOS, Android und Flutter, den dein KI-Assistent über MCP steuert.">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/de/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
@@ -110,6 +110,7 @@ code, pre, kbd { font-family: var(--mono); font-size: .9em; }
 .wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 20; }
+.hl { color: var(--signal); }
 h1, h2, h3 { font-family: var(--display); line-height: var(--head-lh); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 :lang(th) h1, :lang(th) h2, :lang(ja) h1, :lang(ko) h1, :lang(zh-CN) h1 { letter-spacing: 0; }
 h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); font-weight: 800; }
@@ -356,7 +357,7 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Debugge das Netzwerk deiner App, indem du einfach fragst.</h1>
+        <h1>Lass <span class="hl">KI</span> das Netzwerk deiner App per <span class="hl">MCP</span> debuggen.</h1>
         <p class="lede">Mobile Debug Proxy ist ein kostenloser HTTPS-Debugging-Proxy für iOS, Android und Flutter mit eingebautem MCP-Server. Sag Claude Code, Cursor oder VS Code, was du sehen oder kaputt machen willst. Der Assistent beobachtet den Traffic, mockt die API und bearbeitet Antworten, während du weitertestest.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Für macOS, Windows oder Linux herunterladen</a>

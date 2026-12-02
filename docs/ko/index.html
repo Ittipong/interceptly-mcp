@@ -45,7 +45,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Mobile Debug Proxy: 앱 네트워크 디버깅, 말로 요청하세요">
+<meta property="og:title" content="Mobile Debug Proxy: AI가 MCP로 앱 네트워크를 디버깅합니다">
 <meta property="og:description" content="AI 어시스턴트가 MCP로 직접 다루는 iOS, Android, Flutter용 오픈 소스 HTTPS 디버깅 프록시.">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/ko/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
@@ -110,6 +110,7 @@ code, pre, kbd { font-family: var(--mono); font-size: .9em; }
 .wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 20; }
+.hl { color: var(--signal); }
 h1, h2, h3 { font-family: var(--display); line-height: var(--head-lh); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 :lang(th) h1, :lang(th) h2, :lang(ja) h1, :lang(ko) h1, :lang(zh-CN) h1 { letter-spacing: 0; }
 h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); font-weight: 800; }
@@ -356,7 +357,7 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>앱 네트워크 디버깅, 말로 요청하세요.</h1>
+        <h1><span class="hl">AI</span>가 <span class="hl">MCP</span>로 앱 네트워크를 디버깅합니다.</h1>
         <p class="lede">Mobile Debug Proxy는 MCP 서버를 내장한 iOS, Android, Flutter용 무료 HTTPS 디버깅 프록시입니다. 보고 싶은 것, 깨뜨려 보고 싶은 것을 Claude Code, Cursor, VS Code에 말하기만 하면 됩니다. 테스트를 계속하는 동안 트래픽을 지켜보고, API를 모킹하고, 응답을 수정합니다.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">macOS, Windows 또는 Linux용 다운로드</a>

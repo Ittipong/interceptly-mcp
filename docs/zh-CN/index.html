@@ -45,7 +45,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="Mobile Debug Proxy：一句话调试应用网络">
+<meta property="og:title" content="Mobile Debug Proxy：让 AI 通过 MCP 调试应用网络">
 <meta property="og:description" content="一款开源的 iOS、Android 和 Flutter HTTPS 调试代理，你的 AI 助手可以通过 MCP 直接操控它。">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
@@ -110,6 +110,7 @@ code, pre, kbd { font-family: var(--mono); font-size: .9em; }
 .wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--paper); color: var(--ink); padding: .5rem 1rem; z-index: 20; }
+.hl { color: var(--signal); }
 h1, h2, h3 { font-family: var(--display); line-height: var(--head-lh); margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 :lang(th) h1, :lang(th) h2, :lang(ja) h1, :lang(ko) h1, :lang(zh-CN) h1 { letter-spacing: 0; }
 h1 { font-size: clamp(2.4rem, 6.2vw, 4.6rem); font-weight: 800; }
@@ -356,7 +357,7 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>调试应用网络，说一句就行。</h1>
+        <h1>让 <span class="hl">AI</span> 通过 <span class="hl">MCP</span> 调试应用网络。</h1>
         <p class="lede">Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，支持 iOS、Android 和 Flutter，并内置 MCP 服务器。告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会替你盯住流量、模拟接口、修改响应，你只管继续测试。</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">下载 macOS、Windows 或 Linux 版</a>
