@@ -1,7 +1,7 @@
 {
   "_lang_name": "Español",
   "title": "Mobile Debug Proxy: proxy de depuración HTTP/HTTPS con IA para iOS, Android y Flutter",
-  "description": "Proxy de depuración HTTPS gratuito y de código abierto para apps móviles, con servidor MCP integrado. Pídele a Claude Code, Cursor o VS Code que observe el tráfico, simule APIs y edite respuestas en vivo. Nativo para macOS y Windows.",
+  "description": "Proxy de depuración HTTPS gratuito y de código abierto para apps móviles, con servidor MCP integrado. Pídele a Claude Code, Cursor o VS Code que observe el tráfico, simule APIs y edite respuestas en vivo. Nativo para macOS, Windows y Linux.",
   "og_title": "Mobile Debug Proxy: depura la red de tu app con solo pedirlo",
   "og_description": "Un proxy de depuración HTTPS de código abierto para iOS, Android y Flutter que tu asistente de IA puede controlar mediante MCP.",
   "skip": "Ir al contenido",
@@ -12,7 +12,7 @@
   "lang_label": "Idioma",
   "hero_title": "Depura la red de tu app con solo pedirlo.",
   "hero_lede": "Mobile Debug Proxy es un proxy de depuración HTTPS gratuito para iOS, Android y Flutter con un servidor MCP integrado. Dile a Claude Code, Cursor o VS Code qué quieres ver o romper. Observa el tráfico, simula la API y edita respuestas mientras sigues probando.",
-  "hero_cta": "Descargar para macOS o Windows",
+  "hero_cta": "Descargar para macOS, Windows o Linux",
   "hero_cta2": "Código en GitHub",
   "hero_fine": "Código abierto. Nativo, hecho en Rust. Sin cuenta; nada sale de tu computadora.",
   "demo_label": "Ejemplo: un asistente de IA controlando el proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "Sus solicitudes aparecerán en la lista.",
   "s_fl_note_t": "Override del proxy solo para depuración",
   "dl_title": "Descárgalo o compílalo tú mismo.",
-  "dl_intro": "Cada versión incluye instaladores para macOS (Apple silicon e Intel) y Windows. Todavía no están firmados con un certificado de desarrollador: en macOS, abre la app una vez y luego elige Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente; en Windows, elige Más información › Ejecutar de todas formas.",
+  "dl_intro": "Cada versión incluye instaladores para macOS (Apple silicon e Intel), Windows y Linux. Todavía no están firmados con un certificado de desarrollador: en macOS, abre la app una vez y luego elige Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente; en Windows, elige Más información › Ejecutar de todas formas. En Linux, instala el .deb o haz ejecutable el AppImage y ábrelo.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "O compila desde el código fuente",
@@ -161,5 +161,6 @@
   "footer_license": "Código abierto bajo MIT o Apache-2.0.",
   "footer_source": "Código en GitHub",
   "footer_issue": "Reportar un problema",
-  "footer_coffee": "Invítame un café"
+  "footer_coffee": "Invítame un café",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

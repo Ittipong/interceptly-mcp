@@ -1,7 +1,7 @@
 {
   "_lang_name": "日本語",
   "title": "Mobile Debug Proxy：iOS・Android・Flutter 向けの AI で操作できる HTTP/HTTPS デバッグプロキシ",
-  "description": "MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS と Windows のネイティブアプリです。",
+  "description": "MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS、Windows、Linux のネイティブアプリです。",
   "og_title": "Mobile Debug Proxy：アプリの通信デバッグは、頼むだけ",
   "og_description": "AI アシスタントが MCP 経由で操作できる、iOS・Android・Flutter 向けのオープンソース HTTPS デバッグプロキシ。",
   "skip": "本文へスキップ",
@@ -12,7 +12,7 @@
   "lang_label": "言語",
   "hero_title": "アプリの通信デバッグは、頼むだけ。",
   "hero_lede": "Mobile Debug Proxy は、MCP サーバーを内蔵した iOS・Android・Flutter 向けの無料 HTTPS デバッグプロキシです。見たいこと、壊したいことを Claude Code、Cursor、VS Code に伝えるだけ。あなたがテストを続けている間に、通信の監視、API のモック、レスポンスの書き換えを進めます。",
-  "hero_cta": "macOS / Windows 版をダウンロード",
+  "hero_cta": "macOS / Windows / Linux 版をダウンロード",
   "hero_cta2": "GitHub でソースを見る",
   "hero_fine": "オープンソース。Rust 製のネイティブアプリ。アカウント不要で、データがコンピュータの外に出ることはありません。",
   "demo_label": "例：AI アシスタントがプロキシを操作する様子",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "リクエストが一覧に表示されます。",
   "s_fl_note_t": "デバッグ専用のプロキシ設定",
   "dl_title": "ダウンロード、または自分でビルド。",
-  "dl_intro": "各リリースには macOS（Apple シリコンと Intel）と Windows のインストーラが添付されています。まだ開発者証明書で署名されていないため、macOS では一度アプリを開いてから システム設定 › プライバシーとセキュリティ › このまま開く を選び、Windows では 詳細情報 › 実行 を選んでください。",
+  "dl_intro": "各リリースには macOS（Apple シリコンと Intel）、Windows、Linux のインストーラが添付されています。まだ開発者証明書で署名されていないため、macOS では一度アプリを開いてから システム設定 › プライバシーとセキュリティ › このまま開く を選び、Windows では 詳細情報 › 実行 を選んでください。Linux では .deb をインストールするか、AppImage に実行権限を付けて起動してください。",
   "dl_mac": "macOS（.dmg）",
   "dl_win": "Windows（.exe）",
   "dl_source": "ソースからビルド",
@@ -161,5 +161,6 @@
   "footer_license": "MIT または Apache-2.0 のオープンソース。",
   "footer_source": "GitHub でソースを見る",
   "footer_issue": "問題を報告",
-  "footer_coffee": "コーヒーをおごる"
+  "footer_coffee": "コーヒーをおごる",
+  "dl_linux": "Linux（.deb、.AppImage）"
 }

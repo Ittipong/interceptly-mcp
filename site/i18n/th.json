@@ -1,7 +1,7 @@
 {
   "_lang_name": "ไทย",
   "title": "Mobile Debug Proxy: HTTP/HTTPS debugging proxy ที่สั่งงานด้วย AI สำหรับ iOS, Android และ Flutter",
-  "description": "HTTPS debugging proxy ฟรีและโอเพนซอร์สสำหรับแอปมือถือ มี MCP server ในตัว สั่ง Claude Code, Cursor หรือ VS Code ให้ดู traffic mock API และแก้ response สด ๆ ได้ แอป native สำหรับ macOS และ Windows",
+  "description": "HTTPS debugging proxy ฟรีและโอเพนซอร์สสำหรับแอปมือถือ มี MCP server ในตัว สั่ง Claude Code, Cursor หรือ VS Code ให้ดู traffic mock API และแก้ response สด ๆ ได้ แอป native สำหรับ macOS, Windows และ Linux",
   "og_title": "Mobile Debug Proxy: debug network ของแอปแค่พิมพ์บอก",
   "og_description": "HTTPS debugging proxy โอเพนซอร์สสำหรับ iOS, Android และ Flutter ที่ AI assistant ของคุณสั่งงานได้ผ่าน MCP",
   "skip": "ข้ามไปที่เนื้อหา",
@@ -12,7 +12,7 @@
   "lang_label": "ภาษา",
   "hero_title": "Debug network ของแอป แค่พิมพ์บอก",
   "hero_lede": "Mobile Debug Proxy คือ HTTPS debugging proxy ฟรีสำหรับ iOS, Android และ Flutter ที่มี MCP server ในตัว บอก Claude Code, Cursor หรือ VS Code ว่าอยากดูหรืออยากทำให้อะไรพัง แล้วมันจะดู traffic mock API และแก้ response ให้ ระหว่างที่คุณเทสต่อได้เลย",
-  "hero_cta": "ดาวน์โหลดสำหรับ macOS หรือ Windows",
+  "hero_cta": "ดาวน์โหลดสำหรับ macOS, Windows หรือ Linux",
   "hero_cta2": "ซอร์สโค้ดบน GitHub",
   "hero_fine": "โอเพนซอร์ส แอป native เขียนด้วย Rust ไม่ต้องมีบัญชี และไม่มีข้อมูลใดออกจากเครื่องของคุณ",
   "demo_label": "ตัวอย่าง: AI assistant ควบคุม proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "request ของแอปจะขึ้นในรายการ",
   "s_fl_note_t": "proxy override สำหรับ debug เท่านั้น",
   "dl_title": "ดาวน์โหลด หรือ build เอง",
-  "dl_intro": "ตัวติดตั้งสำหรับ macOS (Apple silicon และ Intel) และ Windows แนบไว้ในทุก release ตอนนี้ยังไม่ได้ sign ด้วย developer certificate บน macOS ให้เปิดแอปหนึ่งครั้ง แล้วไปที่ การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เปิดต่อไป ส่วนบน Windows ให้เลือก More info › Run anyway",
+  "dl_intro": "ตัวติดตั้งสำหรับ macOS (Apple silicon และ Intel), Windows และ Linux แนบไว้ในทุก release ตอนนี้ยังไม่ได้ sign ด้วย developer certificate บน macOS ให้เปิดแอปหนึ่งครั้ง แล้วไปที่ การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เปิดต่อไป ส่วนบน Windows ให้เลือก More info › Run anyway บน Linux ให้ติดตั้งไฟล์ .deb หรือตั้งให้ AppImage รันได้ (chmod +x) แล้วเปิด",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "หรือ build จากซอร์สโค้ด",
@@ -161,5 +161,6 @@
   "footer_license": "โอเพนซอร์สภายใต้ MIT หรือ Apache-2.0",
   "footer_source": "ซอร์สโค้ดบน GitHub",
   "footer_issue": "แจ้งปัญหา",
-  "footer_coffee": "เลี้ยงกาแฟสักแก้ว"
+  "footer_coffee": "เลี้ยงกาแฟสักแก้ว",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

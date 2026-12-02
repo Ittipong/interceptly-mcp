@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobile Debug Proxy: proxy debug HTTP/HTTPS điều khiển bằng AI cho iOS, Android và Flutter</title>
-<meta name="description" content="Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS và Windows.">
+<meta name="description" content="Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS, Windows và Linux.">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -57,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"vi","description":"Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS và Windows.","url":"https://ittipong.github.io/mobile-debug-proxy/vi/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"vi","description":"Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS, Windows và Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/vi/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "vi", "mainEntity": [{"@type": "Question", "name": "Có miễn phí không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Đây là phần mềm mã nguồn mở theo giấy phép MIT hoặc Apache-2.0, không cần tài khoản và không có gói trả phí."}}, {"@type": "Question", "name": "Những trợ lý AI nào dùng được?", "acceptedAnswer": {"@type": "Answer", "text": "Bất kỳ trợ lý nào hỗ trợ MCP qua HTTP: Claude Code, Cursor, VS Code (Copilot agent mode) và Claude Desktop đều có cấu hình dựng sẵn trong app."}}, {"@type": "Question", "name": "Traffic của tôi có rời khỏi máy tính không?", "acceptedAnswer": {"@type": "Answer", "text": "App không gửi gì đi đâu cả. Trợ lý AI chỉ đọc những gì nó yêu cầu từ proxy, và mọi thứ nó đọc sẽ được gửi tới nhà cung cấp model của trợ lý đó, vì vậy chỉ ghim và giải mã những dịch vụ bạn đang làm việc."}}, {"@type": "Question", "name": "Tại sao traffic của app Flutter không hiện ra?", "acceptedAnswer": {"@type": "Answer", "text": "HttpClient của Dart bỏ qua cài đặt proxy của thiết bị. Hãy đặt HttpOverrides.global trong debug build, như hướng dẫn ở tab Flutter."}}, {"@type": "Question", "name": "Tại sao app Android lỗi HTTPS trong khi Chrome vẫn chạy?", "acceptedAnswer": {"@type": "Answer", "text": "Từ Android 7, app bỏ qua certificate do người dùng cài, trừ khi app chủ động cho phép. Hãy thêm network security config ở tab Android Emulator."}}, {"@type": "Question", "name": "Có đọc được app dùng certificate pinning không?", "acceptedAnswer": {"@type": "Answer", "text": "Không. App có pinning sẽ từ chối mọi certificate mà nó không mong đợi. Hãy loại domain của chúng khỏi danh sách giải mã, và chúng sẽ vẫn hoạt động bình thường."}}, {"@type": "Question", "name": "Cài certificate lên điện thoại có an toàn không?", "acceptedAnswer": {"@type": "Answer", "text": "Certificate này là duy nhất cho máy tính của bạn và private key không bao giờ rời khỏi máy. Hãy gỡ nó khỏi các thiết bị bạn không còn dùng để test."}}]}</script>
 <style>
@@ -354,7 +354,7 @@ footer .coffee img { height: 44px; width: auto; }
         <h1>Debug network của app chỉ bằng cách hỏi.</h1>
         <p class="lede">Mobile Debug Proxy là proxy debug HTTPS miễn phí cho iOS, Android và Flutter, tích hợp sẵn MCP server. Hãy nói với Claude Code, Cursor hoặc VS Code bạn muốn xem gì hay muốn làm hỏng gì. Nó sẽ theo dõi traffic, mock API và sửa response trong khi bạn tiếp tục test.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#download">Tải về cho macOS hoặc Windows</a>
+          <a class="btn btn-primary" href="#download">Tải về cho macOS, Windows hoặc Linux</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Mã nguồn trên GitHub</a>
         </div>
         <p class="fine">Mã nguồn mở. Native, viết bằng Rust. Không cần tài khoản, không có gì rời khỏi máy tính của bạn.</p>
@@ -589,11 +589,12 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
   <section class="block" id="download">
     <div class="wrap">
       <h2>Tải về, hoặc tự build.</h2>
-      <p class="intro">Bộ cài cho macOS (Apple silicon và Intel) và Windows được đính kèm trong mỗi bản release. Hiện chưa được ký bằng chứng chỉ nhà phát triển: trên macOS, mở app một lần rồi chọn Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở; trên Windows, chọn More info › Run anyway.</p>
+      <p class="intro">Bộ cài cho macOS (Apple silicon và Intel), Windows và Linux được đính kèm trong mỗi bản release. Hiện chưa được ký bằng chứng chỉ nhà phát triển: trên macOS, mở app một lần rồi chọn Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở; trên Windows, chọn More info › Run anyway. Trên Linux, cài file .deb hoặc cấp quyền chạy cho AppImage rồi mở.</p>
       <div class="dl">
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux (.deb, .AppImage)</a>
         </div>
         <div>
           <h3>Hoặc build từ mã nguồn</h3>

@@ -1,7 +1,7 @@
 {
   "_lang_name": "Tiếng Việt",
   "title": "Mobile Debug Proxy: proxy debug HTTP/HTTPS điều khiển bằng AI cho iOS, Android và Flutter",
-  "description": "Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS và Windows.",
+  "description": "Proxy debug HTTPS miễn phí, mã nguồn mở cho ứng dụng di động, tích hợp sẵn MCP server. Nhờ Claude Code, Cursor hoặc VS Code theo dõi traffic, mock API và sửa response trực tiếp. Ứng dụng native cho macOS, Windows và Linux.",
   "og_title": "Mobile Debug Proxy: debug network của app chỉ bằng cách hỏi",
   "og_description": "Proxy debug HTTPS mã nguồn mở cho iOS, Android và Flutter mà trợ lý AI của bạn có thể điều khiển qua MCP.",
   "skip": "Chuyển đến nội dung",
@@ -12,7 +12,7 @@
   "lang_label": "Ngôn ngữ",
   "hero_title": "Debug network của app chỉ bằng cách hỏi.",
   "hero_lede": "Mobile Debug Proxy là proxy debug HTTPS miễn phí cho iOS, Android và Flutter, tích hợp sẵn MCP server. Hãy nói với Claude Code, Cursor hoặc VS Code bạn muốn xem gì hay muốn làm hỏng gì. Nó sẽ theo dõi traffic, mock API và sửa response trong khi bạn tiếp tục test.",
-  "hero_cta": "Tải về cho macOS hoặc Windows",
+  "hero_cta": "Tải về cho macOS, Windows hoặc Linux",
   "hero_cta2": "Mã nguồn trên GitHub",
   "hero_fine": "Mã nguồn mở. Native, viết bằng Rust. Không cần tài khoản, không có gì rời khỏi máy tính của bạn.",
   "demo_label": "Ví dụ: trợ lý AI điều khiển proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "Các request của app sẽ xuất hiện trong danh sách.",
   "s_fl_note_t": "Proxy override chỉ dành cho debug",
   "dl_title": "Tải về, hoặc tự build.",
-  "dl_intro": "Bộ cài cho macOS (Apple silicon và Intel) và Windows được đính kèm trong mỗi bản release. Hiện chưa được ký bằng chứng chỉ nhà phát triển: trên macOS, mở app một lần rồi chọn Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở; trên Windows, chọn More info › Run anyway.",
+  "dl_intro": "Bộ cài cho macOS (Apple silicon và Intel), Windows và Linux được đính kèm trong mỗi bản release. Hiện chưa được ký bằng chứng chỉ nhà phát triển: trên macOS, mở app một lần rồi chọn Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Vẫn mở; trên Windows, chọn More info › Run anyway. Trên Linux, cài file .deb hoặc cấp quyền chạy cho AppImage rồi mở.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Hoặc build từ mã nguồn",
@@ -161,5 +161,6 @@
   "footer_license": "Mã nguồn mở theo MIT hoặc Apache-2.0.",
   "footer_source": "Mã nguồn trên GitHub",
   "footer_issue": "Báo lỗi",
-  "footer_coffee": "Mời mình một ly cà phê"
+  "footer_coffee": "Mời mình một ly cà phê",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

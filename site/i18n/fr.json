@@ -1,7 +1,7 @@
 {
   "_lang_name": "Français",
   "title": "Mobile Debug Proxy : proxy de débogage HTTP/HTTPS piloté par l’IA pour iOS, Android et Flutter",
-  "description": "Proxy de débogage HTTPS gratuit et open source pour applications mobiles, avec serveur MCP intégré. Demandez à Claude Code, Cursor ou VS Code d’observer le trafic, de simuler des API et de modifier les réponses en direct. Natif pour macOS et Windows.",
+  "description": "Proxy de débogage HTTPS gratuit et open source pour applications mobiles, avec serveur MCP intégré. Demandez à Claude Code, Cursor ou VS Code d’observer le trafic, de simuler des API et de modifier les réponses en direct. Natif pour macOS, Windows et Linux.",
   "og_title": "Mobile Debug Proxy : déboguez le réseau de votre app en le demandant",
   "og_description": "Un proxy de débogage HTTPS open source pour iOS, Android et Flutter, que votre assistant IA pilote via MCP.",
   "skip": "Aller au contenu",
@@ -12,7 +12,7 @@
   "lang_label": "Langue",
   "hero_title": "Déboguez le réseau de votre app, simplement en le demandant.",
   "hero_lede": "Mobile Debug Proxy est un proxy de débogage HTTPS gratuit pour iOS, Android et Flutter, avec un serveur MCP intégré. Dites à Claude Code, Cursor ou VS Code ce que vous voulez voir ou casser. Il observe le trafic, simule l’API et modifie les réponses pendant que vous continuez à tester.",
-  "hero_cta": "Télécharger pour macOS ou Windows",
+  "hero_cta": "Télécharger pour macOS, Windows ou Linux",
   "hero_cta2": "Code source sur GitHub",
   "hero_fine": "Open source. Natif, écrit en Rust. Pas de compte, rien ne quitte votre ordinateur.",
   "demo_label": "Exemple : un assistant IA pilote le proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "Ses requêtes apparaissent dans la liste.",
   "s_fl_note_t": "Surcharge du proxy, en debug uniquement",
   "dl_title": "Téléchargez-le, ou compilez-le vous-même.",
-  "dl_intro": "Les installeurs pour macOS (Apple Silicon et Intel) et Windows sont joints à chaque release. Ils ne sont pas encore signés avec un certificat de développeur : sur macOS, ouvrez l’app une fois, puis choisissez Réglages Système › Confidentialité et sécurité › Ouvrir quand même ; sur Windows, choisissez Informations complémentaires › Exécuter quand même.",
+  "dl_intro": "Les installeurs pour macOS (Apple Silicon et Intel), Windows et Linux sont joints à chaque release. Ils ne sont pas encore signés avec un certificat de développeur : sur macOS, ouvrez l’app une fois, puis choisissez Réglages Système › Confidentialité et sécurité › Ouvrir quand même ; sur Windows, choisissez Informations complémentaires › Exécuter quand même. Sous Linux, installez le .deb ou rendez l’AppImage exécutable puis lancez-le.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Ou compilez depuis les sources",
@@ -161,5 +161,6 @@
   "footer_license": "Open source sous MIT ou Apache-2.0.",
   "footer_source": "Code source sur GitHub",
   "footer_issue": "Signaler un problème",
-  "footer_coffee": "Offrez-moi un café"
+  "footer_coffee": "Offrez-moi un café",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

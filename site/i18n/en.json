@@ -1,7 +1,7 @@
 {
   "_lang_name": "English",
   "title": "Mobile Debug Proxy: AI-driven HTTP/HTTPS debugging proxy for iOS, Android and Flutter",
-  "description": "Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS and Windows.",
+  "description": "Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS, Windows and Linux.",
   "og_title": "Mobile Debug Proxy: debug your app's network by asking",
   "og_description": "An open-source HTTPS debugging proxy for iOS, Android and Flutter that your AI assistant can drive through MCP.",
   "skip": "Skip to content",
@@ -12,7 +12,7 @@
   "lang_label": "Language",
   "hero_title": "Debug your app's network by asking.",
   "hero_lede": "Mobile Debug Proxy is a free HTTPS debugging proxy for iOS, Android and Flutter with an MCP server built in. Tell Claude Code, Cursor or VS Code what you want to see or break. It watches the traffic, mocks the API and edits responses while you keep testing.",
-  "hero_cta": "Download for macOS or Windows",
+  "hero_cta": "Download for macOS, Windows or Linux",
   "hero_cta2": "Source on GitHub",
   "hero_fine": "Open source. Native, built in Rust. No account, nothing leaves your computer.",
   "demo_label": "Example: an AI assistant controlling the proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "Its requests appear in the list.",
   "s_fl_note_t": "Debug-only proxy override",
   "dl_title": "Download, or build it yourself.",
-  "dl_intro": "Installers for macOS (Apple silicon and Intel) and Windows are attached to each release. They aren't signed with a developer certificate yet: on macOS, open the app once, then choose System Settings › Privacy & Security › Open Anyway; on Windows, choose More info › Run anyway.",
+  "dl_intro": "Installers for macOS (Apple silicon and Intel) , Windows and Linux are attached to each release. They aren't signed with a developer certificate yet: on macOS, open the app once, then choose System Settings › Privacy & Security › Open Anyway; on Windows, choose More info › Run anyway. On Linux, install the .deb or make the AppImage executable and run it.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Or build from source",
@@ -161,5 +161,6 @@
   "footer_license": "Open source under MIT or Apache-2.0.",
   "footer_source": "Source on GitHub",
   "footer_issue": "Report a problem",
-  "footer_coffee": "Buy me a coffee"
+  "footer_coffee": "Buy me a coffee",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

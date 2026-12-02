@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobile Debug Proxy：由 AI 驱动的 iOS、Android 和 Flutter HTTP/HTTPS 调试代理</title>
-<meta name="description" content="免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS 和 Windows。">
+<meta name="description" content="免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS、Windows 和 Linux。">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -57,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"zh-CN","description":"免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS 和 Windows。","url":"https://ittipong.github.io/mobile-debug-proxy/zh-CN/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"zh-CN","description":"免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS、Windows 和 Linux。","url":"https://ittipong.github.io/mobile-debug-proxy/zh-CN/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "zh-CN", "mainEntity": [{"@type": "Question", "name": "是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。项目以 MIT 或 Apache-2.0 许可证开源，无需账号，也没有付费版本。"}}, {"@type": "Question", "name": "支持哪些 AI 助手？", "acceptedAnswer": {"@type": "Answer", "text": "任何支持基于 HTTP 的 MCP 的助手都可以。应用内已为 Claude Code、Cursor、VS Code（Copilot 智能体模式）和 Claude Desktop 准备好现成配置。"}}, {"@type": "Question", "name": "我的流量会离开电脑吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用本身不会向任何地方发送数据。AI 助手只读取它向代理请求的内容，但它读到的内容会发送给该助手的模型提供商，所以请只固定和解密你正在处理的服务。"}}, {"@type": "Question", "name": "为什么看不到我 Flutter 应用的流量？", "acceptedAnswer": {"@type": "Answer", "text": "Dart 的 HttpClient 会忽略设备的代理设置。请按 Flutter 标签页所示，在 debug 构建中设置 HttpOverrides.global。"}}, {"@type": "Question", "name": "为什么 Chrome 正常，我的 Android 应用却 HTTPS 请求失败？", "acceptedAnswer": {"@type": "Answer", "text": "从 Android 7 开始，除非应用主动声明，否则会忽略用户自行安装的证书。请加入 Android 模拟器 标签页中的网络安全配置。"}}, {"@type": "Question", "name": "能读取使用了证书固定的应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。做了证书固定的应用会拒绝任何非预期的证书。不对它们的域名解密，它们就能照常工作。"}}, {"@type": "Question", "name": "在手机上安装证书安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "这张证书是你的电脑独有的，私钥永远不会离开这台电脑。不再用于测试的设备，请移除该证书。"}}]}</script>
 <style>
@@ -354,7 +354,7 @@ footer .coffee img { height: 44px; width: auto; }
         <h1>调试应用网络，说一句就行。</h1>
         <p class="lede">Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，支持 iOS、Android 和 Flutter，并内置 MCP 服务器。告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会替你盯住流量、模拟接口、修改响应，你只管继续测试。</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#download">下载 macOS 或 Windows 版</a>
+          <a class="btn btn-primary" href="#download">下载 macOS、Windows 或 Linux 版</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub 源码</a>
         </div>
         <p class="fine">开源。基于 Rust 的原生应用。无需注册账号，任何数据都不会离开你的电脑。</p>
@@ -589,11 +589,12 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
   <section class="block" id="download">
     <div class="wrap">
       <h2>直接下载，或自行构建。</h2>
-      <p class="intro">每个版本都附带 macOS（Apple 芯片和 Intel）和 Windows 安装包。目前尚未使用开发者证书签名：在 macOS 上，先打开一次 App，然后选择“系统设置” › “隐私与安全性” › “仍要打开”；在 Windows 上，请选择“更多信息” › “仍要运行”。</p>
+      <p class="intro">每个版本都附带 macOS（Apple 芯片和 Intel）、Windows 和 Linux 安装包。目前尚未使用开发者证书签名：在 macOS 上，先打开一次 App，然后选择“系统设置” › “隐私与安全性” › “仍要打开”；在 Windows 上，请选择“更多信息” › “仍要运行”。在 Linux 上，安装 .deb，或为 AppImage 添加执行权限后运行。</p>
       <div class="dl">
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS（.dmg）</a>
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows（.exe）</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux（.deb、.AppImage）</a>
         </div>
         <div>
           <h3>或从源码构建</h3>

@@ -1,7 +1,7 @@
 {
   "_lang_name": "한국어",
   "title": "Mobile Debug Proxy: iOS, Android, Flutter용 AI 기반 HTTP/HTTPS 디버깅 프록시",
-  "description": "MCP 서버를 내장한 무료 오픈 소스 모바일 앱 HTTPS 디버깅 프록시. Claude Code, Cursor, VS Code에 요청하면 트래픽 확인, API 모킹, 실시간 응답 수정을 대신해 줍니다. macOS와 Windows 네이티브 앱입니다.",
+  "description": "MCP 서버를 내장한 무료 오픈 소스 모바일 앱 HTTPS 디버깅 프록시. Claude Code, Cursor, VS Code에 요청하면 트래픽 확인, API 모킹, 실시간 응답 수정을 대신해 줍니다. macOS, Windows, Linux 네이티브 앱입니다.",
   "og_title": "Mobile Debug Proxy: 앱 네트워크 디버깅, 말로 요청하세요",
   "og_description": "AI 어시스턴트가 MCP로 직접 다루는 iOS, Android, Flutter용 오픈 소스 HTTPS 디버깅 프록시.",
   "skip": "본문으로 건너뛰기",
@@ -12,7 +12,7 @@
   "lang_label": "언어",
   "hero_title": "앱 네트워크 디버깅, 말로 요청하세요.",
   "hero_lede": "Mobile Debug Proxy는 MCP 서버를 내장한 iOS, Android, Flutter용 무료 HTTPS 디버깅 프록시입니다. 보고 싶은 것, 깨뜨려 보고 싶은 것을 Claude Code, Cursor, VS Code에 말하기만 하면 됩니다. 테스트를 계속하는 동안 트래픽을 지켜보고, API를 모킹하고, 응답을 수정합니다.",
-  "hero_cta": "macOS 또는 Windows용 다운로드",
+  "hero_cta": "macOS, Windows 또는 Linux용 다운로드",
   "hero_cta2": "GitHub에서 소스 보기",
   "hero_fine": "오픈 소스. Rust로 만든 네이티브 앱. 계정이 필요 없고, 어떤 데이터도 컴퓨터 밖으로 나가지 않습니다.",
   "demo_label": "예시: AI 어시스턴트가 프록시를 제어하는 모습",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "요청이 목록에 나타납니다.",
   "s_fl_note_t": "디버그 전용 프록시 오버라이드",
   "dl_title": "다운로드하거나 직접 빌드하세요.",
-  "dl_intro": "각 릴리스에 macOS(Apple 실리콘 및 Intel)와 Windows용 설치 파일이 첨부되어 있습니다. 아직 개발자 인증서로 서명되지 않았으므로, macOS에서는 앱을 한 번 연 뒤 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기를 선택하고, Windows에서는 추가 정보 › 실행을 선택하세요.",
+  "dl_intro": "각 릴리스에 macOS(Apple 실리콘 및 Intel), Windows, Linux용 설치 파일이 첨부되어 있습니다. 아직 개발자 인증서로 서명되지 않았으므로, macOS에서는 앱을 한 번 연 뒤 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기를 선택하고, Windows에서는 추가 정보 › 실행을 선택하세요. Linux에서는 .deb를 설치하거나 AppImage에 실행 권한을 준 뒤 실행하세요.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "또는 소스에서 빌드",
@@ -161,5 +161,6 @@
   "footer_license": "MIT 또는 Apache-2.0 라이선스의 오픈 소스.",
   "footer_source": "GitHub에서 소스 보기",
   "footer_issue": "문제 신고",
-  "footer_coffee": "커피 한 잔 사 주기"
+  "footer_coffee": "커피 한 잔 사 주기",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

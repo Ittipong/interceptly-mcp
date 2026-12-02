@@ -1,7 +1,7 @@
 {
   "_lang_name": "Deutsch",
   "title": "Mobile Debug Proxy: KI-gesteuerter HTTP/HTTPS-Debugging-Proxy für iOS, Android und Flutter",
-  "description": "Kostenloser Open-Source-HTTPS-Debugging-Proxy für mobile Apps mit eingebautem MCP-Server. Lass Claude Code, Cursor oder VS Code den Traffic beobachten, APIs mocken und Antworten live bearbeiten. Nativ für macOS und Windows.",
+  "description": "Kostenloser Open-Source-HTTPS-Debugging-Proxy für mobile Apps mit eingebautem MCP-Server. Lass Claude Code, Cursor oder VS Code den Traffic beobachten, APIs mocken und Antworten live bearbeiten. Nativ für macOS, Windows und Linux.",
   "og_title": "Mobile Debug Proxy: Netzwerk-Debugging auf Zuruf",
   "og_description": "Ein Open-Source-HTTPS-Debugging-Proxy für iOS, Android und Flutter, den dein KI-Assistent über MCP steuert.",
   "skip": "Zum Inhalt springen",
@@ -12,7 +12,7 @@
   "lang_label": "Sprache",
   "hero_title": "Debugge das Netzwerk deiner App, indem du einfach fragst.",
   "hero_lede": "Mobile Debug Proxy ist ein kostenloser HTTPS-Debugging-Proxy für iOS, Android und Flutter mit eingebautem MCP-Server. Sag Claude Code, Cursor oder VS Code, was du sehen oder kaputt machen willst. Der Assistent beobachtet den Traffic, mockt die API und bearbeitet Antworten, während du weitertestest.",
-  "hero_cta": "Für macOS oder Windows herunterladen",
+  "hero_cta": "Für macOS, Windows oder Linux herunterladen",
   "hero_cta2": "Quellcode auf GitHub",
   "hero_fine": "Open Source. Nativ, in Rust geschrieben. Kein Konto, nichts verlässt deinen Computer.",
   "demo_label": "Beispiel: Ein KI-Assistent steuert den Proxy",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "Ihre Requests erscheinen in der Liste.",
   "s_fl_note_t": "Proxy-Override nur für Debug-Builds",
   "dl_title": "Herunterladen oder selbst bauen.",
-  "dl_intro": "Installer für macOS (Apple Silicon und Intel) und Windows hängen an jedem Release. Sie sind noch nicht mit einem Entwicklerzertifikat signiert: Öffne die App unter macOS einmal und wähle dann Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen; unter Windows wählst du Weitere Informationen › Trotzdem ausführen.",
+  "dl_intro": "Installer für macOS (Apple Silicon und Intel) , Windows und Linux hängen an jedem Release. Sie sind noch nicht mit einem Entwicklerzertifikat signiert: Öffne die App unter macOS einmal und wähle dann Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen; unter Windows wählst du Weitere Informationen › Trotzdem ausführen. Unter Linux installierst du das .deb oder machst das AppImage ausführbar und startest es.",
   "dl_mac": "macOS (.dmg)",
   "dl_win": "Windows (.exe)",
   "dl_source": "Oder aus dem Quellcode bauen",
@@ -161,5 +161,6 @@
   "footer_license": "Open Source unter MIT oder Apache-2.0.",
   "footer_source": "Quellcode auf GitHub",
   "footer_issue": "Problem melden",
-  "footer_coffee": "Spendier mir einen Kaffee"
+  "footer_coffee": "Spendier mir einen Kaffee",
+  "dl_linux": "Linux (.deb, .AppImage)"
 }

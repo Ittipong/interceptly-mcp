@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobile Debug Proxy: proxy debugging HTTP/HTTPS berbasis AI untuk iOS, Android, dan Flutter</title>
-<meta name="description" content="Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS dan Windows.">
+<meta name="description" content="Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS, Windows, dan Linux.">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/id/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -57,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"id","description":"Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS dan Windows.","url":"https://ittipong.github.io/mobile-debug-proxy/id/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"id","description":"Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS, Windows, dan Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/id/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "id", "mainEntity": [{"@type": "Question", "name": "Apakah gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Proyek ini open source dengan lisensi MIT atau Apache-2.0, tanpa akun dan tanpa paket berbayar."}}, {"@type": "Question", "name": "Asisten AI apa saja yang didukung?", "acceptedAnswer": {"@type": "Answer", "text": "Asisten apa pun yang mendukung MCP melalui HTTP. Claude Code, Cursor, VS Code (mode agen Copilot), dan Claude Desktop sudah punya konfigurasi siap pakai di aplikasi."}}, {"@type": "Question", "name": "Apakah traffic saya keluar dari komputer?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikasi ini tidak mengirim apa pun ke mana pun. Asisten AI hanya membaca data yang dimintanya dari proxy, dan apa pun yang dibacanya dikirim ke penyedia model asisten tersebut. Jadi sematkan dan dekripsi hanya layanan yang sedang Anda kerjakan."}}, {"@type": "Question", "name": "Kenapa traffic aplikasi Flutter saya tidak muncul?", "acceptedAnswer": {"@type": "Answer", "text": "HttpClient milik Dart mengabaikan pengaturan proxy perangkat. Atur HttpOverrides.global di build debug, seperti yang ditunjukkan di tab Flutter."}}, {"@type": "Question", "name": "Kenapa aplikasi Android saya gagal lewat HTTPS padahal Chrome berfungsi?", "acceptedAnswer": {"@type": "Answer", "text": "Sejak Android 7, aplikasi mengabaikan sertifikat yang diinstal pengguna kecuali aplikasi tersebut mengizinkannya secara eksplisit. Tambahkan network security config dari tab Android Emulator."}}, {"@type": "Question", "name": "Bisakah membaca aplikasi yang memakai certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Aplikasi dengan pinning menolak sertifikat apa pun yang tidak dikenalinya. Jangan sertakan domainnya dalam dekripsi, dan aplikasi tersebut akan tetap berfungsi normal."}}, {"@type": "Question", "name": "Apakah aman menginstal sertifikat ini di ponsel?", "acceptedAnswer": {"@type": "Answer", "text": "Sertifikat ini unik untuk komputer Anda dan private key-nya tidak pernah keluar dari komputer tersebut. Hapus sertifikat dari perangkat yang tidak lagi Anda gunakan untuk pengujian."}}]}</script>
 <style>
@@ -354,7 +354,7 @@ footer .coffee img { height: 44px; width: auto; }
         <h1>Debug jaringan aplikasi Anda cukup dengan bertanya.</h1>
         <p class="lede">Mobile Debug Proxy adalah proxy debugging HTTPS gratis untuk iOS, Android, dan Flutter dengan server MCP bawaan. Beri tahu Claude Code, Cursor, atau VS Code apa yang ingin Anda lihat atau rusak. Asisten akan memantau traffic, membuat mock API, dan mengubah respons selagi Anda terus menguji.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#download">Unduh untuk macOS atau Windows</a>
+          <a class="btn btn-primary" href="#download">Unduh untuk macOS, Windows, atau Linux</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Kode sumber di GitHub</a>
         </div>
         <p class="fine">Open source. Native, dibuat dengan Rust. Tanpa akun, tidak ada data yang keluar dari komputer Anda.</p>
@@ -589,11 +589,12 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
   <section class="block" id="download">
     <div class="wrap">
       <h2>Unduh, atau build sendiri.</h2>
-      <p class="intro">Installer untuk macOS (Apple silicon dan Intel) dan Windows tersedia di setiap rilis. Installer ini belum ditandatangani dengan sertifikat developer: di macOS, buka aplikasi sekali, lalu pilih Pengaturan Sistem › Privasi & Keamanan › Tetap Buka; di Windows, pilih More info › Run anyway.</p>
+      <p class="intro">Installer untuk macOS (Apple silicon dan Intel), Windows, dan Linux tersedia di setiap rilis. Installer ini belum ditandatangani dengan sertifikat developer: di macOS, buka aplikasi sekali, lalu pilih Pengaturan Sistem › Privasi & Keamanan › Tetap Buka; di Windows, pilih More info › Run anyway. Di Linux, pasang file .deb atau jadikan AppImage dapat dieksekusi lalu jalankan.</p>
       <div class="dl">
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux (.deb, .AppImage)</a>
         </div>
         <div>
           <h3>Atau build dari kode sumber</h3>

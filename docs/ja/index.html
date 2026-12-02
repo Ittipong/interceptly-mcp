@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobile Debug Proxy：iOS・Android・Flutter 向けの AI で操作できる HTTP/HTTPS デバッグプロキシ</title>
-<meta name="description" content="MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS と Windows のネイティブアプリです。">
+<meta name="description" content="MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS、Windows、Linux のネイティブアプリです。">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -57,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"ja","description":"MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS と Windows のネイティブアプリです。","url":"https://ittipong.github.io/mobile-debug-proxy/ja/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"ja","description":"MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS、Windows、Linux のネイティブアプリです。","url":"https://ittipong.github.io/mobile-debug-proxy/ja/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ja", "mainEntity": [{"@type": "Question", "name": "無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MIT または Apache-2.0 ライセンスのオープンソースで、アカウントも有料プランもありません。"}}, {"@type": "Question", "name": "どの AI アシスタントで使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "HTTP 経由の MCP に対応したアシスタントであれば使えます。Claude Code、Cursor、VS Code（Copilot のエージェントモード）、Claude Desktop は、アプリ内に設定がすぐ使える形で用意されています。"}}, {"@type": "Question", "name": "通信内容がコンピュータの外に出ることはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "アプリ自体はどこにも何も送信しません。AI アシスタントが読むのはプロキシに要求した内容だけですが、読み取った内容はそのアシスタントのモデル提供元に送られます。ピン留めと復号は、作業中のサービスだけにしてください。"}}, {"@type": "Question", "name": "Flutter アプリの通信が表示されないのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Dart の HttpClient はデバイスのプロキシ設定を無視します。Flutter タブにあるように、デバッグビルドで HttpOverrides.global を設定してください。"}}, {"@type": "Question", "name": "Chrome では動くのに、Android アプリでは HTTPS が失敗するのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 以降、アプリはオプトインしない限りユーザーがインストールした証明書を無視します。Android エミュレータのタブにあるネットワーク セキュリティ構成を追加してください。"}}, {"@type": "Question", "name": "証明書ピンニングを使うアプリの通信も読めますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ピンニングを行うアプリは想定外の証明書をすべて拒否します。そのドメインを復号の対象から外しておけば、アプリは通常どおり動作します。"}}, {"@type": "Question", "name": "スマートフォンに証明書をインストールしても安全ですか？", "acceptedAnswer": {"@type": "Answer", "text": "証明書はコンピュータごとに固有で、秘密鍵がそのコンピュータの外に出ることはありません。テストに使わなくなったデバイスからは削除してください。"}}]}</script>
 <style>
@@ -354,7 +354,7 @@ footer .coffee img { height: 44px; width: auto; }
         <h1>アプリの通信デバッグは、頼むだけ。</h1>
         <p class="lede">Mobile Debug Proxy は、MCP サーバーを内蔵した iOS・Android・Flutter 向けの無料 HTTPS デバッグプロキシです。見たいこと、壊したいことを Claude Code、Cursor、VS Code に伝えるだけ。あなたがテストを続けている間に、通信の監視、API のモック、レスポンスの書き換えを進めます。</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#download">macOS / Windows 版をダウンロード</a>
+          <a class="btn btn-primary" href="#download">macOS / Windows / Linux 版をダウンロード</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub でソースを見る</a>
         </div>
         <p class="fine">オープンソース。Rust 製のネイティブアプリ。アカウント不要で、データがコンピュータの外に出ることはありません。</p>
@@ -589,11 +589,12 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
   <section class="block" id="download">
     <div class="wrap">
       <h2>ダウンロード、または自分でビルド。</h2>
-      <p class="intro">各リリースには macOS（Apple シリコンと Intel）と Windows のインストーラが添付されています。まだ開発者証明書で署名されていないため、macOS では一度アプリを開いてから システム設定 › プライバシーとセキュリティ › このまま開く を選び、Windows では 詳細情報 › 実行 を選んでください。</p>
+      <p class="intro">各リリースには macOS（Apple シリコンと Intel）、Windows、Linux のインストーラが添付されています。まだ開発者証明書で署名されていないため、macOS では一度アプリを開いてから システム設定 › プライバシーとセキュリティ › このまま開く を選び、Windows では 詳細情報 › 実行 を選んでください。Linux では .deb をインストールするか、AppImage に実行権限を付けて起動してください。</p>
       <div class="dl">
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS（.dmg）</a>
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows（.exe）</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux（.deb、.AppImage）</a>
         </div>
         <div>
           <h3>ソースからビルド</h3>

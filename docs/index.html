@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mobile Debug Proxy: AI-driven HTTP/HTTPS debugging proxy for iOS, Android and Flutter</title>
-<meta name="description" content="Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS and Windows.">
+<meta name="description" content="Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS, Windows and Linux.">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -57,7 +57,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows","inLanguage":"en","description":"Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS and Windows.","url":"https://ittipong.github.io/mobile-debug-proxy/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"en","description":"Free, open-source HTTPS debugging proxy for mobile apps with a built-in MCP server. Ask Claude Code, Cursor or VS Code to watch traffic, mock APIs and edit live responses. Native for macOS, Windows and Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It's open source under the MIT or Apache-2.0 license, with no account and no paid tier."}}, {"@type": "Question", "name": "Which AI assistants work with it?", "acceptedAnswer": {"@type": "Answer", "text": "Any assistant that supports MCP over HTTP: Claude Code, Cursor, VS Code (Copilot agent mode) and Claude Desktop have ready-made setups in the app."}}, {"@type": "Question", "name": "Does my traffic leave my computer?", "acceptedAnswer": {"@type": "Answer", "text": "The app sends nothing anywhere. Your AI assistant reads only what it asks the proxy for, and whatever it reads goes to that assistant's model provider, so pin and decrypt only the services you're working on."}}, {"@type": "Question", "name": "Why doesn't my Flutter app's traffic show up?", "acceptedAnswer": {"@type": "Answer", "text": "Dart's HttpClient ignores the device proxy setting. Set HttpOverrides.global in debug builds, as shown in the Flutter tab."}}, {"@type": "Question", "name": "Why does my Android app fail over HTTPS while Chrome works?", "acceptedAnswer": {"@type": "Answer", "text": "Since Android 7, apps ignore user-installed certificates unless they opt in. Add the network security config from the Android Emulator tab."}}, {"@type": "Question", "name": "Can it read apps that use certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pinned apps reject any certificate they don't expect. Leave their domains out of decryption and they keep working normally."}}, {"@type": "Question", "name": "Is it safe to install the certificate on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "The certificate is unique to your computer and its private key never leaves it. Remove it from devices you no longer test on."}}]}</script>
 <style>
@@ -354,7 +354,7 @@ footer .coffee img { height: 44px; width: auto; }
         <h1>Debug your app's network by asking.</h1>
         <p class="lede">Mobile Debug Proxy is a free HTTPS debugging proxy for iOS, Android and Flutter with an MCP server built in. Tell Claude Code, Cursor or VS Code what you want to see or break. It watches the traffic, mocks the API and edits responses while you keep testing.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#download">Download for macOS or Windows</a>
+          <a class="btn btn-primary" href="#download">Download for macOS, Windows or Linux</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Source on GitHub</a>
         </div>
         <p class="fine">Open source. Native, built in Rust. No account, nothing leaves your computer.</p>
@@ -589,11 +589,12 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
   <section class="block" id="download">
     <div class="wrap">
       <h2>Download, or build it yourself.</h2>
-      <p class="intro">Installers for macOS (Apple silicon and Intel) and Windows are attached to each release. They aren't signed with a developer certificate yet: on macOS, open the app once, then choose System Settings › Privacy & Security › Open Anyway; on Windows, choose More info › Run anyway.</p>
+      <p class="intro">Installers for macOS (Apple silicon and Intel) , Windows and Linux are attached to each release. They aren't signed with a developer certificate yet: on macOS, open the app once, then choose System Settings › Privacy & Security › Open Anyway; on Windows, choose More info › Run anyway. On Linux, install the .deb or make the AppImage executable and run it.</p>
       <div class="dl">
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
           <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux (.deb, .AppImage)</a>
         </div>
         <div>
           <h3>Or build from source</h3>

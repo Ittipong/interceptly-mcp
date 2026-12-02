@@ -1,7 +1,7 @@
 {
   "_lang_name": "简体中文",
   "title": "Mobile Debug Proxy：由 AI 驱动的 iOS、Android 和 Flutter HTTP/HTTPS 调试代理",
-  "description": "免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS 和 Windows。",
+  "description": "免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS、Windows 和 Linux。",
   "og_title": "Mobile Debug Proxy：一句话调试应用网络",
   "og_description": "一款开源的 iOS、Android 和 Flutter HTTPS 调试代理，你的 AI 助手可以通过 MCP 直接操控它。",
   "skip": "跳到正文",
@@ -12,7 +12,7 @@
   "lang_label": "语言",
   "hero_title": "调试应用网络，说一句就行。",
   "hero_lede": "Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，支持 iOS、Android 和 Flutter，并内置 MCP 服务器。告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会替你盯住流量、模拟接口、修改响应，你只管继续测试。",
-  "hero_cta": "下载 macOS 或 Windows 版",
+  "hero_cta": "下载 macOS、Windows 或 Linux 版",
   "hero_cta2": "GitHub 源码",
   "hero_fine": "开源。基于 Rust 的原生应用。无需注册账号，任何数据都不会离开你的电脑。",
   "demo_label": "示例：AI 助手操控代理",
@@ -138,7 +138,7 @@
   "s_fl_3_d": "它的请求会出现在列表中。",
   "s_fl_note_t": "仅用于 debug 的代理覆盖",
   "dl_title": "直接下载，或自行构建。",
-  "dl_intro": "每个版本都附带 macOS（Apple 芯片和 Intel）和 Windows 安装包。目前尚未使用开发者证书签名：在 macOS 上，先打开一次 App，然后选择“系统设置” › “隐私与安全性” › “仍要打开”；在 Windows 上，请选择“更多信息” › “仍要运行”。",
+  "dl_intro": "每个版本都附带 macOS（Apple 芯片和 Intel）、Windows 和 Linux 安装包。目前尚未使用开发者证书签名：在 macOS 上，先打开一次 App，然后选择“系统设置” › “隐私与安全性” › “仍要打开”；在 Windows 上，请选择“更多信息” › “仍要运行”。在 Linux 上，安装 .deb，或为 AppImage 添加执行权限后运行。",
   "dl_mac": "macOS（.dmg）",
   "dl_win": "Windows（.exe）",
   "dl_source": "或从源码构建",
@@ -161,5 +161,6 @@
   "footer_license": "以 MIT 或 Apache-2.0 许可证开源。",
   "footer_source": "GitHub 源码",
   "footer_issue": "反馈问题",
-  "footer_coffee": "请我喝杯咖啡"
+  "footer_coffee": "请我喝杯咖啡",
+  "dl_linux": "Linux（.deb、.AppImage）"
 }

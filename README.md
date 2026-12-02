@@ -7,12 +7,12 @@
 **See every request your app makes. Change any response without touching the server.**
 
 A free, open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers.
-Native app for macOS and Windows, built in Rust.
+Native app for macOS, Windows and Linux, built in Rust.
 Made for mobile and web developers who want to watch traffic from an iPhone, Android phone,
 simulator or browser, fake API responses, and pause requests to edit them on the fly.
 
 ![Rust](https://img.shields.io/badge/Rust-1.97%2B-orange?logo=rust)
-![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-blue)
+![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-blue)
 ![UI](https://img.shields.io/badge/UI-Slint-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green)
 
@@ -61,6 +61,7 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 | ⏸️ **Breakpoints** | Pause requests and/or responses. Edit, continue, abort, or continue all. |
 | 📌 **Pins and domains** | A sidebar lists every host with its request count. Pin a domain or an API path (`api.example.com/v1/orders`) to keep it on top, or show pinned traffic only. |
 | 🎯 **Selective decryption** | Decrypt HTTPS for every host, or only for the hosts you list. Other hosts are tunnelled untouched and tagged **TUN**. |
+| ⏯️ **Start, stop, pause** | Stop the proxy without quitting, or pause recording while traffic keeps flowing. Your AI assistant can do both. |
 | 💾 **Saved rules** | Rules are kept between runs in `rules.json`. |
 | 🤖 **MCP server** | Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints for you. |
 
@@ -96,6 +97,7 @@ Get the latest installer from the [Releases page](https://github.com/Ittipong/mo
 | macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_<version>_aarch64.dmg` |
 | macOS, Intel | `Mobile.Debug.Proxy_<version>_x64.dmg` |
 | Windows | `Mobile.Debug.Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
+| Linux (x86-64) | `mobile-debug-proxy_<version>_amd64.deb` for Debian and Ubuntu, or the `.AppImage` for any distribution |
 
 **macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
 The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't check it.
@@ -112,6 +114,13 @@ bundle was not sealed. Download a newer release, or run the command above once.
 **Windows:** run the setup `.exe`. If SmartScreen says "Windows protected your PC", click
 **More info › Run anyway** (the installer is not code-signed yet).
 
+**Linux:** install the `.deb` (`sudo apt install ./mobile-debug-proxy_<version>_amd64.deb`), or make the
+AppImage executable and run it:
+
+```bash
+chmod +x mobile-debug-proxy_*.AppImage && ./mobile-debug-proxy_*.AppImage
+```
+
 ### Build from source
 
 It takes a couple of minutes the first time.
@@ -122,6 +131,16 @@ It takes a couple of minutes the first time.
 
 ```bash
 xcode-select --install
+```
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+**Linux** (Debian/Ubuntu package names; other distributions have the same libraries)
+
+```bash
+sudo apt install build-essential pkg-config libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-dev libgtk-3-dev libwayland-dev
 ```
 
 ```bash
@@ -174,16 +193,16 @@ curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile
 
 ### Where Mobile Debug Proxy keeps its files
 
-| | macOS | Windows |
-|---|---|---|
-| Folder | `~/Library/Application Support/mobile-debug-proxy/` | `%APPDATA%\mobile-debug-proxy\` |
-| `root-ca.pem` | Root certificate, installed on devices | same |
-| `root-ca.key` | Its private key. **Keep it private.** | same |
-| `rules.json` | Map Local and Breakpoint rules | same |
-| `maps/` | Files made with **Map Local…** and by AI assistants | same |
-| `domains.json` | Pinned domains and APIs, and which hosts are decrypted | same |
-| `mcp-token` | Access key for AI assistants, only if you turn one on (readable by you only) | same |
-| `mcp.json` | MCP server settings | same |
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| Folder | `~/Library/Application Support/mobile-debug-proxy/` | `%APPDATA%\mobile-debug-proxy\` | `~/.local/share/mobile-debug-proxy/` |
+| `root-ca.pem` | Root certificate, installed on devices | same | same |
+| `root-ca.key` | Its private key. **Keep it private.** | same | same |
+| `rules.json` | Map Local and Breakpoint rules | same | same |
+| `maps/` | Files made with **Map Local…** and by AI assistants | same | same |
+| `domains.json` | Pinned domains and APIs, and which hosts are decrypted | same | same |
+| `mcp-token` | Access key for AI assistants, only if you turn one on (readable by you only) | same | same |
+| `mcp.json` | MCP server settings | same | same |
 
 The certificate path is also shown in the window's status bar.
 
@@ -430,6 +449,7 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
 | Tools | What they do |
 |---|---|
 | `get_status`, `device_setup`, `install_simulator_certificate` | Where the proxy listens and how to point a device at it |
+| `set_proxy_running`, `set_recording` | Stop or start the proxy, pause or resume listing new requests |
 | `list_requests`, `get_request`, `wait_for_request` | Find requests by host, method, status, URL or body text; full headers, decoded bodies and a curl command |
 | `clear_requests`, `set_ui_filter` | Tidy the list, show the developer what the assistant is looking at |
 | `add_mock`, `mock_from_request` | Answer an endpoint with a chosen status and body, or start from a captured response |
@@ -497,8 +517,8 @@ Run the tests. They use a local test server and need no internet:
 cargo test --workspace
 ```
 
-Build the installers on your own machine (macOS gives `.app` + `.dmg`, Windows gives a setup `.exe` + `.msi`
-in `target/installers/`):
+Build the installers on your own machine (macOS gives `.app` + `.dmg`, Windows a setup `.exe` + `.msi`,
+Linux a `.deb` + `.AppImage`, in `target/installers/`):
 
 ```bash
 cargo install cargo-packager --locked
@@ -508,8 +528,8 @@ cargo install cargo-packager --locked
 cargo build --release -p mobile-debug-proxy && cd crates/app && cargo packager --release
 ```
 
-The [Installers workflow](.github/workflows/installers.yml) builds them for macOS (Apple silicon and Intel)
-and Windows. Run it by hand from the Actions tab, or push a tag like `v0.2.0` to get a draft release with
+The [Installers workflow](.github/workflows/installers.yml) builds them for macOS (Apple silicon and Intel),
+Windows and Linux. Run it by hand from the Actions tab, or push a tag like `v0.2.0` to get a draft release with
 the files attached.
 
 Start listening on another address:
@@ -528,7 +548,8 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [ ] Network throttling (simulate 3G, high latency)
 - [ ] Set and restore the system proxy with one click
 - [ ] Save and reopen sessions (HAR export)
-- [x] Installers for macOS (.dmg) and Windows (.exe, .msi)
+- [x] Installers for macOS (.dmg), Windows (.exe, .msi) and Linux (.deb, .AppImage)
+- [x] Start/stop the proxy and pause recording
 - [ ] Code-signed and notarized builds
 
 ## Support the project
