@@ -1,0 +1,851 @@
+import { Button, CheckBox, LineEdit, ListView, Palette, ScrollView, TabWidget, TextEdit } from "std-widgets.slint";
+
+// status-kind: 0 waiting, 1 = 2xx, 2 = 3xx, 3 = 4xx, 4 = 5xx or failed, 5 paused
+// tag: "MAP" (answered by Map Local), "EDIT" (changed at a breakpoint) or ""
+export struct MapRuleRow {
+    enabled: bool,
+    pattern: string,
+    file: string,
+    status: string,
+}
+
+export struct BreakRuleRow {
+    enabled: bool,
+    pattern: string,
+    request: bool,
+    response: bool,
+}
+
+export struct RequestRow {
+    id: int,
+    tag: string,
+    method: string,
+    status: string,
+    status-kind: int,
+    host: string,
+    path: string,
+    duration: string,
+    size: string,
+}
+
+global Theme {
+    out property <color> muted: Palette.foreground.transparentize(0.45);
+    out property <color> ok: #2f9e44;
+    out property <color> redirect: #1c7ed6;
+    out property <color> client-error: #e8590c;
+    out property <color> server-error: #e03131;
+    out property <color> paused: #9c36b5;
+    out property <length> row-height: 26px;
+    out property <length> col-id: 48px;
+    out property <length> col-method: 64px;
+    out property <length> col-tag: 38px;
+    out property <length> col-status: 52px;
+    out property <length> col-host: 220px;
+    out property <length> col-duration: 76px;
+    out property <length> col-size: 72px;
+}
+
+component Cell inherits Text {
+    vertical-alignment: center;
+    overflow: elide;
+    font-size: 12px;
+}
+
+component HeaderCell inherits Cell {
+    color: Theme.muted;
+    font-weight: 600;
+}
+
+component RequestRowView inherits Rectangle {
+    in property <RequestRow> item;
+    in property <bool> selected;
+    in property <bool> striped;
+    callback clicked();
+
+    height: Theme.row-height;
+    background: root.selected ? Palette.selection-background
+        : touch.has-hover ? Palette.alternate-background
+        : root.striped ? Palette.alternate-background.transparentize(0.5) : transparent;
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        Cell { width: Theme.col-id; text: root.item.id; color: Theme.muted; }
+        Cell { width: Theme.col-method; text: root.item.method; font-weight: 600; }
+        Rectangle {
+            width: Theme.col-tag;
+            if root.item.tag != "": Rectangle {
+                y: (parent.height - self.height) / 2;
+                height: 16px;
+                border-radius: 4px;
+                background: root.item.tag == "MAP" ? Theme.redirect : Theme.paused;
+                Text {
+                    text: root.item.tag;
+                    color: white;
+                    font-size: 9px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        Cell {
+            width: Theme.col-status;
+            text: root.item.status;
+            font-weight: 600;
+            color: root.selected ? Palette.selection-foreground
+                : root.item.status-kind == 1 ? Theme.ok
+                : root.item.status-kind == 2 ? Theme.redirect
+                : root.item.status-kind == 3 ? Theme.client-error
+                : root.item.status-kind == 4 ? Theme.server-error
+                : root.item.status-kind == 5 ? Theme.paused
+                : Theme.muted;
+        }
+        Cell { width: Theme.col-host; text: root.item.host; }
+        Cell { horizontal-stretch: 1; text: root.item.path; color: root.selected ? Palette.selection-foreground : Palette.foreground; }
+        Cell { width: Theme.col-duration; text: root.item.duration; horizontal-alignment: right; color: Theme.muted; }
+        Cell { width: Theme.col-size; text: root.item.size; horizontal-alignment: right; color: Theme.muted; }
+    }
+}
+
+component SectionTitle inherits Text {
+    font-size: 11px;
+    font-weight: 700;
+    color: Theme.muted;
+}
+
+component CodeView inherits ScrollView {
+    in property <string> text;
+    TextInput {
+        text: root.text;
+        read-only: true;
+        single-line: false;
+        wrap: word-wrap;
+        font-size: 12px;
+        font-family: "Menlo";
+    }
+}
+
+component DetailPanel inherits Rectangle {
+    in property <string> title;
+    in property <string> summary;
+    in property <string> request-headers;
+    in property <string> response-headers;
+    in property <string> request-body;
+    in property <string> response-body;
+    callback add-breakpoint();
+    callback map-local();
+
+    background: Palette.alternate-background;
+
+    if root.title == "": Text {
+        text: "Select a request to see its details";
+        color: Theme.muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    if root.title != "": VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        Text {
+            text: root.title;
+            font-size: 13px;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        Text {
+            text: root.summary;
+            font-size: 12px;
+            color: Theme.muted;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                text: "Breakpoint";
+                clicked => { root.add-breakpoint(); }
+            }
+            Button {
+                text: "Map Local…";
+                clicked => { root.map-local(); }
+            }
+        }
+        TabWidget {
+            vertical-stretch: 1;
+            Tab {
+                title: "Headers";
+                ScrollView {
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 6px;
+                        alignment: start;
+                        SectionTitle { text: "REQUEST"; }
+                        TextInput {
+                            text: root.request-headers;
+                            read-only: true;
+                            single-line: false;
+                            wrap: word-wrap;
+                            font-size: 12px;
+                            font-family: "Menlo";
+                        }
+                        Rectangle { height: 8px; }
+                        SectionTitle { text: "RESPONSE"; }
+                        TextInput {
+                            text: root.response-headers;
+                            read-only: true;
+                            single-line: false;
+                            wrap: word-wrap;
+                            font-size: 12px;
+                            font-family: "Menlo";
+                        }
+                    }
+                }
+            }
+            Tab {
+                title: "Request body";
+                CodeView { text: root.request-body; }
+            }
+            Tab {
+                title: "Response body";
+                CodeView { text: root.response-body; }
+            }
+        }
+    }
+}
+
+component Hint inherits Text {
+    font-size: 12px;
+    color: Theme.muted;
+    wrap: word-wrap;
+}
+
+component SetupPanel inherits Rectangle {
+    in-out property <bool> lan-enabled;
+    in property <string> lan-error;
+    in property <string> lan-addresses;
+    in property <image> qr;
+    in property <string> cert-url;
+    in property <string> proxy-port;
+    in property <string> listen-address;
+    in property <bool> is-macos;
+    in property <string> simulator-status;
+    in property <bool> simulator-ok;
+    in property <bool> simulator-busy;
+    callback lan-toggled(bool);
+    callback install-in-simulator();
+    callback close();
+
+    background: Palette.alternate-background;
+
+    ScrollView {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            alignment: start;
+
+            HorizontalLayout {
+                Text {
+                    text: "Device setup";
+                    font-size: 15px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: "Done";
+                    clicked => { root.close(); }
+                }
+            }
+
+            SectionTitle { text: "PHONE OR TABLET ON THIS WI-FI"; }
+            CheckBox {
+                text: "Let devices on this network use the proxy";
+                checked <=> root.lan-enabled;
+                toggled => { root.lan-toggled(self.checked); }
+            }
+            if root.lan-error != "": Text {
+                text: root.lan-error;
+                color: Theme.server-error;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+            if !root.lan-enabled: Hint {
+                text: "Off: only apps on this computer can use the proxy. Turning it on lets any device on the same network use it, so turn it off on shared Wi-Fi.";
+            }
+            if root.lan-enabled && root.lan-addresses == "": Hint {
+                text: "No network address found. Connect this computer to Wi-Fi or Ethernet.";
+            }
+            if root.lan-enabled && root.lan-addresses != "": VerticalLayout {
+                spacing: 10px;
+                Hint { text: "1. On the device, open Wi-Fi settings, set HTTP Proxy to Manual and enter:"; }
+                TextInput {
+                    text: root.lan-addresses;
+                    read-only: true;
+                    single-line: false;
+                    font-size: 15px;
+                    font-weight: 600;
+                    font-family: "Menlo";
+                }
+                Hint { text: "2. Scan this code with the device's camera, or open " + root.cert-url + " in its browser, and install the certificate:"; }
+                HorizontalLayout {
+                    alignment: start;
+                    Image {
+                        source: root.qr;
+                        width: 180px;
+                        height: 180px;
+                        image-rendering: pixelated;
+                    }
+                }
+                Hint { text: "3. Trust it. iPhone: Settings › General › About › Certificate Trust Settings. Android: apps only accept it if their debug build allows user certificates in network_security_config.xml."; }
+            }
+
+            Rectangle { height: 6px; }
+            SectionTitle { text: "ANDROID EMULATOR"; }
+            Hint { text: "Works without the option above. In the emulator: Settings › Network & internet › Wi-Fi › (network) › Proxy › Manual, host 10.0.2.2, port " + root.proxy-port + ". Then open http://cert.proxyapp/ in its browser to get the certificate."; }
+
+            if root.is-macos: VerticalLayout {
+                spacing: 10px;
+                Rectangle { height: 6px; }
+                SectionTitle { text: "IOS SIMULATOR"; }
+                Hint { text: "Simulators use this Mac's network settings: set the Mac's Web and Secure Web proxy to " + root.listen-address + " (System Settings › Network › Details › Proxies), then install the certificate:"; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: root.simulator-busy ? "Installing…" : "Install certificate in running simulators";
+                        enabled: !root.simulator-busy;
+                        clicked => { root.install-in-simulator(); }
+                    }
+                }
+                if root.simulator-status != "": Text {
+                    text: root.simulator-status;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                    color: root.simulator-ok ? Theme.ok : Theme.server-error;
+                }
+            }
+        }
+    }
+}
+
+component PanelHeader inherits HorizontalLayout {
+    in property <string> text;
+    callback close();
+    Text {
+        text: root.text;
+        font-size: 15px;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    Rectangle { horizontal-stretch: 1; }
+    Button {
+        text: "Done";
+        clicked => { root.close(); }
+    }
+}
+
+component RulesPanel inherits Rectangle {
+    in property <[MapRuleRow]> map-rules;
+    in property <[BreakRuleRow]> break-rules;
+    in property <string> message;
+    callback close();
+    callback choose-file() -> string;
+    callback map-rule-added(string, string, string);
+    callback map-rule-changed(int, bool, string, string);
+    callback map-rule-removed(int);
+    callback break-rule-added(string, bool, bool);
+    callback break-rule-changed(int, bool, string, bool, bool);
+    callback break-rule-removed(int);
+
+    background: Palette.alternate-background;
+
+    ScrollView {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            alignment: start;
+            PanelHeader {
+                text: "Rules";
+                close => { root.close(); }
+            }
+            if root.message != "": Hint { text: root.message; color: Palette.foreground; }
+
+            Rectangle { height: 4px; }
+            SectionTitle { text: "MAP LOCAL: ANSWER FROM A FILE"; }
+            Hint { text: "Matching requests get the file instead of going to the server. * matches anything; leave out http(s):// to match both."; }
+            for rule[i] in root.map-rules: VerticalLayout {
+                spacing: 4px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    CheckBox {
+                        checked: rule.enabled;
+                        toggled => { root.map-rule-changed(i, self.checked, rule.pattern, rule.status); }
+                    }
+                    LineEdit {
+                        horizontal-stretch: 1;
+                        text: rule.pattern;
+                        edited(t) => { root.map-rule-changed(i, rule.enabled, t, rule.status); }
+                    }
+                    LineEdit {
+                        width: 56px;
+                        text: rule.status;
+                        edited(t) => { root.map-rule-changed(i, rule.enabled, rule.pattern, t); }
+                    }
+                    Button {
+                        text: "Remove";
+                        clicked => { root.map-rule-removed(i); }
+                    }
+                }
+                Hint { text: "→ " + rule.file; font-family: "Menlo"; font-size: 11px; }
+            }
+            if root.map-rules.length == 0: Hint { text: "No Map Local rules yet. Add one below, or select a request and press Map Local…"; }
+            VerticalLayout {
+                spacing: 6px;
+                map-pattern := LineEdit { placeholder-text: "URL pattern, e.g. api.example.com/users*"; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    map-file := LineEdit {
+                        horizontal-stretch: 1;
+                        placeholder-text: "File to answer with";
+                    }
+                    Button {
+                        text: "Choose…";
+                        clicked => {
+                            let picked = root.choose-file();
+                            if picked != "" { map-file.text = picked; }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    map-status := LineEdit {
+                        width: 56px;
+                        text: "200";
+                    }
+                    Hint { text: "status"; vertical-alignment: center; }
+                    Rectangle { horizontal-stretch: 1; }
+                    Button {
+                        text: "Add Map Local rule";
+                        enabled: map-pattern.text != "" && map-file.text != "";
+                        clicked => {
+                            root.map-rule-added(map-pattern.text, map-file.text, map-status.text);
+                            map-pattern.text = "";
+                            map-file.text = "";
+                            map-status.text = "200";
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 10px; }
+            SectionTitle { text: "BREAKPOINTS: PAUSE TO EDIT"; }
+            Hint { text: "Matching requests stop before going to the server (Request) or before the app gets the answer (Response)."; }
+            for rule[i] in root.break-rules: HorizontalLayout {
+                spacing: 6px;
+                CheckBox {
+                    checked: rule.enabled;
+                    toggled => { root.break-rule-changed(i, self.checked, rule.pattern, rule.request, rule.response); }
+                }
+                LineEdit {
+                    horizontal-stretch: 1;
+                    text: rule.pattern;
+                    edited(t) => { root.break-rule-changed(i, rule.enabled, t, rule.request, rule.response); }
+                }
+                CheckBox {
+                    text: "Req";
+                    checked: rule.request;
+                    toggled => { root.break-rule-changed(i, rule.enabled, rule.pattern, self.checked, rule.response); }
+                }
+                CheckBox {
+                    text: "Res";
+                    checked: rule.response;
+                    toggled => { root.break-rule-changed(i, rule.enabled, rule.pattern, rule.request, self.checked); }
+                }
+                Button {
+                    text: "Remove";
+                    clicked => { root.break-rule-removed(i); }
+                }
+            }
+            if root.break-rules.length == 0: Hint { text: "No breakpoints yet."; }
+            HorizontalLayout {
+                spacing: 6px;
+                bp-pattern := LineEdit {
+                    horizontal-stretch: 1;
+                    placeholder-text: "URL pattern";
+                }
+                bp-request := CheckBox { text: "Req"; checked: true; }
+                bp-response := CheckBox { text: "Res"; checked: true; }
+                Button {
+                    text: "Add";
+                    enabled: bp-pattern.text != "" && (bp-request.checked || bp-response.checked);
+                    clicked => {
+                        root.break-rule-added(bp-pattern.text, bp-request.checked, bp-response.checked);
+                        bp-pattern.text = "";
+                    }
+                }
+            }
+        }
+    }
+}
+
+component PausedPanel inherits Rectangle {
+    in property <int> count;
+    in property <bool> is-response;
+    in property <string> title;
+    in-out property <string> method;
+    in-out property <string> url;
+    in-out property <string> status;
+    in-out property <string> headers;
+    in-out property <string> body;
+    in property <bool> body-editable;
+    in property <string> error;
+    callback close();
+    callback continue-edited();
+    callback abort();
+    callback continue-all();
+
+    background: Palette.alternate-background;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        PanelHeader {
+            text: root.count == 0 ? "Breakpoints" : "Paused · " + root.count + " waiting";
+            close => { root.close(); }
+        }
+        if root.count == 0: Hint { text: "Nothing is paused. Add a breakpoint in Rules, or select a request and press Breakpoint."; }
+        if root.count > 0: VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 8px;
+            Text {
+                text: root.title;
+                font-weight: 600;
+                font-size: 13px;
+                color: Theme.paused;
+                wrap: word-wrap;
+            }
+            if !root.is-response: HorizontalLayout {
+                spacing: 6px;
+                LineEdit { width: 84px; text <=> root.method; }
+                LineEdit { horizontal-stretch: 1; text <=> root.url; }
+            }
+            if root.is-response: HorizontalLayout {
+                spacing: 6px;
+                Hint { text: "Status"; vertical-alignment: center; }
+                LineEdit { width: 64px; text <=> root.status; }
+                Hint { horizontal-stretch: 1; text: root.method + " " + root.url; overflow: elide; wrap: no-wrap; vertical-alignment: center; }
+            }
+            SectionTitle { text: "HEADERS"; }
+            TextEdit {
+                vertical-stretch: 1;
+                font-size: 12px;
+                text <=> root.headers;
+            }
+            SectionTitle { text: root.body-editable ? "BODY" : "BODY (binary, sent unchanged)"; }
+            TextEdit {
+                vertical-stretch: 2;
+                font-size: 12px;
+                read-only: !root.body-editable;
+                text <=> root.body;
+            }
+            if root.error != "": Text {
+                text: root.error;
+                color: Theme.server-error;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Button {
+                    text: "Continue";
+                    primary: true;
+                    clicked => { root.continue-edited(); }
+                }
+                Button {
+                    text: "Abort";
+                    clicked => { root.abort(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: "Continue all";
+                    clicked => { root.continue-all(); }
+                }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Proxy App";
+    preferred-width: 1280px;
+    preferred-height: 780px;
+    min-width: 900px;
+    min-height: 500px;
+    background: Palette.background;
+
+    in property <[RequestRow]> rows;
+    in property <string> listen-address;
+    in property <string> ca-path;
+    in property <int> total-count;
+    in-out property <int> selected-index: -1;
+
+    in property <string> detail-title;
+    in property <string> detail-summary;
+    in property <string> detail-request-headers;
+    in property <string> detail-response-headers;
+    in property <string> detail-request-body;
+    in property <string> detail-response-body;
+
+    // Side panel: 0 request details, 1 device setup, 2 rules, 3 paused message
+    in-out property <int> panel;
+    in property <[MapRuleRow]> map-rules;
+    in property <[BreakRuleRow]> break-rules;
+    in property <string> rules-message;
+    in property <int> paused-count;
+    in property <bool> paused-is-response;
+    in property <string> paused-title;
+    in-out property <string> paused-method;
+    in-out property <string> paused-url;
+    in-out property <string> paused-status;
+    in-out property <string> paused-headers;
+    in-out property <string> paused-body;
+    in property <bool> paused-body-editable;
+    in property <string> paused-error;
+    in-out property <bool> lan-enabled;
+    in property <string> lan-error;
+    in property <string> lan-addresses;
+    in property <image> qr;
+    in property <string> cert-url;
+    in property <string> proxy-port;
+    in property <bool> is-macos;
+    in property <string> simulator-status;
+    in property <bool> simulator-ok;
+    in property <bool> simulator-busy;
+
+    callback lan-toggled(bool);
+    callback install-in-simulator();
+    callback clear-requested();
+    callback row-selected(int);
+    callback filter-edited(string);
+    callback add-breakpoint();
+    callback map-local();
+    callback choose-file() -> string;
+    callback map-rule-added(string, string, string);
+    callback map-rule-changed(int, bool, string, string);
+    callback map-rule-removed(int);
+    callback break-rule-added(string, bool, bool);
+    callback break-rule-changed(int, bool, string, bool, bool);
+    callback break-rule-removed(int);
+    callback paused-continue();
+    callback paused-abort();
+    callback paused-continue-all();
+
+    VerticalLayout {
+        // Toolbar
+        Rectangle {
+            height: 48px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 12px;
+                alignment: stretch;
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: 9px;
+                        height: 9px;
+                        border-radius: 4.5px;
+                        background: Theme.ok;
+                    }
+                    Text {
+                        text: root.lan-enabled
+                            ? "Listening on port " + root.proxy-port + " · this computer and network"
+                            : "Listening on " + root.listen-address + " · this computer only";
+                        vertical-alignment: center;
+                        font-weight: 600;
+                        font-size: 13px;
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                filter := LineEdit {
+                    width: 320px;
+                    placeholder-text: "Filter by method, host or path";
+                    edited(text) => { root.filter-edited(text); }
+                }
+                Button {
+                    text: "Clear";
+                    clicked => { root.clear-requested(); }
+                }
+                if root.paused-count > 0: Button {
+                    text: root.paused-count + " paused";
+                    primary: root.panel != 3;
+                    clicked => { root.panel = root.panel == 3 ? 0 : 3; }
+                }
+                Button {
+                    text: "Rules";
+                    clicked => { root.panel = root.panel == 2 ? 0 : 2; }
+                }
+                Button {
+                    text: "Device setup";
+                    clicked => { root.panel = root.panel == 1 ? 0 : 1; }
+                }
+            }
+        }
+
+        // Main split: list on the left, details on the right
+        HorizontalLayout {
+            vertical-stretch: 1;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                Rectangle {
+                    height: 28px;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 10px;
+                        HeaderCell { width: Theme.col-id; text: "#"; }
+                        HeaderCell { width: Theme.col-method; text: "Method"; }
+                        HeaderCell { width: Theme.col-tag; text: ""; }
+                        HeaderCell { width: Theme.col-status; text: "Status"; }
+                        HeaderCell { width: Theme.col-host; text: "Host"; }
+                        HeaderCell { horizontal-stretch: 1; text: "Path"; }
+                        HeaderCell { width: Theme.col-duration; text: "Time"; horizontal-alignment: right; }
+                        HeaderCell { width: Theme.col-size; text: "Size"; horizontal-alignment: right; }
+                    }
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        background: Palette.border;
+                    }
+                }
+
+                if root.rows.length == 0: Text {
+                    vertical-stretch: 1;
+                    text: root.total-count == 0
+                        ? "Waiting for traffic. Point an app or device at " + root.listen-address + "."
+                        : "No requests match the filter.";
+                    color: Theme.muted;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                if root.rows.length > 0: ListView {
+                    vertical-stretch: 1;
+                    for row[i] in root.rows: RequestRowView {
+                        item: row;
+                        selected: i == root.selected-index;
+                        striped: Math.mod(i, 2) == 1;
+                        clicked => {
+                            root.selected-index = i;
+                            root.row-selected(i);
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 1px;
+                background: Palette.border;
+            }
+
+            if root.panel == 0: DetailPanel {
+                width: 440px;
+                title: root.detail-title;
+                summary: root.detail-summary;
+                request-headers: root.detail-request-headers;
+                response-headers: root.detail-response-headers;
+                request-body: root.detail-request-body;
+                response-body: root.detail-response-body;
+                add-breakpoint => { root.add-breakpoint(); }
+                map-local => { root.map-local(); }
+            }
+
+            if root.panel == 2: RulesPanel {
+                width: 440px;
+                map-rules: root.map-rules;
+                break-rules: root.break-rules;
+                message: root.rules-message;
+                close => { root.panel = 0; }
+                choose-file => { return root.choose-file(); }
+                map-rule-added(p, f, s) => { root.map-rule-added(p, f, s); }
+                map-rule-changed(i, e, p, s) => { root.map-rule-changed(i, e, p, s); }
+                map-rule-removed(i) => { root.map-rule-removed(i); }
+                break-rule-added(p, rq, rs) => { root.break-rule-added(p, rq, rs); }
+                break-rule-changed(i, e, p, rq, rs) => { root.break-rule-changed(i, e, p, rq, rs); }
+                break-rule-removed(i) => { root.break-rule-removed(i); }
+            }
+
+            if root.panel == 3: PausedPanel {
+                width: 440px;
+                count: root.paused-count;
+                is-response: root.paused-is-response;
+                title: root.paused-title;
+                method <=> root.paused-method;
+                url <=> root.paused-url;
+                status <=> root.paused-status;
+                headers <=> root.paused-headers;
+                body <=> root.paused-body;
+                body-editable: root.paused-body-editable;
+                error: root.paused-error;
+                close => { root.panel = 0; }
+                continue-edited => { root.paused-continue(); }
+                abort => { root.paused-abort(); }
+                continue-all => { root.paused-continue-all(); }
+            }
+
+            if root.panel == 1: SetupPanel {
+                width: 440px;
+                lan-enabled <=> root.lan-enabled;
+                lan-error: root.lan-error;
+                lan-addresses: root.lan-addresses;
+                qr: root.qr;
+                cert-url: root.cert-url;
+                proxy-port: root.proxy-port;
+                listen-address: root.listen-address;
+                is-macos: root.is-macos;
+                simulator-status: root.simulator-status;
+                simulator-ok: root.simulator-ok;
+                simulator-busy: root.simulator-busy;
+                lan-toggled(on) => { root.lan-toggled(on); }
+                install-in-simulator => { root.install-in-simulator(); }
+                close => { root.panel = 0; }
+            }
+        }
+
+        // Status bar
+        Rectangle {
+            height: 26px;
+            background: Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 16px;
+                Text {
+                    text: root.rows.length == root.total-count
+                        ? root.total-count + " requests"
+                        : root.rows.length + " of " + root.total-count + " requests";
+                    font-size: 11px;
+                    color: Theme.muted;
+                    vertical-alignment: center;
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Text {
+                    text: "Root CA: " + root.ca-path;
+                    font-size: 11px;
+                    color: Theme.muted;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}

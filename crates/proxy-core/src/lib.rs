@@ -1,0 +1,34 @@
+//! Proxy engine for Proxy App: a MITM HTTP/HTTPS proxy that reports every
+//! request and response it forwards, plus the root CA it signs with.
+//!
+//! ```no_run
+//! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
+//! let ca = proxy_core::RootCa::load_or_create("ca-dir".as_ref())?;
+//! let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+//! let proxy = proxy_core::start("127.0.0.1:8899".parse()?, &ca, tx).await?;
+//! while let Some(event) = rx.recv().await {
+//!     println!("{event:?}");
+//! }
+//! proxy.shutdown().await;
+//! # Ok(()) }
+//! ```
+
+mod body;
+mod breakpoint;
+mod ca;
+mod event;
+mod local;
+mod proxy;
+mod rules;
+
+pub use body::{BODY_CAPTURE_LIMIT, decode_content};
+pub use breakpoint::{Breakpoints, Decision, EditableMessage, Paused, Stage};
+pub use ca::{CaError, RootCa};
+pub use event::{
+    Bytes, CapturedBody, CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent,
+};
+pub use local::{CERT_HOST, lan_addresses};
+pub use proxy::{
+    ProxyError, ProxyHandle, ProxyOptions, RequestIds, SHUTDOWN_GRACE, start, start_with,
+};
+pub use rules::{BreakpointRule, MapLocalRule, Rules, SharedRules, url_matches};
