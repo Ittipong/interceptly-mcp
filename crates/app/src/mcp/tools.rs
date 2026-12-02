@@ -735,7 +735,7 @@ fn curl(e: &Entry) -> String {
     let r = &e.request;
     let mut parts = vec!["curl".to_owned()];
     if r.method != "GET" {
-        parts.push(format!("-X {}", r.method));
+        parts.push(format!("-X {}", q(&r.method)));
     }
     parts.push(q(&r.url));
     for (k, v) in &r.headers {
@@ -1119,6 +1119,9 @@ mod tests {
         let c = curl(&e);
         assert!(c.contains(r"'https://a.com/it'\''s'"), "{c}");
         assert!(!c.contains("host:"));
+        // Methods may contain shell characters like ` and $ (valid HTTP tokens).
+        e.request.method = "P`id`$X".into();
+        assert!(curl(&e).contains("-X 'P`id`$X'"));
     }
 
     #[test]
