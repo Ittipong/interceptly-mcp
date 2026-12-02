@@ -922,6 +922,11 @@ export component AppWindow inherits Window {
     callback mcp-copy();
     callback mcp-new-key();
     callback support-clicked();
+    in property <bool> proxy-running: true;
+    in property <bool> recording: true;
+    // Returns why the proxy could not start, or "".
+    callback set-proxy-running(bool) -> string;
+    callback recording-toggled();
 
     callback lan-toggled(bool);
     callback install-in-simulator();
@@ -959,16 +964,29 @@ export component AppWindow inherits Window {
                         width: 9px;
                         height: 9px;
                         border-radius: 4.5px;
-                        background: Theme.ok;
+                        background: !root.proxy-running ? Theme.server-error
+                            : root.recording ? Theme.ok : Theme.muted;
                     }
                     Text {
-                        text: root.lan-enabled
-                            ? "Listening on port " + root.proxy-port + " · this computer and network"
-                            : "Listening on " + root.listen-address + " · this computer only";
+                        text: !root.proxy-running ? "Proxy stopped · devices using it can't connect"
+                            : (root.lan-enabled
+                                ? "Listening on port " + root.proxy-port + " · this computer and network"
+                                : "Listening on " + root.listen-address + " · this computer only")
+                              + (root.recording ? "" : " · not recording");
                         vertical-alignment: center;
                         font-weight: 600;
                         font-size: 13px;
                     }
+                }
+                Button {
+                    text: root.proxy-running ? "Stop proxy" : "Start proxy";
+                    primary: !root.proxy-running;
+                    clicked => { root.set-proxy-running(!root.proxy-running); }
+                }
+                if root.proxy-running: Button {
+                    text: root.recording ? "Pause recording" : "Record";
+                    primary: !root.recording;
+                    clicked => { root.recording-toggled(); }
                 }
                 Rectangle { horizontal-stretch: 1; }
                 Button {
@@ -1064,7 +1082,9 @@ export component AppWindow inherits Window {
                 if root.rows.length == 0: Text {
                     vertical-stretch: 1;
                     text: root.total-count == 0
-                        ? "Waiting for traffic. Point an app or device at " + root.listen-address + "."
+                        ? (!root.proxy-running ? "The proxy is stopped. Press Start proxy to capture traffic again."
+                            : !root.recording ? "Recording is paused. Traffic still passes through; press Record to list it again."
+                            : "Waiting for traffic. Point an app or device at " + root.listen-address + ".")
                         : "No requests here. Choose All requests in the sidebar or change the filter.";
                     color: Theme.muted;
                     horizontal-alignment: center;

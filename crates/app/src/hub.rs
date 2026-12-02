@@ -9,6 +9,7 @@
 use std::collections::BTreeMap;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -33,11 +34,14 @@ pub enum UiCommand {
     SetFilter(String, oneshot::Sender<()>),
     EditRules(RuleEdit, oneshot::Sender<Result<Value, String>>),
     EditDomains(DomainEdit, oneshot::Sender<Result<Value, String>>),
+    /// Start (true) or stop the proxy. Answers with where it listens, or why it could not start.
+    SetProxyRunning(bool, oneshot::Sender<Result<Option<SocketAddr>, String>>),
 }
 
 /// Where the proxy listens, for `get_status`. Updated by the window.
 #[derive(Clone, Default)]
 pub struct ProxyStatus {
+    /// `None` while the proxy is stopped.
     pub listen: Option<SocketAddr>,
     pub lan_ips: Vec<IpAddr>,
     pub ca_path: PathBuf,
@@ -54,6 +58,9 @@ pub struct Hub {
     pub decryption: SharedDecryption,
     pub data_dir: PathBuf,
     status: Mutex<ProxyStatus>,
+    /// When off, new requests pass through the proxy (rules still apply) but
+    /// are not listed. Set by the window or MCP; the window shows it.
+    recording: AtomicBool,
     commands: std::sync::mpsc::Sender<UiCommand>,
 }
 
@@ -76,6 +83,7 @@ impl Hub {
             decryption,
             data_dir,
             status: Mutex::default(),
+            recording: AtomicBool::new(true),
             commands: tx,
         };
         (Arc::new(hub), rx)
@@ -95,6 +103,21 @@ impl Hub {
 
     pub fn set_status(&self, status: ProxyStatus) {
         *lock(&self.status) = status;
+    }
+
+    pub fn recording(&self) -> bool {
+        self.recording.load(Ordering::Relaxed)
+    }
+
+    pub fn set_recording(&self, on: bool) {
+        self.recording.store(on, Ordering::Relaxed);
+    }
+
+    /// False for a new request that arrives while recording is off. Later events
+    /// for it are then ignored, as the list doesn't know its id. Pauses still go
+    /// through, so a breakpoint never leaves a request hanging unseen.
+    fn keeps(&self, event: &ProxyEvent) -> bool {
+        !matches!(event, ProxyEvent::Request(_)) || self.recording()
     }
 
     fn apply(&self, event: &ProxyEvent) {
@@ -135,12 +158,17 @@ pub fn spawn_relay(
 ) {
     runtime.spawn(async move {
         while let Some(event) = from_proxy.recv().await {
-            hub.apply(&event);
             // Take whatever else is already queued before waking waiters.
-            let mut more = vec![event];
-            while let Ok(next) = from_proxy.try_recv() {
-                hub.apply(&next);
-                more.push(next);
+            let mut more = Vec::new();
+            for e in std::iter::once(event).chain(std::iter::from_fn(|| from_proxy.try_recv().ok()))
+            {
+                if hub.keeps(&e) {
+                    hub.apply(&e);
+                    more.push(e);
+                }
+            }
+            if more.is_empty() {
+                continue;
             }
             hub.changed.notify_waiters();
             for e in more {
@@ -155,4 +183,66 @@ pub fn spawn_relay(
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     // The data is still consistent if another thread panicked while holding it.
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::SystemTime;
+
+    use proxy_core::CapturedRequest;
+
+    use super::*;
+
+    fn request(id: u64) -> ProxyEvent {
+        ProxyEvent::Request(CapturedRequest {
+            id,
+            started_at: SystemTime::now(),
+            client: "127.0.0.1:5000".parse().unwrap(),
+            method: "GET".into(),
+            url: "http://a.test/".into(),
+            host: "a.test".into(),
+            path: "/".into(),
+            http_version: "HTTP/1.1".into(),
+            headers: vec![],
+        })
+    }
+
+    #[tokio::test]
+    async fn requests_made_while_not_recording_are_not_listed() {
+        let (hub, _commands) = Hub::new(
+            Default::default(),
+            Default::default(),
+            Default::default(),
+            Default::default(),
+            PathBuf::new(),
+        );
+        let (proxy_tx, proxy_rx) = mpsc::unbounded_channel();
+        let (window_tx, mut window_rx) = mpsc::unbounded_channel();
+        spawn_relay(
+            &tokio::runtime::Handle::current(),
+            hub.clone(),
+            proxy_rx,
+            window_tx,
+        );
+
+        proxy_tx.send(request(1)).unwrap();
+        assert_eq!(window_rx.recv().await.unwrap().id(), 1);
+        hub.set_recording(false);
+        proxy_tx.send(request(2)).unwrap();
+        proxy_tx
+            .send(ProxyEvent::Failed {
+                id: 2,
+                error: "x".into(),
+            })
+            .unwrap();
+        // #2 never reaches the window; its later event does, and the list ignores it.
+        assert!(matches!(
+            window_rx.recv().await.unwrap(),
+            ProxyEvent::Failed { id: 2, .. }
+        ));
+        hub.set_recording(true);
+        proxy_tx.send(request(3)).unwrap();
+        assert_eq!(window_rx.recv().await.unwrap().id(), 3);
+        assert_eq!(hub.traffic().len(), 2);
+    }
 }

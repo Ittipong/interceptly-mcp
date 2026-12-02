@@ -19,6 +19,28 @@
 <link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
 <link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/">
 <link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/mobile-debug-proxy/">
+<script>
+// First visit to the English page: open the visitor's language if we have it (or a close one).
+// Thai visitors stay on English by default. A language picked from the menu is remembered.
+(function () {
+  var langs = {zh: "zh-CN", ja: "ja", ko: "ko", es: "es", pt: "pt-BR", de: "de", fr: "fr", vi: "vi", id: "id", ms: "id"};
+  var here = "id", saved = null;
+  try { saved = localStorage.getItem("mdp-lang"); } catch (e) {}
+  if (here !== "en" || /[?&]lang=en\b/.test(location.search) || /bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
+  var want = saved;
+  if (!want) {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+    for (var i = 0; i < list.length && !want; i++) {
+      var base = String(list[i]).toLowerCase().split("-")[0];
+      if (base === "en" || base === "th") break;
+      want = langs[base] || null;
+    }
+  }
+  if (want && want !== "en" && want !== "th" || saved === "th") {
+    location.replace(want + "/" + location.hash);
+  }
+})();
+</script>
 <meta name="theme-color" content="#14123A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
@@ -612,6 +634,11 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
 <script type="application/json" id="i18n">{"demo_user": "Bikin checkout gagal dengan 500, lalu kasih tahu apa yang dikirim aplikasinya.", "demo_ai_1": "Menunggu request checkout…", "demo_ai_2": "Ketemu. Aplikasi mengirim keranjang tanpa field currency.", "demo_ai_3": "Mock sudah aktif. Ketuk Bayar lagi, nanti muncul layar error 500.", "demo_done": "Selesai dalam 4 pemanggilan tool. Anda tidak membuka satu menu pun.", "copy": "Salin", "copied": "Tersalin", "copy_fail": "Pilih lalu salin"}</script>
 <script>
 const T = JSON.parse(document.getElementById('i18n').textContent);
+
+// Remember a language picked from the menu, so the English page doesn't switch it back.
+document.querySelectorAll('.lang a[hreflang]').forEach(a => a.addEventListener('click', () => {
+  try { localStorage.setItem('mdp-lang', a.getAttribute('hreflang')); } catch (e) {}
+}));
 
 // Tabs (ARIA tabs pattern; arrow keys move within each tab list).
 document.querySelectorAll('[role="tablist"]').forEach(list => {

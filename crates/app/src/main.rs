@@ -49,6 +49,8 @@ struct ProxyControl {
     options: ProxyOptions,
     handle: Option<ProxyHandle>,
     port: u16,
+    /// Network mode, kept while the proxy is stopped.
+    lan: bool,
 }
 
 impl ProxyControl {
@@ -70,7 +72,10 @@ impl ProxyControl {
             self.runtime.block_on(handle.shutdown());
         }
         match self.start(SocketAddr::new(ip, self.port)) {
-            Ok(addr) => Ok(addr),
+            Ok(addr) => {
+                self.lan = lan;
+                Ok(addr)
+            }
             Err(e) => {
                 if let Some(prev) = previous {
                     let _ = self.start(prev);
@@ -94,6 +99,18 @@ impl ProxyControl {
         self.port = addr.port();
         self.handle = Some(handle);
         Ok(addr)
+    }
+
+    /// Starts the proxy again in the last network mode, or stops it.
+    fn set_running(&mut self, on: bool) -> Result<Option<SocketAddr>, String> {
+        match (on, self.addr()) {
+            (true, None) => self.listen(self.lan).map(Some),
+            (false, Some(_)) => {
+                self.shutdown();
+                Ok(None)
+            }
+            (_, addr) => Ok(addr),
+        }
     }
 
     fn shutdown(&mut self) {
@@ -161,6 +178,7 @@ fn main() -> Result<()> {
         options,
         handle: None,
         port: listen.port(),
+        lan: listen.ip().is_unspecified(),
     };
     control
         .start(listen)
@@ -209,6 +227,7 @@ fn show_address(ui: &AppWindow, control: &ProxyControl, hub: &Hub) {
         lan_ips: lan_ips.clone(),
         ..hub.status()
     });
+    ui.set_proxy_running(control.addr().is_some());
     let Some(addr) = control.addr() else { return };
     let port = addr.port();
     let shown = if addr.ip().is_unspecified() {
@@ -244,6 +263,8 @@ fn wire_setup(
 ) {
     ui.on_lan_toggled({
         let ui = ui.as_weak();
+        let control = control.clone();
+        let hub = hub.clone();
         move |on| {
             let Some(ui) = ui.upgrade() else { return };
             let result = control.borrow_mut().listen(on);
@@ -259,6 +280,36 @@ fn wire_setup(
                 }
             }
             show_address(&ui, &control.borrow(), &hub);
+        }
+    });
+
+    ui.on_set_proxy_running({
+        let ui = ui.as_weak();
+        let control = control.clone();
+        let hub = hub.clone();
+        move |on| {
+            let Some(ui) = ui.upgrade() else {
+                return "".into();
+            };
+            let result = control.borrow_mut().set_running(on);
+            show_address(&ui, &control.borrow(), &hub);
+            let message = match result {
+                Ok(_) => String::new(),
+                Err(e) => format!("Could not start the proxy: {e}"),
+            };
+            ui.set_domain_message(message.as_str().into());
+            message.into()
+        }
+    });
+
+    ui.on_recording_toggled({
+        let ui = ui.as_weak();
+        let hub = hub.clone();
+        move || {
+            hub.set_recording(!hub.recording());
+            if let Some(ui) = ui.upgrade() {
+                ui.set_recording(hub.recording());
+            }
         }
     });
 
@@ -374,6 +425,7 @@ fn wire_traffic(
         }
     });
 
+    let hub_for_timer = hub.clone();
     let clear_all = Rc::new({
         let ui = ui.as_weak();
         let store = store.clone();
@@ -410,6 +462,13 @@ fn wire_traffic(
         let domains = domains.clone();
         let domains_changed = domains_changed.clone();
         move || {
+            // Recording can be switched by MCP too.
+            if let Some(ui) = ui.upgrade() {
+                let on = hub_for_timer.recording();
+                if ui.get_recording() != on {
+                    ui.set_recording(on);
+                }
+            }
             // Requests from the MCP server, done here so the window has one writer.
             while let Ok(command) = commands.try_recv() {
                 let Some(ui) = ui.upgrade() else { break };
@@ -417,6 +476,14 @@ fn wire_traffic(
                     UiCommand::Clear(done) => {
                         clear_all();
                         let _ = done.send(());
+                    }
+                    UiCommand::SetProxyRunning(on, done) => {
+                        let error = ui.invoke_set_proxy_running(on);
+                        let _ = done.send(if error.is_empty() {
+                            Ok(hub_for_timer.status().listen)
+                        } else {
+                            Err(error.to_string())
+                        });
                     }
                     UiCommand::SetFilter(text, done) => {
                         ui.set_filter_text(text.as_str().into());

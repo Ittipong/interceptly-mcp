@@ -1,6 +1,6 @@
 [package]
 name = "mobile-debug-proxy"
-description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, for macOS and Windows"
+description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, for macOS, Windows and Linux"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -37,7 +37,7 @@ tempfile = "3"
 winresource = "0.1"
 
 # Installers, from crates/app: `cargo build --release -p mobile-debug-proxy`,
-# then `cargo packager --release` (macOS: .app and .dmg; Windows: .exe setup and .msi).
+# then `cargo packager --release` (macOS: .app and .dmg; Windows: .exe setup and .msi; Linux: .deb and .AppImage).
 [package.metadata.packager]
 product-name = "Mobile Debug Proxy"
 identifier = "io.github.ittipong.mobile-debug-proxy"

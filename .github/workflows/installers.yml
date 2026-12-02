@@ -18,74 +18,90 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: macOS (Apple silicon)
+          # Both Mac builds share one runner: Apple silicon runners are often
+          # short, and a job that waits too long is cancelled.
+          - name: macOS (Apple silicon and Intel)
             os: macos-latest
-            target: aarch64-apple-darwin
-            formats: app,dmg
-          - name: macOS (Intel)
-            os: macos-latest
-            target: x86_64-apple-darwin
+            targets: aarch64-apple-darwin x86_64-apple-darwin
             formats: app,dmg
           - name: Windows
             os: windows-latest
-            target: x86_64-pc-windows-msvc
+            targets: x86_64-pc-windows-msvc
             formats: nsis,wix
+          # Built on the oldest supported Ubuntu so the binary runs on older glibc too.
+          - name: Linux
+            os: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+            formats: deb,appimage
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          targets: ${{ matrix.target }}
+
+      - name: Add the build targets
+        shell: bash
+        env:
+          TARGETS: ${{ matrix.targets }}
+        run: rustup target add $TARGETS
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
-          key: ${{ matrix.target }}
+          key: ${{ matrix.os }}
+
+      - name: Install Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfontconfig1-dev libfreetype-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libgtk-3-dev libxcb-shape0-dev libxcb-xfixes0-dev libwayland-dev libfuse2
 
       - name: Install cargo-packager
         run: cargo install cargo-packager --locked --version 0.11.8
 
-      - name: Build
-        run: cargo build --release --locked -p mobile-debug-proxy --target ${{ matrix.target }}
-
-      - name: Package
-        working-directory: crates/app
-        run: cargo packager --release --target ${{ matrix.target }} -f ${{ matrix.formats }}
-
-      # The linker only signs the executable, so the bundle has no sealed
-      # resources and macOS calls a downloaded copy "damaged". Sign the whole
-      # .app ad hoc, check it, and rebuild the .dmg (same name) around it.
-      # Without an Apple Developer ID, macOS then asks once to open it anyway.
-      - name: Sign the app bundle and rebuild the disk image
-        if: runner.os == 'macOS'
+      - name: Build and package
         shell: bash
+        env:
+          TARGETS: ${{ matrix.targets }}
+          FORMATS: ${{ matrix.formats }}
         run: |
           set -euo pipefail
-          cd target/installers
-          app="Mobile Debug Proxy.app"
-          dmg=$(ls *.dmg)
-          codesign --force --deep --sign - --identifier io.github.ittipong.mobile-debug-proxy "$app"
-          codesign --verify --deep --strict --verbose=2 "$app"
-          rm -rf stage "$dmg"
-          mkdir stage
-          ditto "$app" "stage/$app"
-          ln -s /Applications stage/Applications
-          hdiutil create -volname "Mobile Debug Proxy" -srcfolder stage -fs HFS+ -format UDZO -ov "$dmg"
-          rm -rf stage
-
-      # The packager already puts the architecture in each name
-      # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi).
-      - name: Collect the installers
-        shell: bash
-        run: |
           mkdir -p dist
-          cp target/installers/*.dmg target/installers/*.exe target/installers/*.msi dist/ 2>/dev/null || true
+          for target in $TARGETS; do
+            cargo build --release --locked -p mobile-debug-proxy --target "$target"
+            rm -rf target/installers
+            (cd crates/app && cargo packager --release --target "$target" -f "$FORMATS")
+            if [ "$RUNNER_OS" = macOS ]; then
+              # The linker only signs the executable, so the bundle has no sealed
+              # resources and macOS calls a downloaded copy "damaged". Sign the whole
+              # .app ad hoc, check it, and rebuild the .dmg (same name) around it.
+              # Without an Apple Developer ID, macOS then asks once to open it anyway.
+              (
+                cd target/installers
+                app="Mobile Debug Proxy.app"
+                dmg=$(ls *.dmg)
+                codesign --force --deep --sign - --identifier io.github.ittipong.mobile-debug-proxy "$app"
+                codesign --verify --deep --strict --verbose=2 "$app"
+                rm -rf stage "$dmg"
+                mkdir stage
+                ditto "$app" "stage/$app"
+                ln -s /Applications stage/Applications
+                hdiutil create -volname "Mobile Debug Proxy" -srcfolder stage -fs HFS+ -format UDZO -ov "$dmg"
+                rm -rf stage
+              )
+            fi
+            # The packager already puts the architecture in each name
+            # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi, _amd64.deb, _x86_64.AppImage).
+            shopt -s nullglob
+            for f in target/installers/*.{dmg,exe,msi,deb,AppImage}; do cp "$f" dist/; done
+          done
           ls -la dist
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: installers-${{ matrix.target }}
+          name: installers-${{ runner.os }}
           path: dist/*
           if-no-files-found: error
 
@@ -123,10 +139,11 @@ jobs:
           | macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_*_aarch64.dmg` |
           | macOS, Intel | `Mobile.Debug.Proxy_*_x64.dmg` |
           | Windows | `Mobile.Debug.Proxy_*_x64-setup.exe` (no admin rights needed) or the `.msi` |
+          | Linux (x86-64) | `mobile-debug-proxy_*_amd64.deb` (Debian, Ubuntu) or the `.AppImage` (any distribution) |
 
           The apps are not signed with a developer certificate yet. On macOS, open the app once, then choose
           System Settings › Privacy & Security › Open Anyway (or run `xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"`).
-          On Windows, choose More info › Run anyway. Details: https://github.com/Ittipong/mobile-debug-proxy#install
+          On Windows, choose More info › Run anyway. On Linux, install the .deb, or `chmod +x` the AppImage and run it. Details: https://github.com/Ittipong/mobile-debug-proxy#install
 
           ## What's in it
 
@@ -135,6 +152,7 @@ jobs:
           - Map Local (mock responses) and Breakpoints (pause and edit)
           - MCP server, so Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints
           - Pinned domains and APIs, a domain sidebar, and HTTPS decryption for chosen hosts only
+          - Start and stop the proxy, or pause recording, from the toolbar or from your AI assistant
           - Other devices on the network can't reach this computer's localhost, including through DNS rebinding
 
           This is a beta: please report problems at https://github.com/Ittipong/mobile-debug-proxy/issues
