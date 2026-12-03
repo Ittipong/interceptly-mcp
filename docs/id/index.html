@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy: proxy debugging HTTP/HTTPS berbasis AI untuk iOS, Android, dan Flutter</title>
-<meta name="description" content="Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS, Windows, dan Linux.">
+<title>Mobile Debug Proxy: lihat dan ubah traffic dari sumber mana pun, dikendalikan AI lewat MCP</title>
+<meta name="description" content="Proxy debugging HTTP/HTTPS gratis dan open source dengan server MCP bawaan. Ponsel, halaman web, layanan backend lokal, skrip, dan staging dalam satu daftar. Minta Claude Code, Cursor, atau VS Code menyiapkannya, melacak request antarlayanan, membuat mock API, dan memperlambatnya. Aplikasi native untuk macOS, Windows, dan Linux.">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/id/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -45,8 +45,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="id_ID">
-<meta property="og:title" content="Mobile Debug Proxy: Biarkan AI men-debug jaringan aplikasi Anda lewat MCP">
-<meta property="og:description" content="Proxy debugging HTTPS open source untuk iOS, Android, dan Flutter yang bisa dikendalikan asisten AI Anda melalui MCP.">
+<meta property="og:title" content="Mobile Debug Proxy: lihat dan ubah traffic dari sumber mana pun. Tanya saja AI Anda.">
+<meta property="og:description" content="Satu proxy open source untuk ponsel, browser, layanan lokal, dan skrip, yang disiapkan dan dikendalikan asisten AI Anda melalui MCP.">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/id/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"id","description":"Proxy debugging HTTPS gratis dan open source untuk aplikasi mobile, dengan server MCP bawaan. Minta Claude Code, Cursor, atau VS Code memantau traffic, membuat mock API, dan mengubah respons secara langsung. Aplikasi native untuk macOS, Windows, dan Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/id/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"id","description":"Proxy debugging HTTP/HTTPS gratis dan open source dengan server MCP bawaan. Ponsel, halaman web, layanan backend lokal, skrip, dan staging dalam satu daftar. Minta Claude Code, Cursor, atau VS Code menyiapkannya, melacak request antarlayanan, membuat mock API, dan memperlambatnya. Aplikasi native untuk macOS, Windows, dan Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/id/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "id", "mainEntity": [{"@type": "Question", "name": "Apakah gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Proyek ini open source dengan lisensi MIT atau Apache-2.0, tanpa akun dan tanpa paket berbayar."}}, {"@type": "Question", "name": "Asisten AI apa saja yang didukung?", "acceptedAnswer": {"@type": "Answer", "text": "Asisten apa pun yang mendukung MCP melalui HTTP. Claude Code, Cursor, VS Code (mode agen Copilot), dan Claude Desktop sudah punya konfigurasi siap pakai di aplikasi."}}, {"@type": "Question", "name": "Apakah traffic saya keluar dari komputer?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikasi ini tidak mengirim apa pun ke mana pun. Asisten AI hanya membaca data yang dimintanya dari proxy, dan apa pun yang dibacanya dikirim ke penyedia model asisten tersebut. Jadi sematkan dan dekripsi hanya layanan yang sedang Anda kerjakan."}}, {"@type": "Question", "name": "Kenapa traffic aplikasi Flutter saya tidak muncul?", "acceptedAnswer": {"@type": "Answer", "text": "HttpClient milik Dart mengabaikan pengaturan proxy perangkat. Atur HttpOverrides.global di build debug, seperti yang ditunjukkan di tab Flutter."}}, {"@type": "Question", "name": "Kenapa aplikasi Android saya gagal lewat HTTPS padahal Chrome berfungsi?", "acceptedAnswer": {"@type": "Answer", "text": "Sejak Android 7, aplikasi mengabaikan sertifikat yang diinstal pengguna kecuali aplikasi tersebut mengizinkannya secara eksplisit. Tambahkan network security config dari tab Android Emulator."}}, {"@type": "Question", "name": "Bisakah membaca aplikasi yang memakai certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Aplikasi dengan pinning menolak sertifikat apa pun yang tidak dikenalinya. Jangan sertakan domainnya dalam dekripsi, dan aplikasi tersebut akan tetap berfungsi normal."}}, {"@type": "Question", "name": "Apakah aman menginstal sertifikat ini di ponsel?", "acceptedAnswer": {"@type": "Answer", "text": "Sertifikat ini unik untuk komputer Anda dan private key-nya tidak pernah keluar dari komputer tersebut. Hapus sertifikat dari perangkat yang tidak lagi Anda gunakan untuk pengujian."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "id", "mainEntity": [{"@type": "Question", "name": "Apakah gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Proyek ini open source dengan lisensi MIT atau Apache-2.0, tanpa akun dan tanpa paket berbayar."}}, {"@type": "Question", "name": "Asisten AI apa saja yang didukung?", "acceptedAnswer": {"@type": "Answer", "text": "Asisten apa pun yang mendukung MCP melalui HTTP. Claude Code, Cursor, VS Code (mode agen Copilot), dan Claude Desktop sudah punya konfigurasi siap pakai di aplikasi."}}, {"@type": "Question", "name": "Apakah traffic saya keluar dari komputer?", "acceptedAnswer": {"@type": "Answer", "text": "Aplikasi ini tidak mengirim apa pun ke mana pun. Asisten AI hanya membaca data yang dimintanya dari proxy, dengan token, cookie, kata sandi, dan data pribadi diganti placeholder, dan apa pun yang dibacanya dikirim ke penyedia model asisten tersebut."}}, {"@type": "Question", "name": "Kenapa traffic aplikasi Flutter saya tidak muncul?", "acceptedAnswer": {"@type": "Answer", "text": "HttpClient milik Dart mengabaikan pengaturan proxy perangkat. Atur HttpOverrides.global di build debug, seperti yang ditunjukkan di tab Flutter."}}, {"@type": "Question", "name": "Kenapa aplikasi Android saya gagal lewat HTTPS padahal Chrome berfungsi?", "acceptedAnswer": {"@type": "Answer", "text": "Sejak Android 7, aplikasi mengabaikan sertifikat yang diinstal pengguna kecuali aplikasi tersebut mengizinkannya secara eksplisit. Tambahkan network security config dari tab Android Emulator."}}, {"@type": "Question", "name": "Bisakah membaca aplikasi yang memakai certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Aplikasi dengan pinning menolak sertifikat apa pun yang tidak dikenalinya. Jangan sertakan domainnya dalam dekripsi, dan aplikasi tersebut akan tetap berfungsi normal."}}, {"@type": "Question", "name": "Apakah aman menginstal sertifikat ini di ponsel?", "acceptedAnswer": {"@type": "Answer", "text": "Sertifikat ini unik untuk komputer Anda dan private key-nya tidak pernah keluar dari komputer tersebut. Hapus sertifikat dari perangkat yang tidak lagi Anda gunakan untuk pengujian."}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -205,7 +205,7 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .row .s { text-align: right; font-weight: 600; }
 .s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
 .tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
-.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; } .tag.slow { background: #ea580c; }
 .row.on { background: rgba(59,130,246,.2); }
 .row.new { animation: arrive .4s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
@@ -217,6 +217,19 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .device .scr.good { background: rgba(74,222,128,.35); }
 .demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
 .demo-replay:hover { color: var(--text); }
+
+/* Sources */
+.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.sources li { padding: 1.3rem 1.2rem; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); background: rgba(30,27,75,.45); }
+.sources h3 { font-size: 1.08rem; }
+.sources p { color: var(--soft); margin: .4rem 0 .8rem; font-size: .95rem; }
+.clip { margin: 2.2rem 0 0; }
+.clip video { width: 100%; height: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0,0,0,.35); display: block; background: #0b0a24; }
+.clip figcaption { color: var(--soft); font-size: .88rem; margin-top: .7rem; }
+.secret-note { margin-top: 1.4rem; color: var(--soft); max-width: var(--measure); }
+.secret-note b { color: var(--text); }
+@media (max-width: 1000px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sources { grid-template-columns: minmax(0, 1fr); } }
 
 /* Loop */
 .loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
@@ -340,6 +353,7 @@ footer .coffee img { height: 44px; width: auto; }
   <div class="wrap">
     <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
     <nav aria-label="Main">
+      <a href="#sources">Semua sumber</a>
       <a href="#loop">Alur AI</a>
       <a href="#roles">Dev, QA, Security</a>
       <a href="#setup">Setup perangkat</a>
@@ -357,13 +371,13 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Biarkan <span class="hl">AI</span> men-debug jaringan aplikasi Anda lewat <span class="hl">MCP</span>.</h1>
-        <p class="lede">Mobile Debug Proxy adalah proxy debugging HTTPS gratis untuk iOS, Android, dan Flutter dengan server MCP bawaan. Beri tahu Claude Code, Cursor, atau VS Code apa yang ingin Anda lihat atau rusak. Asisten akan memantau traffic, membuat mock API, dan mengubah respons selagi Anda terus menguji.</p>
+        <h1>Lihat dan ubah traffic dari <span class="hl">sumber mana pun</span>. Tanya saja <span class="hl">AI</span> Anda.</h1>
+        <p class="lede">Mobile Debug Proxy adalah proxy debugging HTTPS gratis dengan server MCP bawaan. Ponsel, halaman web di localhost atau staging, layanan backend lokal beserta panggilan di antaranya, skrip di terminal: beri tahu Claude Code, Cursor, atau VS Code apa yang ingin Anda lihat atau rusak, lalu asisten akan menyiapkan sumbernya, melacak request, dan mengubah jawabannya.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Unduh untuk macOS, Windows, atau Linux</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Kode sumber di GitHub</a>
         </div>
-        <p class="fine">Open source. Native, dibuat dengan Rust. Tanpa akun, tidak ada data yang keluar dari komputer Anda.</p>
+        <p class="fine">Open source. Native, dibuat dengan Rust. Tanpa akun; data rahasia disembunyikan dari AI.</p>
       </div>
 
       <figure class="demo" aria-label="Contoh: asisten AI mengendalikan proxy" style="margin:0">
@@ -388,17 +402,36 @@ footer .coffee img { height: 44px; width: auto; }
     </div>
   </section>
 
+  <section class="block" id="sources">
+    <div class="wrap">
+      <h2>Semua sumber, satu daftar.</h2>
+      <p class="intro">Setiap sumber cukup dengan satu tool. File proyek dan pengaturan sistem Anda tetap seperti semula, dan kolom From menunjukkan siapa yang mengirim setiap request.</p>
+      <ul class="sources">
+        <li><h3>Halaman web</h3><p>Jendela browser tersendiri mengirim semuanya lewat proxy, termasuk localhost. HTTPS langsung berfungsi tanpa menginstal apa pun, dan login tetap tersimpan untuk lain kali.</p><div class="tools"><code>open_browser</code></div></li>
+        <li><h3>Layanan lokal</h3><p>Menemukan layanan Anda dan cara layanan itu saling memanggil, lalu menjalankan masing-masing lewat proxy. Panggilan antarlayanan dan ke API luar muncul dengan nama pemanggilnya.</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>Terminal dan skrip</h3><p>Menjalankan curl, test, atau skrip apa pun dengan proxy dan sertifikatnya sudah disetel untuk tool Node, Python, curl, dan OpenSSL.</p><div class="tools"><code>run_with_proxy</code></div></li>
+        <li><h3>Staging dan PPE</h3><p>Buka situs yang sudah di-deploy di browser debug. Jika berada di balik VPN, teruskan traffic proxy melalui proxy kantor.</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
+        <li><h3>Ponsel dan simulator</h3><p>iPhone, Android, iOS Simulator, Android Emulator, dan Flutter, seperti sebelumnya.</p><div class="tools"><code>device_setup</code></div></li>
+      </ul>
+      <p class="secret-note"><b>Rahasia tetap di tangan Anda.</b> Token, cookie, kata sandi, alamat email, dan nomor kartu sampai ke AI sebagai placeholder, sementara jendela aplikasi tetap menampilkan semuanya.</p>
+      <figure class="clip">
+        <video src="../demo.mp4" poster="../demo-poster.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Claude Code menjalankan empat layanan lokal lewat proxy, membuat pesanan dengan curl, melacaknya antarlayanan, dan menunjuk layanan yang menelan error-nya"></video>
+        <figcaption>Replay singkat dari sesi Claude Code sungguhan: pemanggilan tool-nya, dan aplikasi yang digambar dari traffic yang ditangkapnya.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="block" id="loop">
     <div class="wrap">
       <h2>Seluruh alur debugging, dalam bentuk tool.</h2>
-      <p class="intro">Server MCP mencakup setiap langkah yang biasanya Anda klik satu per satu. Asisten merangkainya; Anda cukup menjelaskan hasil yang diinginkan.</p>
+      <p class="intro">Server MCP mencakup setiap langkah yang biasanya Anda klik satu per satu, untuk setiap sumber. Asisten merangkainya; Anda cukup menjelaskan hasil yang diinginkan.</p>
       <ol class="loop">
-        <li><h3>Hubungkan</h3><p>Memastikan proxy berjalan dan memandu setup ponsel, simulator, atau emulator, lengkap dengan alamat asli komputer Anda.</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
-        <li><h3>Pantau</h3><p>Anda menjalankan aplikasi seperti biasa. Asisten menunggu request yang penting, difilter berdasarkan host, status, atau teks.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
-        <li><h3>Baca</h3><p>Header, body yang sudah didekode, dan timing untuk request mana pun, plus perintah curl untuk mengulangnya.</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
-        <li><h3>Ubah jawabannya</h3><p>Mengubah respons asli menjadi mock, atau menulis yang baru. Backend sama sekali tidak tersentuh.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>Hubungkan</h3><p>Membuka jendela browser, menjalankan layanan atau skrip Anda lewat proxy, atau memandu setup ponsel, simulator, atau emulator.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>Pantau</h3><p>Anda menggunakan aplikasi atau situs seperti biasa. Asisten menunggu request yang penting, difilter berdasarkan sumber, host, status, atau teks.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>Baca</h3><p>Header, body yang sudah didekode, dan timing untuk request mana pun, perintah curl untuk mengulangnya, serta seluruh jalur satu aksi melintasi layanan.</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
+        <li><h3>Ubah jawabannya</h3><p>Mengubah respons asli menjadi mock, menulis yang baru, atau memperlambat endpoint. Backend sama sekali tidak tersentuh.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>
         <li><h3>Intercept langsung</h3><p>Menahan request atau respons berikutnya yang cocok, mengeditnya lalu meneruskannya, atau membuangnya.</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
-        <li><h3>Fokus dan bersihkan</h3><p>Menyematkan API yang sedang Anda kerjakan, membatasi dekripsi HTTPS hanya untuk API tersebut, dan menghapus aturan yang ditambahkannya.</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+        <li><h3>Diagnosis dan bersihkan</h3><p>Mencari tahu kenapa request tidak muncul lalu memperbaikinya, menyematkan API yang sedang Anda kerjakan, dan menghapus aturan yang ditambahkannya.</p><div class="tools"><code>diagnose</code><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code></div></li>
       </ol>
     </div>
   </section>
@@ -411,12 +444,12 @@ footer .coffee img { height: 44px; width: auto; }
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Developer</h3>
           <p>Temukan request di balik bug tanpa meninggalkan editor.</p>
-          <ul class="prompts"><li>Pantau request login waktu aku sign in, terus jelaskan kenapa hasilnya 401.</li><li>Buat mock GET /v1/profile dengan user tanpa avatar dan nama sepanjang 300 karakter.</li><li>Bandingkan header request iOS dan Android ke /search.</li></ul>
+          <ul class="prompts"><li>Jalankan layanan di ~/code/shop lewat proxy, buat satu pesanan, terus kasih tahu layanan mana yang gagal.</li><li>Buat mock GET /v1/profile dengan user tanpa avatar dan nama sepanjang 300 karakter.</li><li>Bandingkan header request iOS dan Android ke /search.</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>QA</h3>
           <p>Uji setiap kondisi error tanpa menunggu build backend.</p>
-          <ul class="prompts"><li>Kembalikan 500 dari /orders, lalu 429, lalu list kosong. Aku cek tiap layarnya.</li><li>Di respons berikutnya, ubah total keranjang jadi 0 dan currency jadi JPY.</li><li>Tampilkan semua request yang gagal atau lebih dari 2 detik di sesi ini.</li></ul>
+          <ul class="prompts"><li>Kembalikan 500 dari /orders, lalu 429, lalu list kosong. Aku cek tiap layarnya.</li><li>Di respons berikutnya, ubah total keranjang jadi 0 dan currency jadi JPY.</li><li>Bikin /search di staging lebih lambat 3 detik biar aku bisa cek spinner-nya, habis itu kembalikan lagi.</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>Security</h3>
@@ -488,7 +521,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>Breakpoint</dt><dd>Hentikan request atau respons, ubah URL, status, header, atau body, lalu lanjutkan atau batalkan.</dd></div>
         <div><dt>Setup ponsel dalam semenit</dt><dd>Pindai kode QR untuk mendapatkan sertifikat. Panduan langkah demi langkah untuk iPhone, Android, simulator, dan emulator.</dd></div>
         <div><dt>Native dan ringan</dt><dd>Satu binary Rust dengan UI native. Tanpa Electron, dan tetap cepat meski menangani ribuan request.</dd></div>
-        <div><dt>Privat secara default</dt><dd>Traffic, aturan, dan key tetap ada di komputer Anda. Perangkat lain di jaringan tidak akan pernah bisa mengakses localhost Anda.</dd></div>
+        <div><dt>Privat secara default</dt><dd>Traffic, aturan, dan key tetap ada di komputer Anda, dan data rahasia sampai ke AI hanya sebagai placeholder. Perangkat lain di jaringan tidak akan pernah bisa mengakses localhost Anda.</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
         <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
@@ -618,7 +651,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>Apakah gratis?</summary><p>Ya. Proyek ini open source dengan lisensi MIT atau Apache-2.0, tanpa akun dan tanpa paket berbayar.</p></details>
         <details><summary>Asisten AI apa saja yang didukung?</summary><p>Asisten apa pun yang mendukung MCP melalui HTTP. Claude Code, Cursor, VS Code (mode agen Copilot), dan Claude Desktop sudah punya konfigurasi siap pakai di aplikasi.</p></details>
-        <details><summary>Apakah traffic saya keluar dari komputer?</summary><p>Aplikasi ini tidak mengirim apa pun ke mana pun. Asisten AI hanya membaca data yang dimintanya dari proxy, dan apa pun yang dibacanya dikirim ke penyedia model asisten tersebut. Jadi sematkan dan dekripsi hanya layanan yang sedang Anda kerjakan.</p></details>
+        <details><summary>Apakah traffic saya keluar dari komputer?</summary><p>Aplikasi ini tidak mengirim apa pun ke mana pun. Asisten AI hanya membaca data yang dimintanya dari proxy, dengan token, cookie, kata sandi, dan data pribadi diganti placeholder, dan apa pun yang dibacanya dikirim ke penyedia model asisten tersebut.</p></details>
         <details><summary>Kenapa traffic aplikasi Flutter saya tidak muncul?</summary><p>HttpClient milik Dart mengabaikan pengaturan proxy perangkat. Atur <code>HttpOverrides.global</code> di build debug, seperti yang ditunjukkan di tab Flutter.</p></details>
         <details><summary>Kenapa aplikasi Android saya gagal lewat HTTPS padahal Chrome berfungsi?</summary><p>Sejak Android 7, aplikasi mengabaikan sertifikat yang diinstal pengguna kecuali aplikasi tersebut mengizinkannya secara eksplisit. Tambahkan network security config dari tab Android Emulator.</p></details>
         <details><summary>Bisakah membaca aplikasi yang memakai certificate pinning?</summary><p>Tidak. Aplikasi dengan pinning menolak sertifikat apa pun yang tidak dikenalinya. Jangan sertakan domainnya dalam dekripsi, dan aplikasi tersebut akan tetap berfungsi normal.</p></details>
@@ -638,7 +671,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
   </div>
 </footer>
 
-<script type="application/json" id="i18n">{"demo_user": "Bikin checkout gagal dengan 500, lalu kasih tahu apa yang dikirim aplikasinya.", "demo_ai_1": "Menunggu request checkout…", "demo_ai_2": "Ketemu. Aplikasi mengirim keranjang tanpa field currency.", "demo_ai_3": "Mock sudah aktif. Ketuk Bayar lagi, nanti muncul layar error 500.", "demo_done": "Selesai dalam 4 pemanggilan tool. Anda tidak membuka satu menu pun.", "copy": "Salin", "copied": "Tersalin", "copy_fail": "Pilih lalu salin"}</script>
+<script type="application/json" id="i18n">{"demo_user": "Pesan B-2 di toko, terus kasih tahu layanan mana yang rusak.", "demo_ai_1": "Layanan sudah dijalankan lewat proxy dan toko sudah dibuka di jendela browser.", "demo_ai_2": "inventory menjawab 409 stok habis, tapi orders mengubahnya jadi 200 “pending”.", "demo_ai_3": "inventory sekarang lebih lambat 2 s, jadi QA bisa mengecek tampilan loading.", "demo_done": "Selesai dalam 5 pemanggilan tool. Tanpa mengedit .env, tanpa membuka menu.", "copy": "Salin", "copied": "Tersalin", "copy_fail": "Pilih lalu salin"}</script>
 <script>
 const T = JSON.parse(document.getElementById('i18n').textContent);
 
@@ -688,7 +721,6 @@ document.addEventListener('click', e => {
   const screen = document.getElementById('screen');
   const replay = document.getElementById('replay');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const H = 'api.myshop.app';
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const row = (m, tag, path, s, cls) => {
     const r = el('div', 'row');
@@ -715,44 +747,50 @@ document.addEventListener('click', e => {
   function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
   function finalState() {
     reset();
-    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
-    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('you', T.demo_user); call('run_with_proxy { cwd: "shop/orders", command: "make run" }');
+    say('ai', T.demo_ai_1); call('get_trace { id: 4 }');
+    say('ai', T.demo_ai_2); call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }');
     say('ai', T.demo_ai_3);
-    addRow('GET', '', H + '/v2/cart', '200', 'ok');
-    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
-    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
-    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
-    screen.className = 'scr bad'; screen.textContent = '500';
+    addRow('POST', '', 'browser → api-gateway /checkout', '200', 'ok');
+    addRow('POST', '', 'api-gateway → orders /orders', '200', 'ok');
+    addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok');
+    addRow('POST', '', 'orders → inventory /reserve', '409', 'err').classList.add('on');
+    screen.className = 'scr good'; screen.textContent = '200';
   }
   async function play() {
     const id = ++run;
     reset();
     try {
-      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
-      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
       await wait(700);
       await type(say('you', ''), T.demo_user);
       await wait(500);
-      call('wait_for_request { host: "' + H + '" }'); fly('go');
-      await wait(500); say('ai', T.demo_ai_1);
-      await wait(900);
-      addRow('GET', '', H + '/v2/cart', '200', 'ok');
-      await wait(700);
-      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
-      screen.className = 'scr good';
-      await wait(800);
-      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      call('backend_setup { path: "~/code/shop" }'); fly('go');
       await wait(600);
-      call('get_request { id: 42 }'); fly('go');
+      call('run_with_proxy { cwd: "shop/orders", command: "make run" }'); fly('go');
+      await wait(600);
+      call('open_browser { url: "localhost:5173/#order=B-2" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(700);
+      addRow('POST', '', 'browser → api-gateway /checkout', '…', 'wait');
+      await wait(450);
+      addRow('POST', '', 'api-gateway → orders /orders', '…', 'wait');
+      await wait(450);
+      addRow('GET', '', 'orders → inventory /stock/B-2', '200', 'ok');
+      await wait(450);
+      const bad = addRow('POST', '', 'orders → inventory /reserve', '409', 'err');
+      await wait(400);
+      for (const r of [...traffic.children].slice(0, 2)) { r.lastChild.textContent = '200'; r.lastChild.className = 's ok'; }
+      screen.className = 'scr good'; screen.textContent = '200'; fly('back');
+      await wait(700);
+      call('get_trace { id: 4 }'); fly('go');
+      bad.classList.add('on');
       await wait(700); say('ai', T.demo_ai_2);
-      await wait(1300);
-      r.classList.remove('on');
-      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
-      await wait(800); say('ai', T.demo_ai_3);
-      await wait(1100);
-      screen.className = 'scr';
-      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
-      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(1500);
+      bad.classList.remove('on');
+      call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }'); fly('go');
+      await wait(800);
+      addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok').classList.add('on');
+      say('ai', T.demo_ai_3); fly('back');
       await wait(900);
       say('done', T.demo_done);
       await wait(5200);
