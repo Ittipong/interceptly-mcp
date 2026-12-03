@@ -329,6 +329,18 @@ pub async fn run_with_proxy(hub: &Hub, a: RunArgs) -> Result<Value, String> {
     if command.is_empty() {
         return Err("command is empty".into());
     }
+    if let Some(bad) = a.env.keys().find(|k| injects_code(k)) {
+        return Err(format!(
+            "{bad} changes what every program loads, so it is not accepted here. Set it in the project yourself if it is really needed."
+        ));
+    }
+    if !a.print_only
+        && !hub
+            .commands_allowed
+            .load(std::sync::atomic::Ordering::Relaxed)
+    {
+        return Err("Running commands is switched off in the app (MCP panel). Use print_only: true to get shell lines the developer can run.".into());
+    }
     let status = hub.status();
     let proxy_port = status
         .listen
@@ -485,6 +497,32 @@ pub async fn run_with_proxy(hub: &Hub, a: RunArgs) -> Result<Value, String> {
         "warnings": warnings,
         "next": format!("Its requests are listed with source \"{name}\" (list_requests source={name}); calls through the routes above are too. list_processes shows its output; stop_process ends it."),
     }))
+}
+
+/// Settings that make programs load extra code; an assistant has no business setting them.
+fn injects_code(key: &str) -> bool {
+    let k = key.to_ascii_uppercase();
+    k.starts_with("LD_")
+        || k.starts_with("DYLD_")
+        || matches!(
+            k.as_str(),
+            "NODE_OPTIONS"
+                | "BASH_ENV"
+                | "ENV"
+                | "ZDOTDIR"
+                | "PYTHONSTARTUP"
+                | "PYTHONPATH"
+                | "PERL5OPT"
+                | "PERL5LIB"
+                | "RUBYOPT"
+                | "RUBYLIB"
+                | "JAVA_TOOL_OPTIONS"
+                | "_JAVA_OPTIONS"
+                | "PROMPT_COMMAND"
+                | "PATH"
+                | "SHELL"
+                | "HOME"
+        )
 }
 
 fn state_text(s: &State) -> String {
@@ -1090,6 +1128,22 @@ fn node_proxies_https_module(version: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_that_load_code_are_refused() {
+        for k in [
+            "LD_PRELOAD",
+            "DYLD_INSERT_LIBRARIES",
+            "NODE_OPTIONS",
+            "bash_env",
+            "PATH",
+        ] {
+            assert!(injects_code(k), "{k}");
+        }
+        for k in ["ORDERS_URL", "PORT", "LOG_LEVEL"] {
+            assert!(!injects_code(k), "{k}");
+        }
+    }
 
     #[test]
     fn hosts_from_urls_and_names() {
