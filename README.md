@@ -279,7 +279,7 @@ harmless. The certificate stays until you erase the simulator, and each simulato
 with its body decrypted. You can also open a page from the terminal:
 `xcrun simctl openurl booted https://example.com`.
 
-Checked with Xcode 26.1 on iOS 18.5 (iPhone 16) and iOS 26.1 (iPhone 17). Safari on iOS 26
+Checked with Xcode 26.1.1 on iOS 18.5 (iPhone 16) and iOS 26.1 (iPhone 17). Safari on iOS 26
 reports `iPhone OS 18_7` in its user agent, so don't rely on the user agent to tell versions apart.
 
 ### Android Emulator
