@@ -57,7 +57,7 @@ impl LanHosts {
         inner.names.insert(normalize(host));
     }
 
-    fn covers(&self, host: &str) -> bool {
+    pub(crate) fn covers(&self, host: &str) -> bool {
         let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
         inner.all || inner.names.contains(&normalize(host))
     }
@@ -123,13 +123,15 @@ pub(crate) fn https_connector(
     lan_hosts: LanHosts,
     upstream: SharedUpstream,
 ) -> HttpsConnector<UpstreamConnector> {
-    let mut http = HttpConnector::new_with_resolver(GuardedResolver { lan_hosts });
+    let mut http = HttpConnector::new_with_resolver(GuardedResolver {
+        lan_hosts: lan_hosts.clone(),
+    });
     http.enforce_http(false);
     hyper_rustls::HttpsConnectorBuilder::new()
         .with_tls_config(tls)
         .https_or_http()
         .enable_http1()
-        .wrap_connector(UpstreamConnector::new(http, upstream))
+        .wrap_connector(UpstreamConnector::new(http, upstream, lan_hosts))
 }
 
 /// True if the request goes to a loopback, unspecified or link-local address,

@@ -1,9 +1,10 @@
 //! Sending traffic on through another proxy, such as a company proxy that is the
 //! only way to reach staging servers behind a VPN.
 //!
-//! HTTPS goes through the upstream proxy with `CONNECT`; plain HTTP is sent to it
-//! in absolute form, which is how HTTP proxies expect it. This computer's own
-//! services (`localhost`, loopback addresses) are always reached directly.
+//! Every connection goes through the upstream proxy as a `CONNECT` tunnel, plain
+//! HTTP included, so the proxy's credentials are only ever sent to the proxy.
+//! This computer's own services (`localhost`, loopback addresses) are always
+//! reached directly.
 
 use std::error::Error as StdError;
 use std::future::Future;
@@ -13,13 +14,13 @@ use std::task::{Context, Poll};
 
 use hudsucker::hyper::Uri;
 use hudsucker::hyper::header::HeaderValue;
-use hudsucker::hyper_util::client::legacy::connect::{Connected, Connection, HttpConnector};
+use hudsucker::hyper_util::client::legacy::connect::HttpConnector;
 use hudsucker::hyper_util::rt::TokioIo;
 use hyper_util::client::legacy::connect::proxy::Tunnel;
 use tokio::net::TcpStream;
 
 use crate::decrypt::{host_matches, normalize_host};
-use crate::guard::GuardedResolver;
+use crate::guard::{GuardedResolver, LanHosts};
 
 /// The upstream proxy, if any. The app changes it while the proxy runs; it applies
 /// to connections opened afterwards.
@@ -109,6 +110,14 @@ impl Upstream {
         !local && !self.bypass.iter().any(|b| host_matches(b, &host))
     }
 
+    fn is_on_this_computer(&self) -> bool {
+        let host = normalize_host(self.uri.host().unwrap_or_default());
+        host == "localhost"
+            || host
+                .parse::<std::net::IpAddr>()
+                .is_ok_and(|ip| ip.is_loopback() || ip.is_unspecified())
+    }
+
     pub(crate) fn authorization(&self) -> Option<HeaderValue> {
         self.authorization
             .as_deref()
@@ -116,103 +125,85 @@ impl Upstream {
     }
 }
 
-/// The plain TCP connector, sending through the upstream proxy when one applies.
+/// The plain TCP connector, tunnelling through the upstream proxy when one applies.
 #[derive(Clone)]
 pub(crate) struct UpstreamConnector {
     direct: HttpConnector<GuardedResolver>,
     upstream: SharedUpstream,
+    lan_hosts: LanHosts,
 }
 
 impl UpstreamConnector {
-    pub(crate) fn new(direct: HttpConnector<GuardedResolver>, upstream: SharedUpstream) -> Self {
-        Self { direct, upstream }
+    pub(crate) fn new(
+        direct: HttpConnector<GuardedResolver>,
+        upstream: SharedUpstream,
+        lan_hosts: LanHosts,
+    ) -> Self {
+        Self {
+            direct,
+            upstream,
+            lan_hosts,
+        }
     }
 }
 
 type BoxError = Box<dyn StdError + Send + Sync>;
 
 impl tower_service::Service<Uri> for UpstreamConnector {
-    type Response = Conn;
+    type Response = TokioIo<TcpStream>;
     type Error = BoxError;
-    type Future = Pin<Box<dyn Future<Output = Result<Conn, BoxError>> + Send>>;
+    type Future = Pin<Box<dyn Future<Output = Result<Self::Response, BoxError>> + Send>>;
 
     fn poll_ready(&mut self, _cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
         Poll::Ready(Ok(()))
     }
 
     fn call(&mut self, dst: Uri) -> Self::Future {
+        let host = dst.host().unwrap_or_default();
+        // An upstream proxy on this computer would resolve names itself and could
+        // reach local services, so names other devices asked for go direct, where
+        // the guarded resolver checks them.
         let upstream = self
             .upstream
             .read()
             .unwrap_or_else(|e| e.into_inner())
             .clone()
-            .filter(|u| dst.host().is_some_and(|h| u.applies_to(h)));
+            .filter(|u| u.applies_to(host))
+            .filter(|u| !(u.is_on_this_computer() && self.lan_hosts.covers(host)));
         let mut direct = self.direct.clone();
         Box::pin(async move {
             let Some(up) = upstream else {
-                let io = direct.call(dst).await?;
-                return Ok(Conn { io, proxied: false });
+                return Ok(direct.call(dst).await?);
             };
-            if dst.scheme_str() == Some("https") {
-                let mut tunnel = Tunnel::new(up.uri.clone(), direct);
-                if let Some(auth) = up.authorization() {
-                    tunnel = tunnel.with_auth(auth);
-                }
-                let io = tunnel
-                    .call(dst)
-                    .await
-                    .map_err(|e| format!("upstream proxy {}: {}", up.address(), error_chain(&e)))?;
-                Ok(Conn { io, proxied: false })
-            } else {
-                let io = direct
-                    .call(up.uri.clone())
-                    .await
-                    .map_err(|e| format!("upstream proxy {}: {}", up.address(), error_chain(&e)))?;
-                Ok(Conn { io, proxied: true })
+            // Plain HTTP is tunnelled too, so the proxy's credentials only ever go
+            // to the proxy, never into a request a server could see.
+            let mut tunnel = Tunnel::new(up.uri.clone(), direct);
+            if let Some(auth) = up.authorization() {
+                tunnel = tunnel.with_auth(auth);
             }
+            let dst = with_port(dst);
+            tunnel
+                .call(dst)
+                .await
+                .map_err(|e| format!("upstream proxy {}: {}", up.address(), error_chain(&e)).into())
         })
     }
 }
 
-/// A connection to the server, or to the upstream proxy for plain HTTP (then
-/// requests must be sent with the full URL).
-pub(crate) struct Conn {
-    io: TokioIo<TcpStream>,
-    proxied: bool,
-}
-
-impl Connection for Conn {
-    fn connected(&self) -> Connected {
-        self.io.connected().proxy(self.proxied)
+/// CONNECT needs a port; fill in the scheme's default.
+fn with_port(dst: Uri) -> Uri {
+    if dst.port_u16().is_some() {
+        return dst;
     }
-}
-
-impl hudsucker::hyper::rt::Read for Conn {
-    fn poll_read(
-        mut self: Pin<&mut Self>,
-        cx: &mut Context<'_>,
-        buf: hudsucker::hyper::rt::ReadBufCursor<'_>,
-    ) -> Poll<std::io::Result<()>> {
-        Pin::new(&mut self.io).poll_read(cx, buf)
-    }
-}
-
-impl hudsucker::hyper::rt::Write for Conn {
-    fn poll_write(
-        mut self: Pin<&mut Self>,
-        cx: &mut Context<'_>,
-        buf: &[u8],
-    ) -> Poll<std::io::Result<usize>> {
-        Pin::new(&mut self.io).poll_write(cx, buf)
-    }
-
-    fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
-        Pin::new(&mut self.io).poll_flush(cx)
-    }
-
-    fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
-        Pin::new(&mut self.io).poll_shutdown(cx)
-    }
+    let port = if dst.scheme_str() == Some("https") {
+        443
+    } else {
+        80
+    };
+    let host = dst.host().unwrap_or_default().to_owned();
+    let mut parts = dst.into_parts();
+    parts.authority = format!("{host}:{port}").parse().ok();
+    Uri::from_parts(parts).unwrap_or_else(|_| Uri::from_static("http://invalid:80"))
 }
 
 fn error_chain(err: &dyn StdError) -> String {
@@ -314,6 +305,25 @@ mod tests {
         assert!(!u.applies_to("api.localhost"));
         assert!(!u.applies_to("internal.example"));
         assert!(!u.applies_to("git.internal.example"));
+    }
+
+    #[test]
+    fn knows_when_the_proxy_runs_on_this_computer() {
+        assert!(
+            Upstream::parse("127.0.0.1:3128", &[])
+                .unwrap()
+                .is_on_this_computer()
+        );
+        assert!(
+            Upstream::parse("localhost:3128", &[])
+                .unwrap()
+                .is_on_this_computer()
+        );
+        assert!(
+            !Upstream::parse("proxy.corp.example:3128", &[])
+                .unwrap()
+                .is_on_this_computer()
+        );
     }
 
     #[test]
