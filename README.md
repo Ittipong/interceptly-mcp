@@ -426,6 +426,9 @@ need only the steps above.
 2. Mobile Debug Proxy saves the response to a file in `maps/` and adds a rule for that URL.
 3. Edit the file. The next matching request gets the file's contents and never reaches the server.
 
+Removing a rule also deletes its file when the file is in `maps/` and no other rule uses it.
+Files you picked yourself from elsewhere are never deleted.
+
 **Pause and edit**
 
 1. Select a request and press **Breakpoint**, or add a pattern in **Rules**.

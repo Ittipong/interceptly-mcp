@@ -31,12 +31,8 @@ impl RulesState {
 
     /// Changes the rules, saves them and refreshes the panel.
     pub fn update(&self, ui: &AppWindow, change: impl FnOnce(&mut Rules)) {
-        let snapshot = {
-            let mut rules = self.shared.write().unwrap_or_else(|e| e.into_inner());
-            change(&mut rules);
-            rules.clone()
-        };
-        if let Err(e) = rules_file::save(&self.dir, &snapshot) {
+        let (snapshot, saved) = rules_file::change_and_save(&self.shared, &self.dir, change);
+        if let Err(e) = saved {
             ui.set_rules_message(format!("Could not save the rules: {e}").into());
         }
         self.show(&snapshot);

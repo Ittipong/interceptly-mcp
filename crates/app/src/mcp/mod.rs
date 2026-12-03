@@ -460,11 +460,15 @@ mod tests {
         );
         // Stands in for the window: applies rule edits as the UI thread would.
         let rules = options.rules.clone();
+        let data_dir = dir.path().to_owned();
         std::thread::spawn(move || {
             while let Ok(cmd) = commands.recv() {
                 if let UiCommand::EditRules(edit, done) = cmd {
-                    let result = edit(&mut rules.write().unwrap());
-                    let _ = done.send(result);
+                    let mut result = None;
+                    let _ = crate::rules_file::change_and_save(&rules, &data_dir, |r| {
+                        result = Some(edit(r));
+                    });
+                    let _ = done.send(result.unwrap());
                 }
             }
         });
@@ -520,6 +524,11 @@ mod tests {
         let (_, body) = post(server.addr, &auth, &call.to_string()).await;
         let v: Value = serde_json::from_str(&body).unwrap();
         assert_eq!(v["result"]["isError"], false, "{body}");
+        let added: Value =
+            serde_json::from_str(v["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+        let mock_file = std::path::PathBuf::from(added["file"].as_str().unwrap());
+        assert!(mock_file.starts_with(dir.path().join("maps")), "{added}");
+        assert!(mock_file.exists());
 
         // A request through the proxy now gets the mock.
         let ca = RootCa::load_or_create(dir.path()).unwrap();
@@ -534,6 +543,19 @@ mod tests {
         c.read_to_string(&mut out).await.unwrap();
         assert!(out.starts_with("HTTP/1.1 503"), "{out}");
         assert!(out.ends_with("{\"down\":true}"), "{out}");
+
+        // Removing the mock deletes the file add_mock saved for it.
+        let remove = json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"remove_rule","arguments":{
+            "kind": "mock", "index": 0, "pattern": "*/v1/profile"}}});
+        let (_, body) = post(server.addr, &auth, &remove.to_string()).await;
+        let v: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(v["result"]["isError"], false, "{body}");
+        assert!(
+            !mock_file.exists(),
+            "{} was left behind",
+            mock_file.display()
+        );
+        assert!(crate::rules_file::load(dir.path()).map_local.is_empty());
 
         // Tool errors come back as results the assistant can read.
         let bad = json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_request","arguments":{"id": 999}}});

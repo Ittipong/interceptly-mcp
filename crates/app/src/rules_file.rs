@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use proxy_core::{Header, Rules};
+use proxy_core::{Header, MapLocalRule, Rules, SharedRules};
 
 pub const RULES_FILE: &str = "rules.json";
 
@@ -65,6 +65,53 @@ pub fn extension_for(content_type: Option<&str>) -> &'static str {
     }
 }
 
+/// Changes the shared rules and saves them to `dir`. Response files the app saved in
+/// `dir/maps` that no rule uses any more are then deleted, but only once the save
+/// worked: until then `rules.json` still points at them.
+pub fn change_and_save(
+    shared: &SharedRules,
+    dir: &Path,
+    change: impl FnOnce(&mut Rules),
+) -> (Rules, std::io::Result<()>) {
+    let (before, snapshot) = {
+        let mut rules = shared.write().unwrap_or_else(|e| e.into_inner());
+        let before = rules.map_local.clone();
+        change(&mut rules);
+        (before, rules.clone())
+    };
+    let saved = save(dir, &snapshot);
+    if saved.is_ok() {
+        for file in unused_map_files(&dir.join("maps"), &before, &snapshot.map_local) {
+            if let Err(e) = std::fs::remove_file(&file)
+                && e.kind() != std::io::ErrorKind::NotFound
+            {
+                tracing::warn!(file = %file.display(), "could not delete unused mock file: {e}");
+            }
+        }
+    }
+    (snapshot, saved)
+}
+
+/// Files the app wrote into `maps_dir` that a rule change left unused: used by a
+/// Map Local rule in `before`, by none in `after`. Files elsewhere are the user's
+/// own and are never listed.
+pub fn unused_map_files(
+    maps_dir: &Path,
+    before: &[MapLocalRule],
+    after: &[MapLocalRule],
+) -> Vec<PathBuf> {
+    let mut unused: Vec<PathBuf> = before
+        .iter()
+        .map(|r| &r.file)
+        .filter(|f| f.parent() == Some(maps_dir))
+        .filter(|f| !after.iter().any(|r| &r.file == *f))
+        .cloned()
+        .collect();
+    unused.sort();
+    unused.dedup();
+    unused
+}
+
 /// Where a saved response goes: `<maps>/<host>_<id>.<ext>`, host made file-safe.
 pub fn map_file_path(maps_dir: &Path, host: &str, id: u64, content_type: Option<&str>) -> PathBuf {
     let safe: String = host
@@ -115,7 +162,44 @@ pub fn text_to_headers(text: &str) -> Result<Vec<Header>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use proxy_core::{BreakpointRule, MapLocalRule};
+    use proxy_core::BreakpointRule;
+
+    fn mock(pattern: &str, file: &Path) -> MapLocalRule {
+        MapLocalRule {
+            enabled: true,
+            pattern: pattern.into(),
+            file: file.to_owned(),
+            status: 200,
+        }
+    }
+
+    #[test]
+    fn only_unused_files_in_maps_are_unused() {
+        let maps = Path::new("/data/maps");
+        let a = maps.join("mock_1.json");
+        let b = maps.join("mock_2.json");
+        let shared = maps.join("shared.json");
+        let users_own = Path::new("/Users/me/fixtures/u.json");
+        let before = vec![
+            mock("a", &a),
+            mock("b", &b),
+            mock("s1", &shared),
+            mock("s2", &shared),
+            mock("own", users_own),
+        ];
+        // Removing everything but `b` and one of the two rules sharing a file.
+        let after = vec![mock("b", &b), mock("s2", &shared)];
+        assert_eq!(unused_map_files(maps, &before, &after), vec![a.clone()]);
+        // The user's own file is never listed, even when no rule uses it.
+        assert_eq!(
+            unused_map_files(maps, &before, &[]),
+            vec![a.clone(), b, shared]
+        );
+        // A rule that now points at another file (add_mock on the same pattern).
+        let replaced = vec![mock("a", &maps.join("mock_3.json"))];
+        assert_eq!(unused_map_files(maps, &[mock("a", &a)], &replaced), vec![a]);
+        assert!(unused_map_files(maps, &before, &before).is_empty());
+    }
 
     #[test]
     fn saved_rules_load_back() {
