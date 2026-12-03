@@ -7,6 +7,7 @@
 //! rebinding. An access key can be required too, for computers shared with
 //! other people.
 
+pub mod sources;
 pub mod tools;
 
 use std::convert::Infallible;
@@ -45,6 +46,9 @@ pub struct Settings {
     /// Ask for `Authorization: Bearer <key>` as well. Off by default: the server is
     /// only reachable from this computer and web pages are already turned away.
     pub require_key: bool,
+    /// Give assistants secrets and personal data as they are. Off by default:
+    /// they are replaced with placeholders (see `redact`).
+    pub show_secrets: bool,
 }
 
 impl Default for Settings {
@@ -53,6 +57,7 @@ impl Default for Settings {
             autostart: false,
             port: DEFAULT_PORT,
             require_key: false,
+            show_secrets: false,
         }
     }
 }
@@ -456,6 +461,7 @@ mod tests {
             options.breakpoints.clone(),
             Default::default(),
             options.decryption.clone(),
+            options.upstream.clone(),
             dir.path().to_owned(),
         );
         // Stands in for the window: applies rule edits as the UI thread would.

@@ -27,6 +27,7 @@ impl McpControl {
         dir: PathBuf,
     ) -> std::io::Result<Self> {
         let settings = Settings::load(&dir);
+        hub.redactor.set_on(!settings.show_secrets);
         // The key file is only made once someone turns the key on.
         let token = if settings.require_key {
             Some(mcp::load_or_create_token(&dir)?)
@@ -78,6 +79,7 @@ impl McpControl {
         ui.set_mcp_url(self.url().into());
         ui.set_mcp_autostart(self.settings.borrow().autostart);
         ui.set_mcp_require_key(self.settings.borrow().require_key);
+        ui.set_mcp_show_secrets(self.settings.borrow().show_secrets);
         let token = self.token.read().unwrap_or_else(|e| e.into_inner()).clone();
         let (hint, snippet) =
             mcp::client_config(ui.get_mcp_client(), &self.url(), token.as_deref());
@@ -127,6 +129,17 @@ pub fn wire(ui: &AppWindow, control: Rc<McpControl>) {
         move |on| {
             with(&|ui| {
                 control.settings.borrow_mut().autostart = on;
+                control.save_settings(ui);
+            });
+        }
+    });
+
+    ui.on_mcp_show_secrets_toggled({
+        let (control, with) = (control.clone(), with.clone());
+        move |on| {
+            with(&|ui| {
+                control.settings.borrow_mut().show_secrets = on;
+                control.hub.redactor.set_on(!on);
                 control.save_settings(ui);
             });
         }

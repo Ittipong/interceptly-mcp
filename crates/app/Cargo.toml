@@ -11,12 +11,14 @@ homepage.workspace = true
 [dependencies]
 proxy-core = { workspace = true }
 slint = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["process", "io-util"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 dirs = { workspace = true }
 anyhow = "1"
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+regex = "1"
 qrcode = { version = "0.14", default-features = false }
 serde = { version = "1", features = ["derive"] }
 rfd = "0.15"
@@ -25,6 +27,9 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
 getrandom = "0.3"
 arboard = { version = "3", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [build-dependencies]
 slint-build = { workspace = true }

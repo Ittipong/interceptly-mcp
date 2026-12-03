@@ -32,6 +32,7 @@ export struct RequestRow {
     method: string,
     status: string,
     status-kind: int,
+    source: string,
     host: string,
     path: string,
     duration: string,
@@ -50,6 +51,7 @@ global Theme {
     out property <length> col-method: 64px;
     out property <length> col-tag: 38px;
     out property <length> col-status: 52px;
+    out property <length> col-source: 96px;
     out property <length> col-host: 220px;
     out property <length> col-duration: 76px;
     out property <length> col-size: 72px;
@@ -95,6 +97,7 @@ component RequestRowView inherits Rectangle {
                 border-radius: 4px;
                 background: root.item.tag == "MAP" ? Theme.redirect
                     : root.item.tag == "TUN" ? Theme.muted
+                    : root.item.tag == "SLOW" ? Theme.client-error
                     : Theme.paused;
                 Text {
                     text: root.item.tag;
@@ -118,6 +121,7 @@ component RequestRowView inherits Rectangle {
                 : root.item.status-kind == 5 ? Theme.paused
                 : Theme.muted;
         }
+        Cell { width: Theme.col-source; text: root.item.source; color: Theme.muted; }
         Cell { width: Theme.col-host; text: root.item.host; }
         Cell { horizontal-stretch: 1; text: root.item.path; color: root.selected ? Palette.selection-foreground : Palette.foreground; }
         Cell { width: Theme.col-duration; text: root.item.duration; horizontal-alignment: right; color: Theme.muted; }
@@ -488,6 +492,7 @@ component McpPanel inherits Rectangle {
     in property <string> url;
     in-out property <bool> autostart;
     in-out property <bool> require-key;
+    in-out property <bool> show-secrets;
     in property <int> client;
     in property <string> hint;
     in property <string> snippet;
@@ -496,6 +501,7 @@ component McpPanel inherits Rectangle {
     callback start-stop();
     callback autostart-toggled(bool);
     callback require-key-toggled(bool);
+    callback show-secrets-toggled(bool);
     callback client-chosen(int);
     callback copy();
     callback new-key();
@@ -553,6 +559,16 @@ component McpPanel inherits Rectangle {
                 text: root.require-key
                     ? "Only apps on this computer can connect, and only with the access key included below."
                     : "Only apps on this computer can connect; web pages are turned away. Turn on the key if other people use this computer.";
+            }
+            CheckBox {
+                text: "Show secrets and personal data to the assistant";
+                checked <=> root.show-secrets;
+                toggled => { root.show-secrets-toggled(self.checked); }
+            }
+            Hint {
+                text: root.show-secrets
+                    ? "The assistant sees tokens, cookies, passwords, e-mail addresses and card numbers as they are."
+                    : "Tokens, cookies, passwords, e-mail addresses and card numbers reach the assistant as placeholders like [hidden:token:7f3a]. This window still shows everything.";
             }
 
             Rectangle { height: 6px; }
@@ -911,6 +927,7 @@ export component AppWindow inherits Window {
     in property <string> mcp-url;
     in-out property <bool> mcp-autostart;
     in-out property <bool> mcp-require-key;
+    in-out property <bool> mcp-show-secrets;
     in-out property <int> mcp-client;
     in property <string> mcp-hint;
     in property <string> mcp-snippet;
@@ -918,6 +935,7 @@ export component AppWindow inherits Window {
     callback mcp-start-stop();
     callback mcp-autostart-toggled(bool);
     callback mcp-require-key-toggled(bool);
+    callback mcp-show-secrets-toggled(bool);
     callback mcp-client-chosen(int);
     callback mcp-copy();
     callback mcp-new-key();
@@ -1067,6 +1085,7 @@ export component AppWindow inherits Window {
                         HeaderCell { width: Theme.col-method; text: "Method"; }
                         HeaderCell { width: Theme.col-tag; text: ""; }
                         HeaderCell { width: Theme.col-status; text: "Status"; }
+                        HeaderCell { width: Theme.col-source; text: "From"; }
                         HeaderCell { width: Theme.col-host; text: "Host"; }
                         HeaderCell { horizontal-stretch: 1; text: "Path"; }
                         HeaderCell { width: Theme.col-duration; text: "Time"; horizontal-alignment: right; }
@@ -1084,7 +1103,7 @@ export component AppWindow inherits Window {
                     text: root.total-count == 0
                         ? (!root.proxy-running ? "The proxy is stopped. Press Start proxy to capture traffic again."
                             : !root.recording ? "Recording is paused. Traffic still passes through; press Record to list it again."
-                            : "Waiting for traffic. Point an app or device at " + root.listen-address + ".")
+                            : "Waiting for traffic. Point an app or device at " + root.listen-address + ", or ask your AI assistant to open a browser or run a service through the proxy.")
                         : "No requests here. Choose All requests in the sidebar or change the filter.";
                     color: Theme.muted;
                     horizontal-alignment: center;
@@ -1164,6 +1183,7 @@ export component AppWindow inherits Window {
                 url: root.mcp-url;
                 autostart <=> root.mcp-autostart;
                 require-key <=> root.mcp-require-key;
+                show-secrets <=> root.mcp-show-secrets;
                 client: root.mcp-client;
                 hint: root.mcp-hint;
                 snippet: root.mcp-snippet;
@@ -1172,6 +1192,7 @@ export component AppWindow inherits Window {
                 start-stop => { root.mcp-start-stop(); }
                 autostart-toggled(on) => { root.mcp-autostart-toggled(on); }
                 require-key-toggled(on) => { root.mcp-require-key-toggled(on); }
+                show-secrets-toggled(on) => { root.mcp-show-secrets-toggled(on); }
                 client-chosen(i) => { root.mcp-client-chosen(i); }
                 copy => { root.mcp-copy(); }
                 new-key => { root.mcp-new-key(); }

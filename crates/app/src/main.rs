@@ -5,12 +5,16 @@ mod device;
 mod domains;
 mod domains_view;
 mod hub;
+mod launch;
 mod mcp;
 mod mcp_view;
 mod paused_view;
+mod project;
+mod redact;
 mod rules_file;
 mod rules_view;
 mod store;
+mod trace;
 
 use std::cell::{Cell, RefCell};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -42,7 +46,7 @@ const SUPPORT_URL: &str = "https://www.buymeacoffee.com/ittipongit7";
 /// Owns the running proxy and can restart it on another address.
 struct ProxyControl {
     runtime: tokio::runtime::Runtime,
-    ca: RootCa,
+    ca: Arc<RootCa>,
     events: mpsc::UnboundedSender<ProxyEvent>,
     /// Shared across restarts, so request numbers never repeat in the list and
     /// rules and pauses carry over.
@@ -140,13 +144,16 @@ fn main() -> Result<()> {
             .context("could not find the user's application data folder")?
             .join("mobile-debug-proxy"),
     };
-    let ca = RootCa::load_or_create(&data_dir)?;
+    let ca = Arc::new(RootCa::load_or_create(&data_dir)?);
     let ca_path = ca.cert_path().to_path_buf();
 
     let (pins, decryption) = domains::load(&data_dir);
     let options = ProxyOptions {
         rules: std::sync::Arc::new(std::sync::RwLock::new(rules_file::load(&data_dir))),
         decryption: Arc::new(std::sync::RwLock::new(decryption)),
+        upstream: Arc::new(std::sync::RwLock::new(mcp::sources::load_upstream(
+            &data_dir,
+        ))),
         ..ProxyOptions::default()
     };
     let pins: domains::SharedPins = Arc::new(std::sync::RwLock::new(pins));
@@ -164,6 +171,7 @@ fn main() -> Result<()> {
         breakpoints.clone(),
         pins,
         options.decryption.clone(),
+        options.upstream.clone(),
         data_dir.clone(),
     );
     let runtime = tokio::runtime::Runtime::new().context("could not start the async runtime")?;
@@ -171,6 +179,13 @@ fn main() -> Result<()> {
     let (proxy_tx, proxy_rx) = mpsc::unbounded_channel();
     let (window_tx, window_rx) = mpsc::unbounded_channel();
     hub::spawn_relay(runtime.handle(), hub.clone(), proxy_rx, window_tx);
+    let launcher = Arc::new(launch::Launcher::new(
+        ca.clone(),
+        proxy_tx.clone(),
+        options.clone(),
+        data_dir.clone(),
+    ));
+    hub.set_launcher(launcher.clone());
     let mcp = Rc::new(
         mcp_view::McpControl::new(runtime.handle().clone(), hub.clone(), data_dir.clone())
             .context("could not set up the MCP access key")?,
@@ -218,6 +233,8 @@ fn main() -> Result<()> {
     ui.run()?;
 
     mcp.stop();
+    // Commands started for the assistant end with the app.
+    launcher.stop_all();
     // Nothing is left hanging in a client when the window closes.
     breakpoints.release_all();
     control.borrow_mut().shutdown();

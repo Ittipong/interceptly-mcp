@@ -160,6 +160,7 @@ impl Store {
             Outcome::Done(res) => match res.note.as_deref() {
                 Some(n) if n.starts_with("Map Local") => "MAP",
                 Some(n) if n.starts_with(TUNNEL_NOTE) => "TUN",
+                Some(n) if n.starts_with("Delayed") => "SLOW",
                 Some(_) => "EDIT",
                 None => "",
             },
@@ -171,6 +172,7 @@ impl Store {
             method: r.method.as_str().into(),
             status: status.into(),
             status_kind,
+            source: r.source.as_deref().unwrap_or_default().into(),
             host: r.host.as_str().into(),
             path: r.path.as_str().into(),
             duration: duration.into(),
@@ -274,7 +276,7 @@ impl Store {
 /// Case-insensitive match on method, host or path. `filter` must already be lowercase.
 pub fn row_matches(row: &RequestRow, filter: &str) -> bool {
     filter.is_empty()
-        || [&row.method, &row.host, &row.path]
+        || [&row.method, &row.host, &row.path, &row.source]
             .iter()
             .any(|field: &&SharedString| field.to_lowercase().contains(filter))
 }
