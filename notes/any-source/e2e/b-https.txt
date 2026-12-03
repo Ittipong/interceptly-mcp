@@ -1,0 +1,21 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) driving the app over MCP.
+# Only the mobile-debug-proxy tools were allowed. Tool calls in order, then the answer.
+TOOL get_status {}
+TOOL list_rules {}
+TOOL open_browser {"url": "https://httpbin.org/json"}
+TOOL wait_for_request {"source": "browser", "url_contains": "httpbin.org/json", "since_id": 35}
+TOOL get_request {"id": 36}
+TOOL add_mock {"url_pattern": "https://httpbin.org/json", "body": "{\"slideshow\":{\"title\":\"Mocked by the proxy\"}}"}
+TOOL open_browser {"url": "https://httpbin.org/json"}
+TOOL wait_for_request {"source": "browser", "url_contains": "httpbin.org/json", "since_id": 36}
+TOOL get_request {"id": 38}
+TOOL list_rules {}
+TOOL remove_rule {"kind": "mock", "index": 0, "pattern": "https://httpbin.org/json"}
+SAY ผมเปิด `https://httpbin.org/json` ใน debug browser แล้ว หน้าเว็บได้ `200` เป็น JSON ขนาด 429 bytes (request #36, ใช้เวลา 1137 ms) คือ `slideshow` ชื่อ "Sample Slide Show" โดย "Yours Truly" มี 2 สไลด์ ได้แก่ "Wake up to WonderWidgets!" และ "Overview"
+
+หลังตั้ง mock แล้วเปิดอีกครั้ง (request #38) browser ได้ `200` พร้อม body `{"slideshow":{"title":"Mocked by the proxy"}}`
+
+traffic ที่จับได้ยืนยันว่า proxy ตอบเองโดยไม่ได้ติดต่อ server: มี note `Map Local`, มี response header `x-mobile-debug-proxy: map-local` และใช้เวลา 0 ms
+
+ลบ mock ออกเรียบร้อยแล้ว
+RESULT success turns 13

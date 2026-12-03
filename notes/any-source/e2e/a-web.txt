@@ -1,0 +1,22 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) driving the app over MCP.
+# Only the mobile-debug-proxy tools were allowed. Tool calls in order, then the answer.
+TOOL get_status {}
+TOOL list_rules {}
+TOOL list_processes {}
+TOOL list_requests {"limit": 20}
+TOOL open_browser {"url": "http://localhost:5173/#order=A-1"}
+TOOL wait_for_request {"source": "browser", "url_contains": "checkout", "method": "POST", "since_id": 5}
+TOOL get_request {"id": 12}
+TOOL get_trace {"id": 12}
+TOOL add_delay {"url_pattern": "localhost:8082/stock/*", "delay_ms": 2000}
+TOOL open_browser {"url": "http://localhost:5173/#order=A-1"}
+TOOL wait_for_request {"source": "browser", "url_contains": "checkout", "method": "POST", "since_id": 17}
+TOOL get_trace {"id": 20}
+TOOL get_request {"id": 20}
+TOOL remove_rule {"kind": "delay", "index": 0, "pattern": "localhost:8082/stock/*"}
+SAY **หน้าเว็บส่ง** `POST http://localhost:3000/api/checkout` ด้วย `{"sku":"A-1","qty":1,"email":"[hidden:personal:d41115]"}` (proxy ซ่อน email ไว้) และ**ได้ 200 กลับมา** ใน 66 ms: `{"orderId":"ord-53659","sku":"A-1","status":"confirmed","shipping":"standard","requestId":"6de78e27-3276-4504-b88f-d49d92878d24"}`
+
+หลังตั้ง delay 2000 ms ที่ `localhost:8082/stock/*` แล้วเปิดหน้าเดิมอีกครั้ง checkout ใหม่ได้ 200 และใช้เวลา **2069 ms ช้าลงประมาณ 2 วินาที** โดย trace แสดงว่า `GET /stock/A-1` ถูกหน่วง 2000 ms
+
+ลบ delay ออกแล้วครับ การทดสอบนี้สร้าง order ไว้ 2 รายการ คือ `ord-53659` และ `ord-62327`
+RESULT success turns 16
