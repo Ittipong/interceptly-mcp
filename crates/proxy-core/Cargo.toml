@@ -24,6 +24,7 @@ if-addrs = "0.15.0"
 serde = { version = "1", features = ["derive"] }
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "tls12", "webpki-tokio", "logging"] }
 tower-service = "0.3"
+aws-lc-rs = "1"
 hyper-util = { version = "0.1.21", features = ["client-legacy", "client-proxy", "tokio"] }
 
 [dev-dependencies]

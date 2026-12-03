@@ -85,6 +85,19 @@ impl RootCa {
         &self.cert_pem
     }
 
+    /// SHA-256 of the CA's public key (SubjectPublicKeyInfo), base64: what Chrome's
+    /// `--ignore-certificate-errors-spki-list` takes. Every site certificate the
+    /// proxy makes uses this same key, so Chrome accepts them without installing the CA.
+    pub fn spki_sha256(&self) -> Result<String, CaError> {
+        use hudsucker::rcgen::PublicKeyData;
+        let key = KeyPair::from_pem(&self.key_pem)?;
+        let digest = ::aws_lc_rs::digest::digest(
+            &::aws_lc_rs::digest::SHA256,
+            &key.subject_public_key_info(),
+        );
+        Ok(crate::upstream::base64(digest.as_ref()))
+    }
+
     fn issuer(&self) -> Result<Issuer<'static, KeyPair>, CaError> {
         let key = KeyPair::from_pem(&self.key_pem)?;
         Ok(Issuer::from_ca_cert_pem(&self.cert_pem, key)?)

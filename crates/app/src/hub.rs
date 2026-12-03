@@ -15,11 +15,14 @@ use std::time::Duration;
 
 use proxy_core::{
     Breakpoints, Decryption, Paused, ProxyEvent, Rules, SharedDecryption, SharedRules,
+    SharedUpstream,
 };
 use serde_json::Value;
 use tokio::sync::{Notify, mpsc, oneshot};
 
 use crate::domains::SharedPins;
+use crate::launch::Launcher;
+use crate::redact::Redactor;
 use crate::store::Store;
 
 /// A rule change from MCP, run on the UI thread. Returns what to report back.
@@ -56,6 +59,10 @@ pub struct Hub {
     pub breakpoints: Breakpoints,
     pub pins: SharedPins,
     pub decryption: SharedDecryption,
+    pub upstream: SharedUpstream,
+    /// Hides secrets in what MCP returns. Only the window can switch it off.
+    pub redactor: Redactor,
+    launcher: std::sync::OnceLock<Arc<Launcher>>,
     pub data_dir: PathBuf,
     status: Mutex<ProxyStatus>,
     /// When off, new requests pass through the proxy (rules still apply) but
@@ -70,6 +77,7 @@ impl Hub {
         breakpoints: Breakpoints,
         pins: SharedPins,
         decryption: SharedDecryption,
+        upstream: SharedUpstream,
         data_dir: PathBuf,
     ) -> (Arc<Self>, std::sync::mpsc::Receiver<UiCommand>) {
         let (tx, rx) = std::sync::mpsc::channel();
@@ -81,12 +89,26 @@ impl Hub {
             breakpoints,
             pins,
             decryption,
+            upstream,
+            redactor: Redactor::default(),
+            launcher: std::sync::OnceLock::new(),
             data_dir,
             status: Mutex::default(),
             recording: AtomicBool::new(true),
             commands: tx,
         };
         (Arc::new(hub), rx)
+    }
+
+    pub fn set_launcher(&self, launcher: Arc<Launcher>) {
+        let _ = self.launcher.set(launcher);
+    }
+
+    /// Opens browsers and runs commands; set once the proxy can be reached.
+    pub fn launcher(&self) -> Result<&Arc<Launcher>, String> {
+        self.launcher
+            .get()
+            .ok_or_else(|| "The app is still starting.".to_owned())
     }
 
     pub fn traffic(&self) -> MutexGuard<'_, Store> {
@@ -211,6 +233,7 @@ mod tests {
     #[tokio::test]
     async fn requests_made_while_not_recording_are_not_listed() {
         let (hub, _commands) = Hub::new(
+            Default::default(),
             Default::default(),
             Default::default(),
             Default::default(),
