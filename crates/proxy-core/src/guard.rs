@@ -27,6 +27,8 @@ use hudsucker::rustls::ClientConfig;
 use hudsucker::rustls::crypto::aws_lc_rs;
 use hyper_rustls::{ConfigBuilderExt, HttpsConnector};
 
+use crate::upstream::{SharedUpstream, UpstreamConnector};
+
 /// After this many names, every name is treated as one a device asked for,
 /// so flooding the list cannot push older names out of it.
 const MAX_REMEMBERED: usize = 50_000;
@@ -115,18 +117,19 @@ pub(crate) fn client_tls() -> Result<ClientConfig, hudsucker::rustls::Error> {
     )
 }
 
-/// The upstream HTTP/HTTPS connector, using [`GuardedResolver`].
+/// The connector to servers, using [`GuardedResolver`], and the upstream proxy when set.
 pub(crate) fn https_connector(
     tls: ClientConfig,
     lan_hosts: LanHosts,
-) -> HttpsConnector<HttpConnector<GuardedResolver>> {
+    upstream: SharedUpstream,
+) -> HttpsConnector<UpstreamConnector> {
     let mut http = HttpConnector::new_with_resolver(GuardedResolver { lan_hosts });
     http.enforce_http(false);
     hyper_rustls::HttpsConnectorBuilder::new()
         .with_tls_config(tls)
         .https_or_http()
         .enable_http1()
-        .wrap_connector(http)
+        .wrap_connector(UpstreamConnector::new(http, upstream))
 }
 
 /// True if the request goes to a loopback, unspecified or link-local address,

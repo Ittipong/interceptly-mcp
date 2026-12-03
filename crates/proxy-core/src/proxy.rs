@@ -1,5 +1,9 @@
-//! The MITM proxy: forwards traffic, applies Map Local and Breakpoint rules,
-//! and reports each exchange as events.
+//! The MITM proxy: forwards traffic, applies Map Local, Breakpoint and Delay
+//! rules, and reports each exchange as events.
+//!
+//! The same handler also serves "routes": listeners that take plain requests
+//! (`GET /orders`) and send them to one fixed server, so a service whose URL for
+//! another service is pointed at a route is captured without any proxy setting.
 
 use std::net::SocketAddr;
 use std::path::Path;
@@ -10,8 +14,8 @@ use std::time::{Instant, SystemTime};
 use bytes::Bytes;
 use http_body_util::BodyExt;
 use hudsucker::hyper::header::{
-    CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue,
-    TRANSFER_ENCODING,
+    CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE, HOST, HeaderMap, HeaderName, HeaderValue,
+    PROXY_AUTHORIZATION, TRANSFER_ENCODING,
 };
 use hudsucker::hyper::http::request::Parts;
 use hudsucker::hyper::http::uri::Authority;
@@ -22,7 +26,7 @@ use tokio::net::TcpListener;
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
-use crate::body::capture;
+use crate::body::{capture, throttle};
 use crate::breakpoint::{Breakpoints, Decision, EditableMessage, Paused, Stage};
 use crate::ca::{CaError, RootCa};
 use crate::decrypt::{SharedDecryption, normalize_host};
@@ -30,6 +34,7 @@ use crate::event::{CapturedRequest, CapturedResponse, Direction, Header, ProxyEv
 use crate::guard::{self, LanHosts, pin_to_checked_address, targets_this_computer};
 use crate::local::{CERT_HOST, LocalSite};
 use crate::rules::{MapLocalRule, SharedRules};
+use crate::upstream::{SharedUpstream, base64_decode};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ProxyError {
@@ -45,6 +50,8 @@ pub enum ProxyError {
     Tls(#[from] hudsucker::rustls::Error),
     #[error("could not build the proxy: {0}")]
     Build(#[from] hudsucker::Error),
+    #[error("{0} is not a server address like http://127.0.0.1:8080")]
+    Target(String),
 }
 
 /// Starts the note on connections passed through without decryption.
@@ -112,6 +119,57 @@ pub struct ProxyOptions {
     pub breakpoints: Breakpoints,
     /// Which HTTPS hosts are decrypted; everything by default.
     pub decryption: SharedDecryption,
+    /// Another proxy to send traffic through, such as a company proxy.
+    pub upstream: SharedUpstream,
+}
+
+/// What one listener adds to the shared [`ProxyOptions`].
+#[derive(Debug, Clone, Default)]
+pub struct Listener {
+    /// Reported as the sender of every request through this listener, unless the
+    /// client names itself in its proxy address.
+    pub source: Option<String>,
+    /// Makes the listener a route: every request goes to this server
+    /// (`http://127.0.0.1:8080` or `https://api.example.com`), whatever host the
+    /// client named. Clients use the listener as the server, not as a proxy.
+    pub target: Option<String>,
+}
+
+/// A route's target, checked once at start.
+#[derive(Debug)]
+struct Target {
+    scheme: hudsucker::hyper::http::uri::Scheme,
+    authority: Authority,
+}
+
+impl Target {
+    fn parse(text: &str) -> Result<Self, ProxyError> {
+        let bad = || ProxyError::Target(text.to_owned());
+        let uri: Uri = text.trim().parse().map_err(|_| bad())?;
+        let parts = uri.into_parts();
+        match (parts.scheme, parts.authority) {
+            (Some(scheme), Some(authority)) if matches!(scheme.as_str(), "http" | "https") => {
+                Ok(Self { scheme, authority })
+            }
+            _ => Err(bad()),
+        }
+    }
+
+    /// Points an origin-form request (`GET /path`) at the target.
+    fn apply(&self, req: &mut Request<Body>) {
+        let mut parts = req.uri().clone().into_parts();
+        parts.scheme = Some(self.scheme.clone());
+        parts.authority = Some(self.authority.clone());
+        if parts.path_and_query.is_none() {
+            parts.path_and_query = Some("/".parse().expect("valid path"));
+        }
+        if let Ok(uri) = Uri::from_parts(parts) {
+            *req.uri_mut() = uri;
+        }
+        if let Ok(host) = HeaderValue::from_str(self.authority.as_str()) {
+            req.headers_mut().insert(HOST, host);
+        }
+    }
 }
 
 /// Binds `addr` and starts the proxy on the current Tokio runtime with no rules,
@@ -132,6 +190,18 @@ pub async fn start_with(
     events: mpsc::UnboundedSender<ProxyEvent>,
     options: ProxyOptions,
 ) -> Result<ProxyHandle, ProxyError> {
+    start_listener(addr, ca, events, options, Listener::default()).await
+}
+
+/// Like [`start_with`], for a labelled listener or a route (see [`Listener`]).
+pub async fn start_listener(
+    addr: SocketAddr,
+    ca: &RootCa,
+    events: mpsc::UnboundedSender<ProxyEvent>,
+    options: ProxyOptions,
+    config: Listener,
+) -> Result<ProxyHandle, ProxyError> {
+    let target = config.target.as_deref().map(Target::parse).transpose()?;
     let listener = TcpListener::bind(addr)
         .await
         .map_err(|source| ProxyError::Bind { addr, source })?;
@@ -145,7 +215,11 @@ pub async fn start_with(
     let proxy = Proxy::builder()
         .with_listener(listener)
         .with_ca(ca.authority()?)
-        .with_http_connector(guard::https_connector(tls.clone(), lan_hosts.clone()))
+        .with_http_connector(guard::https_connector(
+            tls.clone(),
+            lan_hosts.clone(),
+            options.upstream.clone(),
+        ))
         .with_http_handler(CaptureHandler {
             events,
             options,
@@ -154,6 +228,8 @@ pub async fn start_with(
             connect_host: None,
             local: Arc::new(LocalSite::new(ca.cert_pem().to_owned(), addr.port())),
             in_flight: None,
+            listener: Arc::new((config.source, target)),
+            client_name: None,
         })
         .with_websocket_connector(Connector::Rustls(Arc::new(tls)))
         .with_graceful_shutdown(async {
@@ -183,6 +259,8 @@ struct InFlight {
     method: String,
     url: String,
     pause_response: bool,
+    /// Set by a delay rule: what to add to the note, and the bandwidth limit.
+    slowed: Option<(String, Option<u32>)>,
 }
 
 /// hudsucker clones the handler per connection and passes each request/response
@@ -202,9 +280,18 @@ struct CaptureHandler {
     connect_host: Option<(String, u16)>,
     local: Arc<LocalSite>,
     in_flight: Option<InFlight>,
+    /// This listener's source label and route target.
+    listener: Arc<(Option<String>, Option<Target>)>,
+    /// The name the client gave in its proxy address, kept for the connection
+    /// (a tunnel's requests don't repeat it).
+    client_name: Option<String>,
 }
 
 impl CaptureHandler {
+    fn source(&self) -> Option<String> {
+        self.client_name.clone().or_else(|| self.listener.0.clone())
+    }
+
     fn emit(&self, event: ProxyEvent) {
         // The receiver is gone only while the app shuts down; nothing to report to.
         let _ = self.events.send(event);
@@ -229,6 +316,7 @@ impl CaptureHandler {
             path: String::new(),
             http_version: "TLS".into(),
             headers: Vec::new(),
+            source: self.source(),
         }));
         self.emit(ProxyEvent::Response(CapturedResponse {
             id,
@@ -306,7 +394,10 @@ impl CaptureHandler {
                 parts.headers = header_map(&edited.headers);
                 set_length(&mut parts.headers, edited.body.len(), &parts.method);
                 self.emit(ProxyEvent::RequestUpdated(captured_request(
-                    id, client, &parts,
+                    id,
+                    client,
+                    &parts,
+                    self.source(),
                 )));
                 Ok(Request::from_parts(parts, Body::from(edited.body)))
             }
@@ -393,9 +484,13 @@ impl CaptureHandler {
         &self,
         f: InFlight,
         res: Response<Body>,
-        mut note: Option<String>,
+        note: Option<String>,
     ) -> Response<Body> {
         let duration = f.started.elapsed();
+        let mut note = match (note, f.slowed.as_ref().map(|(n, _)| n.clone())) {
+            (Some(a), Some(b)) => Some(format!("{a}; {b}")),
+            (a, b) => a.or(b),
+        };
         let res = if f.pause_response {
             match self.pause_response(&f, res).await {
                 Ok((res, edited)) => {
@@ -424,6 +519,10 @@ impl CaptureHandler {
         }));
         let (parts, body) = res.into_parts();
         let body = capture(body, f.id, Direction::Response, self.events.clone());
+        let body = match f.slowed.and_then(|(_, kbps)| kbps) {
+            Some(kbps) => throttle(body, kbps),
+            None => body,
+        };
         Response::from_parts(parts, body)
     }
 }
@@ -434,6 +533,15 @@ impl HttpHandler for CaptureHandler {
         ctx: &HttpContext,
         mut req: Request<Body>,
     ) -> RequestOrResponse {
+        if let Some(name) = proxy_user(req.headers()) {
+            self.client_name = Some(name);
+        }
+        req.headers_mut().remove(PROXY_AUTHORIZATION);
+        if let Some(target) = &self.listener.1
+            && req.method() != Method::CONNECT
+        {
+            target.apply(&mut req);
+        }
         // Inside a pinned tunnel hudsucker addresses requests to the checked IP;
         // put the name back so TLS to the server is verified against it.
         if let Some((pinned, name)) = &self.tunnel_pin
@@ -494,16 +602,17 @@ impl HttpHandler for CaptureHandler {
         let id = self.options.ids.next();
         let started = Instant::now();
         let (parts, body) = req.into_parts();
-        let captured = captured_request(id, ctx.client_addr, &parts);
+        let captured = captured_request(id, ctx.client_addr, &parts, self.source());
         let url = captured.url.clone();
         self.emit(ProxyEvent::Request(captured));
         let mut req = Request::from_parts(parts, body);
 
-        let (map_rule, (pause_request, pause_response)) = {
+        let (map_rule, (pause_request, pause_response), delay) = {
             let rules = self.options.rules.read().unwrap_or_else(|e| e.into_inner());
             (
                 rules.map_local_for(&url).cloned(),
                 rules.breakpoint_for(&url),
+                rules.delay_for(&url).cloned(),
             )
         };
 
@@ -513,12 +622,23 @@ impl HttpHandler for CaptureHandler {
                 Err(aborted) => return aborted.into(),
             };
         }
+        let slowed = delay.map(|d| {
+            let mut note = format!("Delayed {} ms", d.delay_ms);
+            if let Some(kbps) = d.kbps {
+                note.push_str(&format!(", {kbps} kbps"));
+            }
+            (d.delay_ms, (note, d.kbps))
+        });
+        if let Some((ms, _)) = &slowed {
+            tokio::time::sleep(std::time::Duration::from_millis(*ms)).await;
+        }
         let flight = InFlight {
             id,
             started,
             method: req.method().to_string(),
             url: display_url(req.uri()),
             pause_response,
+            slowed: slowed.map(|(_, s)| s),
         };
 
         let (parts, body) = req.into_parts();
@@ -535,6 +655,19 @@ impl HttpHandler for CaptureHandler {
         }
 
         let mut parts = parts;
+        // A plain-HTTP request sent through the upstream proxy carries its credentials.
+        if parts.uri.scheme_str() == Some("http")
+            && let Some(up) = self
+                .options
+                .upstream
+                .read()
+                .unwrap_or_else(|e| e.into_inner())
+                .as_ref()
+                .filter(|u| parts.uri.host().is_some_and(|h| u.applies_to(h)))
+            && let Some(auth) = up.authorization()
+        {
+            parts.headers.insert(PROXY_AUTHORIZATION, auth);
+        }
         if from_other_device && is_plain_websocket(&parts) {
             // ws:// is connected by a library that does its own DNS lookup, so send
             // it to the address checked here; the Host header keeps the name.
@@ -625,7 +758,30 @@ fn is_plain_websocket(parts: &Parts) -> bool {
             .is_some_and(|v| v.eq_ignore_ascii_case("websocket"))
 }
 
-fn captured_request(id: u64, client: SocketAddr, parts: &Parts) -> CapturedRequest {
+/// The user name in `Proxy-Authorization: Basic`, which clients send when their
+/// proxy address has one (`http://orders@127.0.0.1:8899`). Used only as a label.
+fn proxy_user(headers: &HeaderMap) -> Option<String> {
+    let value = headers.get(PROXY_AUTHORIZATION)?.to_str().ok()?;
+    let (scheme, encoded) = value.trim().split_once(' ')?;
+    if !scheme.eq_ignore_ascii_case("basic") {
+        return None;
+    }
+    let decoded = String::from_utf8(base64_decode(encoded)?).ok()?;
+    let name = decoded.split(':').next()?.trim();
+    let name = name
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(64)
+        .collect::<String>();
+    (!name.is_empty()).then_some(name)
+}
+
+fn captured_request(
+    id: u64,
+    client: SocketAddr,
+    parts: &Parts,
+    source: Option<String>,
+) -> CapturedRequest {
     let uri = &parts.uri;
     CapturedRequest {
         id,
@@ -644,6 +800,7 @@ fn captured_request(id: u64, client: SocketAddr, parts: &Parts) -> CapturedReque
             .unwrap_or_else(|| "/".to_owned()),
         http_version: format!("{:?}", parts.version),
         headers: headers(&parts.headers),
+        source,
     }
 }
 

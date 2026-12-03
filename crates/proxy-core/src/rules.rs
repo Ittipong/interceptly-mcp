@@ -1,4 +1,4 @@
-//! User rules the proxy applies to matching requests: Map Local and Breakpoints.
+//! User rules the proxy applies to matching requests: Map Local, Breakpoints and Delays.
 //! The app edits them while the proxy runs, through a [`SharedRules`].
 
 use std::path::PathBuf;
@@ -15,6 +15,7 @@ pub type SharedRules = Arc<RwLock<Rules>>;
 pub struct Rules {
     pub map_local: Vec<MapLocalRule>,
     pub breakpoints: Vec<BreakpointRule>,
+    pub delays: Vec<DelayRule>,
 }
 
 /// Answer requests whose URL matches `pattern` with the contents of `file`,
@@ -36,7 +37,26 @@ pub struct BreakpointRule {
     pub response: bool,
 }
 
+/// Slow down requests whose URL matches `pattern`: wait `delay_ms` before
+/// sending each one on, and pass the response body at most `kbps` kilobits per
+/// second when set. A delayed request still reaches the server (or a mock).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DelayRule {
+    pub enabled: bool,
+    pub pattern: String,
+    pub delay_ms: u64,
+    #[serde(default)]
+    pub kbps: Option<u32>,
+}
+
 impl Rules {
+    /// First enabled delay rule matching `url`.
+    pub fn delay_for(&self, url: &str) -> Option<&DelayRule> {
+        self.delays
+            .iter()
+            .find(|r| r.enabled && url_matches(&r.pattern, url))
+    }
+
     /// First enabled Map Local rule matching `url`.
     pub fn map_local_for(&self, url: &str) -> Option<&MapLocalRule> {
         self.map_local
@@ -135,6 +155,7 @@ mod tests {
                 rule(true, "*", "b.json"),
             ],
             breakpoints: vec![],
+            delays: vec![],
         };
         assert_eq!(
             rules.map_local_for("https://x.com/users").unwrap().file,
@@ -161,6 +182,7 @@ mod tests {
                 bp(true, "*/log*", false, true),
                 bp(false, "*", true, true),
             ],
+            delays: vec![],
         };
         assert_eq!(rules.breakpoint_for("https://x.com/login"), (true, true));
         assert_eq!(rules.breakpoint_for("https://x.com/logout"), (false, true));
@@ -177,6 +199,7 @@ mod tests {
                 status: 201,
             }],
             breakpoints: vec![],
+            delays: vec![],
         };
         let json = serde_json::to_string(&rules).unwrap();
         assert_eq!(serde_json::from_str::<Rules>(&json).unwrap(), rules);

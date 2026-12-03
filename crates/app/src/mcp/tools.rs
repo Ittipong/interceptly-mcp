@@ -1408,6 +1408,7 @@ mod tests {
                 path: "/x".into(),
                 http_version: "HTTP/1.1".into(),
                 headers: vec![("accept".into(), "*/*".into())],
+                source: None,
             },
             outcome: status.map_or(Outcome::Pending, |s| {
                 Outcome::Done(CapturedResponse {

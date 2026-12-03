@@ -206,6 +206,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(load(dir.path()), Rules::default());
         let rules = Rules {
+            delays: vec![],
             map_local: vec![MapLocalRule {
                 enabled: true,
                 pattern: "*/users".into(),

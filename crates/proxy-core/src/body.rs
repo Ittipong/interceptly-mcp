@@ -1,6 +1,7 @@
 //! Copies request and response bodies as they stream through, without delaying them,
 //! and decodes `Content-Encoding` for display.
 
+use std::future::Future;
 use std::io::Read;
 use std::pin::Pin;
 use std::task::{Context, Poll};
@@ -115,6 +116,68 @@ impl Drop for CaptureBody {
         // it was empty and the server never polled it.
         let complete = self.inner.is_end_stream();
         self.finish(complete);
+    }
+}
+
+/// Passes `body` on at no more than `kbps` kilobits per second, in pieces of
+/// about a tenth of a second, to imitate a slow network.
+pub(crate) fn throttle(body: Body, kbps: u32) -> Body {
+    let bytes_per_second = (u64::from(kbps) * 1000 / 8).max(1);
+    Body::from(BoxBody::new(Throttled {
+        inner: body,
+        bytes_per_second,
+        piece: (bytes_per_second / 10).max(256) as usize,
+        held: Bytes::new(),
+        wait: None,
+    }))
+}
+
+struct Throttled {
+    inner: Body,
+    bytes_per_second: u64,
+    piece: usize,
+    /// Data read from `inner` and not yet passed on.
+    held: Bytes,
+    wait: Option<Pin<Box<tokio::time::Sleep>>>,
+}
+
+impl HttpBody for Throttled {
+    type Data = Bytes;
+    type Error = hudsucker::Error;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
+        let this = &mut *self;
+        if let Some(wait) = this.wait.as_mut() {
+            if wait.as_mut().poll(cx).is_pending() {
+                return Poll::Pending;
+            }
+            this.wait = None;
+        }
+        if this.held.is_empty() {
+            match Pin::new(&mut this.inner).poll_frame(cx) {
+                Poll::Ready(Some(Ok(frame))) => match frame.into_data() {
+                    Ok(data) => this.held = data,
+                    Err(frame) => return Poll::Ready(Some(Ok(frame))),
+                },
+                other => return other,
+            }
+        }
+        let piece = this.held.split_to(this.held.len().min(this.piece));
+        let pause =
+            std::time::Duration::from_secs_f64(piece.len() as f64 / this.bytes_per_second as f64);
+        this.wait = Some(Box::pin(tokio::time::sleep(pause)));
+        Poll::Ready(Some(Ok(Frame::data(piece))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.held.is_empty() && self.inner.is_end_stream()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        self.inner.size_hint()
     }
 }
 

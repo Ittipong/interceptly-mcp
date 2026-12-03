@@ -204,6 +204,7 @@ mod tests {
             path: "/".into(),
             http_version: "HTTP/1.1".into(),
             headers: vec![],
+            source: None,
         })
     }
 
