@@ -197,15 +197,26 @@ pub async fn open_browser(hub: &Hub, a: OpenBrowserArgs) -> Result<Value, String
     std::fs::create_dir_all(&profile).map_err(|e| e.to_string())?;
 
     let url = a.url.map(|u| u.trim().to_owned()).filter(|u| !u.is_empty());
-    let url = url.map(|u| {
-        if u.contains("://") {
-            u
-        } else if u.starts_with("localhost") || u.starts_with("127.") {
-            format!("http://{u}")
-        } else {
-            format!("https://{u}")
-        }
-    });
+    let url = url
+        .map(|u| {
+            let u = if u.contains("://") {
+                u
+            } else if u.starts_with("localhost") || u.starts_with("127.") {
+                format!("http://{u}")
+            } else {
+                format!("https://{u}")
+            };
+            let lower = u.to_ascii_lowercase();
+            if (lower.starts_with("http://") || lower.starts_with("https://"))
+                && host_of(&u).is_some()
+                && !u.chars().any(char::is_whitespace)
+            {
+                Ok(u)
+            } else {
+                Err(format!("{u} is not an http:// or https:// address."))
+            }
+        })
+        .transpose()?;
 
     // A window left open from an earlier run of the app still points at that
     // run's listener; close it so the new one uses this run's.
@@ -271,7 +282,7 @@ fn ports_kill(pid: u32) {
     crate::launch::process::kill_pid(pid);
 }
 
-fn host_of(url: &str) -> Option<String> {
+pub fn host_of(url: &str) -> Option<String> {
     let rest = url.split_once("://")?.1;
     let authority = rest.split(['/', '?', '#']).next()?;
     let host = authority.rsplit('@').next()?;
@@ -466,7 +477,7 @@ pub async fn run_with_proxy(hub: &Hub, a: RunArgs) -> Result<Value, String> {
         "state": state_text(&state),
         "routes": routes_json,
         "replaced": replaced,
-        "output": p.tail(15),
+        "output": p.tail(15).iter().map(|l| hub.redactor.body(l, None)).collect::<Vec<_>>(),
         "warnings": warnings,
         "next": format!("Its requests are listed with source \"{name}\" (list_requests source={name}); calls through the routes above are too. list_processes shows its output; stop_process ends it."),
     }))
@@ -518,7 +529,7 @@ pub fn list_processes(hub: &Hub, a: ListProcessesArgs) -> Result<Value, String> 
                 "started": p.started.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default(),
                 "requests_seen": requests_from(hub, &p.name),
                 "routes": p.routed.iter().map(|r| json!({"setting": r.var, "now": r.now, "to": r.to})).collect::<Vec<_>>(),
-                "output": p.tail(lines),
+                "output": p.tail(lines).iter().map(|l| hub.redactor.body(l, None)).collect::<Vec<_>>(),
             })
         })
         .collect();
@@ -645,7 +656,7 @@ pub fn get_trace(hub: &Hub, a: TraceArgs) -> Result<Value, String> {
                     }
                 }
                 Outcome::Failed(err) => {
-                    v["failed"] = json!(err);
+                    v["failed"] = json!(hub.redactor.body(err, None));
                     failing.push(h.id);
                 }
                 Outcome::Pending => v["state"] = json!("waiting for the response"),
@@ -840,7 +851,7 @@ pub async fn diagnose(hub: &Hub, a: DiagnoseArgs) -> Result<Value, String> {
                     p.name,
                     p.id,
                     state_text(&State::Exited(code)),
-                    p.tail(5).join(" | ")
+                    hub.redactor.body(&p.tail(5).join(" | "), None)
                 ),
                 "Fix the error shown, then run_with_proxy again.",
             )),

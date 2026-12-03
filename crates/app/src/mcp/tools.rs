@@ -822,7 +822,7 @@ fn device_setup(hub: &Hub, platform: &str) -> Result<Value, String> {
 // ---- traffic ----
 
 impl Filter {
-    fn matches(&self, e: &Entry) -> bool {
+    fn matches(&self, e: &Entry, red: &Redactor) -> bool {
         let r = &e.request;
         let has = |hay: &str, needle: &Option<String>| {
             needle
@@ -841,7 +841,7 @@ impl Filter {
         }
         if self.since_id.is_some_and(|s| r.id <= s)
             || !has(&r.host, &self.host)
-            || !has(&r.url, &self.url_contains)
+            || !has(&red.url(&r.url), &self.url_contains)
             || self
                 .method
                 .as_ref()
@@ -856,7 +856,7 @@ impl Filter {
         }
         match &self.text {
             None => true,
-            Some(t) => entry_contains(e, &t.to_lowercase()),
+            Some(t) => entry_contains(e, &t.to_lowercase(), red),
         }
     }
 }
@@ -875,23 +875,26 @@ fn status_matches(e: &Entry, want: &str) -> bool {
     }
 }
 
-fn entry_contains(e: &Entry, needle: &str) -> bool {
+/// Text search over what the assistant may see: with secrets hidden, a search
+/// cannot be used to guess them.
+fn entry_contains(e: &Entry, needle: &str, red: &Redactor) -> bool {
     let in_headers = |h: &[Header]| {
-        h.iter()
-            .any(|(k, v)| k.to_lowercase().contains(needle) || v.to_lowercase().contains(needle))
+        h.iter().any(|(k, v)| {
+            k.to_lowercase().contains(needle) || red.header(k, v).to_lowercase().contains(needle)
+        })
     };
     let response_headers: &[Header] = match &e.outcome {
         Outcome::Done(res) => &res.headers,
         _ => &[],
     };
-    e.request.url.to_lowercase().contains(needle)
+    red.url(&e.request.url).to_lowercase().contains(needle)
         || in_headers(&e.request.headers)
         || in_headers(response_headers)
-        || body_text(e, false, usize::MAX, None)
+        || body_text(e, false, usize::MAX, Some(red))
             .0
             .to_lowercase()
             .contains(needle)
-        || body_text(e, true, usize::MAX, None)
+        || body_text(e, true, usize::MAX, Some(red))
             .0
             .to_lowercase()
             .contains(needle)
@@ -936,7 +939,7 @@ fn list_requests(hub: &Hub, a: ListArgs) -> Result<Value, String> {
     let matching: Vec<&Entry> = traffic
         .entries()
         .iter()
-        .filter(|e| filter.matches(e))
+        .filter(|e| filter.matches(e, &hub.redactor))
         .collect();
     let skipped = matching.len().saturating_sub(limit);
     let requests: Vec<Value> = matching[skipped..]
@@ -1121,7 +1124,7 @@ async fn wait_for_request(hub: &Hub, a: WaitArgs) -> Result<Value, String> {
         hub.traffic()
             .entries()
             .iter()
-            .find(|e| filter.matches(e) && finished(e))
+            .find(|e| filter.matches(e, &hub.redactor) && finished(e))
             .map(|e| summary(e, &hub.redactor))
     })
     .await?;
@@ -1134,7 +1137,7 @@ async fn wait_for_request(hub: &Hub, a: WaitArgs) -> Result<Value, String> {
         .traffic()
         .entries()
         .iter()
-        .filter(|e| filter.matches(e))
+        .filter(|e| filter.matches(e, &hub.redactor))
         .map(|e| summary(e, &hub.redactor))
         .collect();
     Ok(json!({
@@ -1527,15 +1530,32 @@ fn resume(hub: &Hub, a: ResumeArgs) -> Result<Value, String> {
         .cloned()
         .ok_or_else(|| format!("Pause {} is not waiting. Call list_paused.", a.pause_id))?;
     let m = &p.message;
-    // Placeholders the assistant was shown go back to the real values.
+    // Placeholders the assistant was shown for this message go back to the real
+    // values; placeholders from any other message stay as they are.
     let red = &hub.redactor;
+    let allowed = Redactor::placeholders(&paused_json(&p, usize::MAX, red).to_string());
+    let sends_placeholders = a
+        .headers
+        .as_ref()
+        .is_some_and(|h| Value::Object(h.clone()).to_string().contains("[hidden:"))
+        || a.body.as_deref().is_some_and(|b| b.contains("[hidden:"))
+        || a.url.as_deref().is_some_and(|u| u.contains("[hidden:"));
+    if sends_placeholders
+        && let Some(url) = &a.url
+        && sources::host_of(url) != sources::host_of(&m.url)
+    {
+        return Err("Hidden values cannot be sent to a different host. Keep the host, or replace the placeholders with values you know.".into());
+    }
     let headers = match &a.headers {
         Some(map) => map
             .iter()
             .map(|(k, v)| {
                 format!(
                     "{k}: {}",
-                    red.restore(&v.as_str().map_or_else(|| v.to_string(), str::to_owned))
+                    red.restore(
+                        &v.as_str().map_or_else(|| v.to_string(), str::to_owned),
+                        &allowed
+                    )
                 )
             })
             .collect::<Vec<_>>()
@@ -1543,8 +1563,8 @@ fn resume(hub: &Hub, a: ResumeArgs) -> Result<Value, String> {
         None => headers_to_text(&m.headers),
     };
     let a = ResumeArgs {
-        url: a.url.map(|u| red.restore(&u)),
-        body: a.body.map(|b| red.restore(&b)),
+        url: a.url.map(|u| red.restore(&u, &allowed)),
+        body: a.body.map(|b| red.restore(&b, &allowed)),
         ..a
     };
     let original_text = std::str::from_utf8(&m.body).unwrap_or_default();
@@ -1654,7 +1674,11 @@ mod tests {
             Some(404),
             r#"{"error":"Not found"}"#,
         );
-        let f = |v: Value| serde_json::from_value::<Filter>(v).unwrap().matches(&e);
+        let f = |v: Value| {
+            serde_json::from_value::<Filter>(v)
+                .unwrap()
+                .matches(&e, &Redactor::default())
+        };
         assert!(f(json!({})));
         assert!(f(json!({"status": "4xx", "host": "EXAMPLE"})));
         assert!(f(json!({"status": "error", "text": "not FOUND"})));
@@ -1663,6 +1687,24 @@ mod tests {
         assert!(!f(json!({"status": "2xx"})));
         assert!(!f(json!({"text": "absent"})));
         assert!(!f(json!({"status": "pending"})));
+    }
+
+    #[test]
+    fn text_search_cannot_find_hidden_values() {
+        let mut e = entry(1, "https://a.com/login?token=sekrit-1", Some(200), "{}");
+        e.request
+            .headers
+            .push(("authorization".into(), "Bearer sekrit-2".into()));
+        let red = Redactor::default();
+        let found = |text: &str, red: &Redactor| {
+            serde_json::from_value::<Filter>(json!({ "text": text }))
+                .unwrap()
+                .matches(&e, red)
+        };
+        assert!(!found("sekrit", &red));
+        assert!(found("a.com/login", &red));
+        red.set_on(false);
+        assert!(found("sekrit", &red));
     }
 
     #[test]
