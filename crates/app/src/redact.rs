@@ -94,7 +94,7 @@ impl Redactor {
     fn hide(&self, kind: &str, value: &str) -> String {
         let mut h = DefaultHasher::new();
         value.hash(&mut h);
-        let placeholder = format!("[hidden:{kind}:{:04x}]", h.finish() & 0xffff);
+        let placeholder = format!("[hidden:{kind}:{:06x}]", h.finish() & 0xff_ffff);
         let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
         if seen.len() >= REMEMBERED {
             seen.clear();
@@ -320,8 +320,27 @@ impl Redactor {
         w.to_owned()
     }
 
-    /// Puts the real values back where the assistant sent placeholders.
-    pub fn restore(&self, text: &str) -> String {
+    /// The placeholders in `text`.
+    pub fn placeholders(text: &str) -> std::collections::HashSet<String> {
+        let mut found = std::collections::HashSet::new();
+        let mut rest = text;
+        while let Some(start) = rest.find("[hidden:") {
+            let after = &rest[start..];
+            match after.find(']') {
+                Some(end) => {
+                    found.insert(after[..=end].to_owned());
+                    rest = &after[end + 1..];
+                }
+                None => break,
+            }
+        }
+        found
+    }
+
+    /// Puts the real values back where the assistant sent placeholders, for the
+    /// placeholders in `allowed` only (those it was shown in the same message), so
+    /// a secret from one request cannot be copied into another.
+    pub fn restore(&self, text: &str, allowed: &std::collections::HashSet<String>) -> String {
         if !text.contains("[hidden:") {
             return text.to_owned();
         }
@@ -336,7 +355,10 @@ impl Redactor {
                 return out;
             };
             let placeholder = &after[..=end];
-            match seen.get(placeholder) {
+            match seen
+                .get(placeholder)
+                .filter(|_| allowed.contains(placeholder))
+            {
                 Some(original) => {
                     out.push_str(original);
                     rest = &after[end + 1..];
@@ -544,13 +566,27 @@ mod tests {
     fn placeholders_sent_back_become_the_real_values() {
         let r = r();
         let shown = r.header("Authorization", &format!("Bearer {JWT}"));
-        assert_eq!(r.restore(&shown), format!("Bearer {JWT}"));
+        let allowed = Redactor::placeholders(&shown);
+        assert_eq!(r.restore(&shown, &allowed), format!("Bearer {JWT}"));
         let body = r.body(r#"{"password":"hunter2","a":1}"#, None);
-        assert_eq!(r.restore(&body), r#"{"password":"hunter2","a":1}"#);
+        let allowed = Redactor::placeholders(&body);
         assert_eq!(
-            r.restore("[hidden:token:0000] stays"),
-            "[hidden:token:0000] stays"
+            r.restore(&body, &allowed),
+            r#"{"password":"hunter2","a":1}"#
         );
+        assert_eq!(
+            r.restore("[hidden:token:000000] stays", &allowed),
+            "[hidden:token:000000] stays"
+        );
+    }
+
+    #[test]
+    fn a_placeholder_from_another_message_stays_a_placeholder() {
+        let r = r();
+        let other = r.header("X-Api-Key", "key-from-another-request");
+        let this = r.header("X-Api-Key", "this-request");
+        let allowed = Redactor::placeholders(&this);
+        assert_eq!(r.restore(&other, &allowed), other);
     }
 
     #[test]

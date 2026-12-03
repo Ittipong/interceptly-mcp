@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example shop</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 30rem; margin: 3rem auto; padding: 0 1rem; }
+  button { font: inherit; padding: .5rem 1rem; margin: .25rem .25rem 0 0; cursor: pointer; }
+  pre { background: #f4f4f5; padding: 1rem; border-radius: .5rem; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Example shop</h1>
+<p>Order one item:</p>
+<button data-sku="A-1">Desk lamp (A-1)</button>
+<button data-sku="B-2">Office chair (B-2)</button>
+<pre id="result">No order yet.</pre>
+<script>
+  const api = 'http://localhost:3000';
+  for (const b of document.querySelectorAll('button')) {
+    b.addEventListener('click', async () => {
+      const out = document.getElementById('result');
+      out.textContent = 'Ordering…';
+      try {
+        const res = await fetch(api + '/api/checkout', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sku: b.dataset.sku, qty: 1, email: 'buyer@example.com' }),
+        });
+        out.textContent = res.status + '\n' + JSON.stringify(await res.json(), null, 2);
+      } catch (e) {
+        out.textContent = 'Failed: ' + e.message;
+      }
+    });
+  }
+</script>
+</body>
+</html>

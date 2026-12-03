@@ -367,6 +367,9 @@ fn read_sources(dir: &Path, f: &mut Found) {
         r#"(?:ListenAndServe|\.Run|\.listen|\.Listen|Addr:|PORT\s*(?:\|\||\?\?|,|or))\s*\(?\s*["'`]?(?:[\w.]*:)?(\d{4,5})\b"#,
     )
     .expect("valid pattern");
+    // `port = "8082"`, `getenv("PORT", "8081")`, `PORT: '3000'`.
+    let port_literal =
+        Regex::new(r#"(?i)\bport\b[^\n]{0,40}?["'](\d{4,5})["']"#).expect("valid pattern");
     let mut files = Vec::new();
     collect_sources(dir, 0, &mut files);
     for path in files {
@@ -383,7 +386,9 @@ fn read_sources(dir: &Path, f: &mut Found) {
             f.calls.entry(var).or_insert_with(|| (url, shown.clone()));
         }
         if f.port.is_none()
-            && let Some(c) = listen.captures(&text)
+            && let Some(c) = listen
+                .captures(&text)
+                .or_else(|| port_literal.captures(&text))
             && let Ok(p) = c[1].parse::<u16>()
         {
             f.port = Some(p);

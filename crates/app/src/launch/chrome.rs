@@ -81,6 +81,8 @@ pub fn args(profile: &Path, proxy_port: u16, spki: &str, url: Option<&str>) -> V
         "--disable-background-networking".to_owned(),
     ];
     if let Some(url) = url {
+        // Everything after `--` is a page to open, never a switch.
+        args.push("--".to_owned());
         args.push(url.to_owned());
     }
     args
