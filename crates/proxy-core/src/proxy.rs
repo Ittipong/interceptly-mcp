@@ -655,19 +655,6 @@ impl HttpHandler for CaptureHandler {
         }
 
         let mut parts = parts;
-        // A plain-HTTP request sent through the upstream proxy carries its credentials.
-        if parts.uri.scheme_str() == Some("http")
-            && let Some(up) = self
-                .options
-                .upstream
-                .read()
-                .unwrap_or_else(|e| e.into_inner())
-                .as_ref()
-                .filter(|u| parts.uri.host().is_some_and(|h| u.applies_to(h)))
-            && let Some(auth) = up.authorization()
-        {
-            parts.headers.insert(PROXY_AUTHORIZATION, auth);
-        }
         if from_other_device && is_plain_websocket(&parts) {
             // ws:// is connected by a library that does its own DNS lookup, so send
             // it to the address checked here; the Host header keeps the name.

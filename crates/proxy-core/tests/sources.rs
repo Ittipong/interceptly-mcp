@@ -263,7 +263,6 @@ async fn a_bandwidth_limit_slows_the_response_body() {
 async fn an_upstream_proxy_carries_traffic_for_outside_hosts_only() {
     let dir = tempfile::tempdir().unwrap();
     let ca = RootCa::load_or_create(dir.path()).unwrap();
-    // Stands in for a company proxy: answers everything itself.
     let (company_proxy, seen) = server("from the company proxy").await;
     let (local_api, local_seen) = server("local").await;
     let upstream = Upstream::parse(&format!("http://qa:s3cret@{company_proxy}"), &[]).unwrap();
@@ -281,16 +280,17 @@ async fn an_upstream_proxy_carries_traffic_for_outside_hosts_only() {
         "GET http://staging.example.test/health HTTP/1.1\r\nhost: staging.example.test\r\nconnection: close\r\n\r\n",
     )
     .await;
-    assert!(reply.ends_with("from the company proxy"), "got: {reply}");
+    // The stand-in answers the CONNECT itself, so the tunnel carries no real server.
+    assert!(reply.starts_with("HTTP/1.1 502"), "got: {reply}");
     let head = seen.lock().unwrap()[0].clone();
     assert!(
-        head.starts_with("GET http://staging.example.test/health HTTP/1.1"),
-        "plain HTTP goes to the proxy with the full URL: {head}"
+        head.starts_with("CONNECT staging.example.test:80 HTTP/1.1"),
+        "plain HTTP is tunnelled too: {head}"
     );
     assert!(
         head.lines()
             .any(|l| l.eq_ignore_ascii_case("proxy-authorization: Basic cWE6czNjcmV0")),
-        "with the proxy's credentials: {head}"
+        "credentials go to the proxy only: {head}"
     );
     let r = request_event(&mut rx).await;
     assert_eq!(r.url, "http://staging.example.test/health");
