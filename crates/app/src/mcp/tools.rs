@@ -277,8 +277,47 @@ fn tool(
     })
 }
 
+/// The schemas say `additionalProperties: false`, but serde ignores keys it doesn't know.
+/// Reject them here so a misspelled filter (`url` for `url_contains`) is an error the
+/// assistant can fix, not a silently unfiltered answer.
+fn check_arg_names(name: &str, args: &Value) -> Result<(), String> {
+    let Some(given) = args.as_object() else {
+        return Ok(());
+    };
+    let tools = list();
+    let Some(props) = tools["tools"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|t| t["name"] == name)
+        .and_then(|t| t["inputSchema"]["properties"].as_object())
+    else {
+        return Ok(());
+    };
+    let unknown: Vec<&str> = given
+        .keys()
+        .filter(|k| !props.contains_key(k.as_str()))
+        .map(String::as_str)
+        .collect();
+    if unknown.is_empty() {
+        return Ok(());
+    }
+    let mut known: Vec<&str> = props.keys().map(String::as_str).collect();
+    known.sort_unstable();
+    Err(format!(
+        "Unknown argument {} for {name}. It takes: {}.",
+        unknown.join(", "),
+        if known.is_empty() {
+            "no arguments".into()
+        } else {
+            known.join(", ")
+        }
+    ))
+}
+
 /// Runs a tool. `Err` is reported to the assistant as a tool error it can act on.
 pub async fn call(hub: &Arc<Hub>, name: &str, args: Value) -> Result<Value, String> {
+    check_arg_names(name, &args)?;
     match name {
         "get_status" => Ok(status(hub)),
         "set_proxy_running" => {
@@ -1322,6 +1361,38 @@ fn resume(hub: &Hub, a: ResumeArgs) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unknown_argument_names_are_rejected() {
+        let err = check_arg_names("list_requests", &json!({"url": "wiki"})).unwrap_err();
+        assert!(err.contains("url") && err.contains("url_contains"), "{err}");
+        let err = check_arg_names("get_status", &json!({"x": 1})).unwrap_err();
+        assert!(err.contains("no arguments"), "{err}");
+        assert!(
+            check_arg_names("list_requests", &json!({"url_contains": "a", "limit": 5})).is_ok()
+        );
+        assert!(check_arg_names("get_status", &json!({})).is_ok());
+        assert!(check_arg_names("get_status", &Value::Null).is_ok());
+        // Unknown tools are reported by `call` itself.
+        assert!(check_arg_names("no_such_tool", &json!({"a": 1})).is_ok());
+    }
+
+    #[test]
+    fn required_arguments_are_declared() {
+        // check_arg_names refuses undeclared keys, so a required one must be declared.
+        let tools = list();
+        for t in tools["tools"].as_array().unwrap() {
+            for req in t["inputSchema"]["required"].as_array().unwrap() {
+                assert!(
+                    t["inputSchema"]["properties"]
+                        .get(req.as_str().unwrap())
+                        .is_some(),
+                    "{} requires undeclared {req}",
+                    t["name"]
+                );
+            }
+        }
+    }
     use proxy_core::{CapturedBody, CapturedRequest, CapturedResponse, Direction};
     use std::time::SystemTime;
 
