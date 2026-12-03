@@ -18,6 +18,11 @@
 <pre id="result">No order yet.</pre>
 <script>
   const api = 'http://localhost:3000';
+  // Opening the page as /#order=B-2 places that order at once (handy for demos).
+  addEventListener('load', () => {
+    const sku = new URLSearchParams(location.hash.slice(1)).get('order');
+    document.querySelector(`button[data-sku="${CSS.escape(sku || '')}"]`)?.click();
+  });
   for (const b of document.querySelectorAll('button')) {
     b.addEventListener('click', async () => {
       const out = document.getElementById('result');

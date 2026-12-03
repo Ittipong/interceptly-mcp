@@ -398,9 +398,13 @@ pub async fn run_with_proxy(hub: &Hub, a: RunArgs) -> Result<Value, String> {
         warnings.push("Go on macOS only trusts certificates in the keychain, so this command's HTTPS calls to the internet go direct (not listed) for now. To see them too: trust_certificate (macOS asks for your password once), then stop_process and run_with_proxy again.".to_owned());
     }
     let bundle = launcher.ca_bundle();
+    // Its own listener names its traffic whatever the runtime; the name in the
+    // address is for clients that do send it.
+    let labelled_port = launcher.labelled_port(&name).await?;
     let mut env = proxy_vars(&ProxySettings {
         label: &name,
-        proxy_port,
+        proxy_port: labelled_port,
+        bypass_local: !routed.is_empty(),
         ca_file: &status.ca_path,
         ca_bundle: bundle.as_deref(),
         https: !go_untrusted,

@@ -6,8 +6,10 @@
 //! requests share a token, and a placeholder sent back (in an edit at a
 //! breakpoint) is turned back into the real value.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
-use std::hash::{DefaultHasher, Hash, Hasher};
+use std::collections::HashSet;
+use std::hash::{BuildHasher, RandomState};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -71,6 +73,9 @@ const SECRET_QUERY_KEYS: [&str; 8] = [
 pub struct Redactor {
     on: AtomicBool,
     seen: Mutex<HashMap<String, String>>,
+    /// A random key for this run, so a placeholder cannot be matched against a
+    /// guessed value (a 6-digit code, say) by hashing candidates.
+    key: RandomState,
 }
 
 impl Default for Redactor {
@@ -78,8 +83,14 @@ impl Default for Redactor {
         Self {
             on: AtomicBool::new(true),
             seen: Mutex::default(),
+            key: RandomState::new(),
         }
     }
+}
+
+thread_local! {
+    /// Placeholders made while [`Redactor::made_by`] runs on this thread.
+    static MADE: RefCell<Option<HashSet<String>>> = const { RefCell::new(None) };
 }
 
 impl Redactor {
@@ -92,9 +103,13 @@ impl Redactor {
     }
 
     fn hide(&self, kind: &str, value: &str) -> String {
-        let mut h = DefaultHasher::new();
-        value.hash(&mut h);
-        let placeholder = format!("[hidden:{kind}:{:06x}]", h.finish() & 0xff_ffff);
+        let hash = self.key.hash_one(value);
+        let placeholder = format!("[hidden:{kind}:{:06x}]", hash & 0xff_ffff);
+        MADE.with(|m| {
+            if let Some(made) = m.borrow_mut().as_mut() {
+                made.insert(placeholder.clone());
+            }
+        });
         let mut seen = self.seen.lock().unwrap_or_else(|e| e.into_inner());
         if seen.len() >= REMEMBERED {
             seen.clear();
@@ -320,27 +335,19 @@ impl Redactor {
         w.to_owned()
     }
 
-    /// The placeholders in `text`.
-    pub fn placeholders(text: &str) -> std::collections::HashSet<String> {
-        let mut found = std::collections::HashSet::new();
-        let mut rest = text;
-        while let Some(start) = rest.find("[hidden:") {
-            let after = &rest[start..];
-            match after.find(']') {
-                Some(end) => {
-                    found.insert(after[..=end].to_owned());
-                    rest = &after[end + 1..];
-                }
-                None => break,
-            }
-        }
-        found
+    /// Runs `f` and returns the placeholders this redactor made while it ran
+    /// (text that merely looks like a placeholder is not among them).
+    pub fn made_by<T>(f: impl FnOnce() -> T) -> (T, HashSet<String>) {
+        let outer = MADE.with(|m| m.borrow_mut().replace(HashSet::new()));
+        let value = f();
+        let made = MADE.with(|m| std::mem::replace(&mut *m.borrow_mut(), outer));
+        (value, made.unwrap_or_default())
     }
 
     /// Puts the real values back where the assistant sent placeholders, for the
     /// placeholders in `allowed` only (those it was shown in the same message), so
     /// a secret from one request cannot be copied into another.
-    pub fn restore(&self, text: &str, allowed: &std::collections::HashSet<String>) -> String {
+    pub fn restore(&self, text: &str, allowed: &HashSet<String>) -> String {
         if !text.contains("[hidden:") {
             return text.to_owned();
         }
@@ -565,11 +572,10 @@ mod tests {
     #[test]
     fn placeholders_sent_back_become_the_real_values() {
         let r = r();
-        let shown = r.header("Authorization", &format!("Bearer {JWT}"));
-        let allowed = Redactor::placeholders(&shown);
+        let (shown, allowed) =
+            Redactor::made_by(|| r.header("Authorization", &format!("Bearer {JWT}")));
         assert_eq!(r.restore(&shown, &allowed), format!("Bearer {JWT}"));
-        let body = r.body(r#"{"password":"hunter2","a":1}"#, None);
-        let allowed = Redactor::placeholders(&body);
+        let (body, allowed) = Redactor::made_by(|| r.body(r#"{"password":"hunter2","a":1}"#, None));
         assert_eq!(
             r.restore(&body, &allowed),
             r#"{"password":"hunter2","a":1}"#
@@ -584,8 +590,11 @@ mod tests {
     fn a_placeholder_from_another_message_stays_a_placeholder() {
         let r = r();
         let other = r.header("X-Api-Key", "key-from-another-request");
-        let this = r.header("X-Api-Key", "this-request");
-        let allowed = Redactor::placeholders(&this);
+        // A message whose own text quotes another placeholder does not unlock it.
+        let (_, allowed) = Redactor::made_by(|| {
+            r.header("X-Api-Key", "this-request");
+            r.body(&format!("echo {other}"), None)
+        });
         assert_eq!(r.restore(&other, &allowed), other);
     }
 

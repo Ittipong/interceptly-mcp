@@ -1513,6 +1513,23 @@ fn paused_json(p: &Paused, limit: usize, red: &Redactor) -> Value {
     v
 }
 
+/// `scheme://host:port` of a URL, lower case, with the scheme's default port filled in.
+fn origin(url: &str) -> Option<String> {
+    let (scheme, rest) = url.trim().split_once("://")?;
+    let scheme = scheme.to_ascii_lowercase();
+    let authority = rest.split(['/', '?', '#']).next()?;
+    let authority = authority.rsplit('@').next()?.to_ascii_lowercase();
+    let has_port = authority.rsplit_once(':').is_some_and(|(h, p)| {
+        !h.ends_with('[') && p.chars().all(|c| c.is_ascii_digit()) && !p.is_empty()
+    });
+    let port = match scheme.as_str() {
+        _ if has_port => "",
+        "https" => ":443",
+        _ => ":80",
+    };
+    Some(format!("{scheme}://{authority}{port}"))
+}
+
 fn resolve(hub: &Hub, pause_id: u64, decision: Decision) -> Result<Value, String> {
     if hub.breakpoints.resolve(pause_id, decision) {
         Ok(json!({ "done": true }))
@@ -1533,7 +1550,7 @@ fn resume(hub: &Hub, a: ResumeArgs) -> Result<Value, String> {
     // Placeholders the assistant was shown for this message go back to the real
     // values; placeholders from any other message stay as they are.
     let red = &hub.redactor;
-    let allowed = Redactor::placeholders(&paused_json(&p, usize::MAX, red).to_string());
+    let (_, allowed) = Redactor::made_by(|| paused_json(&p, usize::MAX, red));
     let sends_placeholders = a
         .headers
         .as_ref()
@@ -1542,9 +1559,9 @@ fn resume(hub: &Hub, a: ResumeArgs) -> Result<Value, String> {
         || a.url.as_deref().is_some_and(|u| u.contains("[hidden:"));
     if sends_placeholders
         && let Some(url) = &a.url
-        && sources::host_of(url) != sources::host_of(&m.url)
+        && origin(url) != origin(&m.url)
     {
-        return Err("Hidden values cannot be sent to a different host. Keep the host, or replace the placeholders with values you know.".into());
+        return Err("Hidden values cannot be sent to a different server. Keep the scheme, host and port, or replace the placeholders with values you know.".into());
     }
     let headers = match &a.headers {
         Some(map) => map
@@ -1687,6 +1704,26 @@ mod tests {
         assert!(!f(json!({"status": "2xx"})));
         assert!(!f(json!({"text": "absent"})));
         assert!(!f(json!({"status": "pending"})));
+    }
+
+    #[test]
+    fn origins_compare_scheme_host_and_port() {
+        assert_eq!(
+            origin("https://API.example.com/a"),
+            origin("https://api.example.com:443/b")
+        );
+        assert_ne!(
+            origin("https://api.example.com/"),
+            origin("http://api.example.com/")
+        );
+        assert_ne!(
+            origin("https://api.example.com/"),
+            origin("https://api.example.com:8443/")
+        );
+        assert_ne!(
+            origin("https://api.example.com/"),
+            origin("https://api.example.com.evil.test/")
+        );
     }
 
     #[test]

@@ -143,6 +143,10 @@ pub struct ProxySettings<'a> {
     /// Off when HTTPS would fail because the runtime can't be told to trust the proxy
     /// (Go on macOS before the certificate is trusted): then only HTTP goes through.
     pub https: bool,
+    /// Calls to this computer skip the proxy: on for a service whose calls to
+    /// other local services go through routes (else each would be listed twice),
+    /// off for a one-off command such as `curl localhost:3000`, so it is seen.
+    pub bypass_local: bool,
 }
 
 pub fn proxy_vars(s: &ProxySettings<'_>) -> Vec<(String, String)> {
@@ -155,11 +159,11 @@ pub fn proxy_vars(s: &ProxySettings<'_>) -> Vec<(String, String)> {
         vars.push(("HTTPS_PROXY".into(), proxy.clone()));
         vars.push(("https_proxy".into(), proxy));
     }
-    // Local calls go through routes instead; without this Node would send them
-    // through the proxy too and each would be listed twice.
-    let no_proxy = "localhost,127.0.0.1,::1,.localhost".to_owned();
-    vars.push(("NO_PROXY".into(), no_proxy.clone()));
-    vars.push(("no_proxy".into(), no_proxy));
+    if s.bypass_local {
+        let no_proxy = "localhost,127.0.0.1,::1,.localhost".to_owned();
+        vars.push(("NO_PROXY".into(), no_proxy.clone()));
+        vars.push(("no_proxy".into(), no_proxy));
+    }
     // Node 24.5+ and 22.21+: honour the variables above (fetch already on 24.0+).
     vars.push(("NODE_USE_ENV_PROXY".into(), "1".into()));
     vars.push((
@@ -327,6 +331,7 @@ mod tests {
             ca_file: ca,
             ca_bundle: Some(bundle),
             https: true,
+            bypass_local: true,
         });
         let get = |k: &str| v.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
         assert_eq!(get("HTTPS_PROXY"), Some("http://orders-api@127.0.0.1:8899"));
@@ -340,11 +345,16 @@ mod tests {
             ca_file: ca,
             ca_bundle: None,
             https: false,
+            bypass_local: false,
         });
         assert!(
             http_only
                 .iter()
                 .all(|(k, _)| k != "HTTPS_PROXY" && k != "SSL_CERT_FILE")
+        );
+        assert!(
+            http_only.iter().all(|(k, _)| k != "NO_PROXY"),
+            "a one-off command's calls to localhost are seen too"
         );
     }
 
