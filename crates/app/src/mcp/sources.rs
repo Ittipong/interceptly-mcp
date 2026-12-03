@@ -838,8 +838,11 @@ pub async fn diagnose(hub: &Hub, a: DiagnoseArgs) -> Result<Value, String> {
     }
 
     let launcher = hub.launcher()?;
+    let mut go_programs = Vec::new();
+    let mut node_programs = Vec::new();
     for p in launcher.processes() {
         let seen = requests_from(hub, &p.name);
+        let running = p.state() == State::Running;
         match p.state() {
             State::Running if seen == 0 && !p.routed.is_empty() => f.push(Finding::new(
                 format!("{} (process {}) is running but nothing from it has been seen yet.", p.name, p.id),
@@ -849,6 +852,7 @@ pub async fn diagnose(hub: &Hub, a: DiagnoseArgs) -> Result<Value, String> {
                 ),
             )),
             State::Running => ok.push(format!("{} is running; {seen} request(s) from it so far.", p.name)),
+            State::Exited(Some(0)) => ok.push(format!("{} finished; {seen} request(s) from it.", p.name)),
             State::Exited(code) => f.push(Finding::new(
                 format!(
                     "{} (process {}) {}. Last output: {}",
@@ -861,24 +865,37 @@ pub async fn diagnose(hub: &Hub, a: DiagnoseArgs) -> Result<Value, String> {
             )),
             State::Stopped => {}
         }
-        if is_go(&p.command, &p.cwd) && system_trusts(&status.ca_path) == Some(false) {
-            f.push(Finding::new(
-                format!("{} is a Go program and this Mac does not trust the proxy's certificate, so its HTTPS calls to the internet are not listed.", p.name),
-                "trust_certificate, then stop_process and run_with_proxy again",
-            ));
+        if running && is_go(&p.command, &p.cwd) {
+            go_programs.push(p.name.clone());
         }
-        let uses_node = p.command.contains("node")
-            || p.command.contains("npm")
-            || p.cwd.join("package.json").is_file();
-        if uses_node
-            && let Some(v) = node_version()
-            && !node_proxies_https_module(&v)
+        if running
+            && (p.command.contains("node")
+                || p.command.contains("npm")
+                || p.cwd.join("package.json").is_file())
         {
-            f.push(Finding::new(
-                format!("Node {v} sends fetch() through the proxy but not the http/https modules (axios, got, older SDKs), so those calls to the internet are not listed."),
-                "Use Node 24.5+ or 22.21+; local calls through routes are listed either way.",
-            ));
+            node_programs.push(p.name.clone());
         }
+    }
+    if !go_programs.is_empty() && system_trusts(&status.ca_path) == Some(false) {
+        f.push(Finding::new(
+            format!(
+                "Go programs ({}) only trust certificates in the macOS keychain, so their HTTPS calls to the internet go direct and are not listed. Their calls to other local services are listed.",
+                go_programs.join(", ")
+            ),
+            "trust_certificate, then stop_process and run_with_proxy again",
+        ));
+    }
+    if !node_programs.is_empty()
+        && let Some(v) = node_version()
+        && !node_proxies_https_module(&v)
+    {
+        f.push(Finding::new(
+            format!(
+                "Node {v} ({}) sends fetch() through the proxy but not the http/https modules (axios, got, older SDKs), so those calls to the internet are not listed.",
+                node_programs.join(", ")
+            ),
+            "Use Node 24.5+ or 22.21+; local calls through routes are listed either way.",
+        ));
     }
 
     if let Some(target) = a.target.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
