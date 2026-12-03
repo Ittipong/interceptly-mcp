@@ -4,12 +4,12 @@
 
 # Mobile Debug Proxy
 
-**See every request your app makes. Change any response without touching the server.**
+**See and change traffic from every source. Ask your AI to do it.**
 
-A free, open-source HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers.
+A free, open-source HTTP/HTTPS debugging proxy with an MCP server built in.
+Phones and simulators, web pages (localhost or staging), local backend services and the calls
+between them, terminal scripts: one proxy, and your AI assistant sets it up, reads it and changes it.
 Native app for macOS, Windows and Linux, built in Rust.
-Made for mobile and web developers who want to watch traffic from an iPhone, Android phone,
-simulator or browser, fake API responses, and pause requests to edit them on the fly.
 
 ![Rust](https://img.shields.io/badge/Rust-1.97%2B-orange?logo=rust)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-blue)
@@ -18,22 +18,32 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 
 <a href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
 
-**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
+**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Every source](#every-source-set-up-by-your-ai)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
 
 <sub>Website in: [English](https://ittipong.github.io/mobile-debug-proxy/) · [ไทย](https://ittipong.github.io/mobile-debug-proxy/th/) · [中文](https://ittipong.github.io/mobile-debug-proxy/zh-CN/) · [日本語](https://ittipong.github.io/mobile-debug-proxy/ja/) · [한국어](https://ittipong.github.io/mobile-debug-proxy/ko/) · [Español](https://ittipong.github.io/mobile-debug-proxy/es/) · [Português](https://ittipong.github.io/mobile-debug-proxy/pt-BR/) · [Deutsch](https://ittipong.github.io/mobile-debug-proxy/de/) · [Français](https://ittipong.github.io/mobile-debug-proxy/fr/) · [Tiếng Việt](https://ittipong.github.io/mobile-debug-proxy/vi/) · [Bahasa Indonesia](https://ittipong.github.io/mobile-debug-proxy/id/)</sub>
 
 </div>
 
-<p align="center"><img src="docs/mcp-flow.svg" width="880" alt="An AI assistant asks Mobile Debug Proxy over MCP for the checkout request, reads it, then mocks checkout with a 500 that the phone shows"></p>
+<p align="center"><img src="docs/mcp-flow.svg" width="880" alt="An AI assistant drives Mobile Debug Proxy over MCP; traffic from a phone, a browser, local services and a terminal goes through the proxy"></p>
 
-<p align="center"><b>Ask your AI assistant. It watches the traffic, finds the bug and sets up the mock. You don't click a thing.</b></p>
+<p align="center"><b>Ask your AI assistant. It sets up the source, follows the request across services, finds the bug and sets up the mock. You don't click a thing.</b></p>
 
-<p align="center"><img src="assets/screenshot.jpg" alt="Mobile Debug Proxy listing HTTPS requests with a pretty-printed JSON response"></p>
+<p align="center"><a href="https://ittipong.github.io/mobile-debug-proxy/demo.mp4"><img src="docs/demo.gif" width="880" alt="Claude Code starts four local services through the proxy, places an order with curl, follows it across the services and names the one that swallowed the error"></a><br><sub>A shortened replay of a real Claude Code session (<a href="notes/any-source/e2e/c-backend.txt">every tool call</a>). <a href="https://ittipong.github.io/mobile-debug-proxy/demo.mp4">MP4</a></sub></p>
+
+<p align="center"><img src="assets/screenshot.jpg" alt="Mobile Debug Proxy listing requests from a browser, an API gateway, an orders service and a terminal, with a From column and SLOW tags"></p>
 
 ---
 
 ## Why Mobile Debug Proxy
 
+- **Every source in one list.** Phones and simulators, a browser window it opens for you
+  (`localhost` included), local services and the calls they make to each other and to outside
+  APIs, scripts and `curl`, and staging behind a company proxy. The **From** column says who sent it.
+- **Your AI assistant does the setup.** Over MCP it starts your services through the proxy without
+  changing a file, opens the browser, follows one action across services, and tells you why
+  something doesn't show up.
+- **Secrets stay out of the AI.** Tokens, cookies, passwords, e-mail addresses and card numbers reach
+  the assistant as placeholders. The window still shows everything.
 - **One native binary.** No Electron and no web server. It starts instantly and stays light,
   even with thousands of requests in the list.
 - **HTTPS included.** Mobile Debug Proxy makes its own root certificate on first run, so you can read
@@ -63,21 +73,38 @@ simulator or browser, fake API responses, and pause requests to edit them on the
 | 🎯 **Selective decryption** | Decrypt HTTPS for every host, or only for the hosts you list. Other hosts are tunnelled untouched and tagged **TUN**. |
 | ⏯️ **Start, stop, pause** | Stop the proxy without quitting, or pause recording while traffic keeps flowing. Your AI assistant can do both. |
 | 💾 **Saved rules** | Rules are kept between runs in `rules.json`. |
-| 🤖 **MCP server** | Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints for you. |
+| 🤖 **MCP server** | Claude Code, Cursor, VS Code or Claude Desktop can set up sources, read traffic, add mocks and delays and handle breakpoints for you. |
+| 🌐 **Browser window** | A Chrome (or Edge, Brave, Chromium) window with its own kept profile that sends everything, `localhost` included, through the proxy and accepts its certificate without installing it. |
+| 🧩 **Local services** | Run a service through the proxy: its calls to other local services go through *routes* and its calls to the internet through the proxy, all labelled with its name. No `.env` or code change. |
+| 🧭 **Follow one action** | `get_trace` links the hops of one action by `traceparent`, `X-Request-ID` or `X-Correlation-ID`, or by timing, and spots errors a service swallowed. |
+| 🐢 **Delays** | Hold matching requests for a set time and cap the bandwidth, to test loading states, timeouts and slow networks. |
+| 🏢 **Upstream proxy** | Send traffic on through a company proxy to reach staging or PPE behind a VPN. |
+| 🙈 **Secrets hidden from AI** | MCP answers carry placeholders for secrets and personal data; edits sent back with placeholders get the real values. |
 
-Rows answered by Map Local are tagged **MAP**, rows edited at a breakpoint are tagged **EDIT**, and
-HTTPS connections that were passed through without decryption are tagged **TUN**.
+Rows answered by Map Local are tagged **MAP**, rows edited at a breakpoint are tagged **EDIT**, rows
+slowed by a delay are tagged **SLOW**, and HTTPS connections that were passed through without
+decryption are tagged **TUN**.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[App on phone,<br/>simulator or browser] -- HTTP / HTTPS --> P[Mobile Debug Proxy<br/>:8899]
-    P -- forwards --> S[(Real server)]
-    P -. Map Local .-> F[[File on disk]]
-    P -. Breakpoint .-> U((You edit it))
-    P --> W[Window: list,<br/>headers, bodies]
+    A[Phone or simulator] -- proxy setting --> P[Mobile Debug Proxy<br/>:8899]
+    B[Browser window<br/>open_browser] -- its own listener --> P
+    T[Script or curl<br/>run_with_proxy] -- HTTPS_PROXY --> P
+    G[api-gateway] -- ORDERS_URL → route --> P
+    P -- forwards --> O[orders]
+    P -- forwards --> S[(Internet, staging)]
+    P -. Map Local, delays .-> F[[Answered or slowed here]]
+    P --> W[Window and MCP:<br/>who sent what]
+    AI((AI assistant)) -- MCP :8900 --> W
 ```
+
+Every source ends up in the same proxy, so mocks, breakpoints, delays and decryption work the same
+for all of them. A *route* is a listener that sends plain requests to one service: when a service is
+started with `run_with_proxy`, each setting that points at another local service (`ORDERS_URL=http://localhost:8081`)
+is pointed at a route for that run, which is how calls between services are seen even from Go,
+which never sends `localhost` through `HTTPS_PROXY`.
 
 For HTTPS, the device opens a tunnel through the proxy. Mobile Debug Proxy answers the TLS handshake with
 a certificate for that site, signed by its own root CA. That only works when the device trusts
@@ -207,6 +234,61 @@ curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile
 The certificate path is also shown in the window's status bar.
 
 ---
+
+## Every source, set up by your AI
+
+Connect your assistant once ([MCP](#let-an-ai-assistant-drive-it-mcp)), then ask in plain words.
+Each source has one tool; nothing in your project or system settings is changed.
+
+| Source | Ask for | Tool | What happens |
+|---|---|---|---|
+| Web page, local or deployed | *"Open http://localhost:5173 in the debug browser"* | `open_browser` | A browser window of its own, profile kept between runs, everything through the proxy (`localhost` too), listed as **browser**. HTTPS works without installing the certificate. |
+| Local services | *"Set up the backend in ~/code/shop and start everything through the proxy"* | `backend_setup`, `run_with_proxy` | Finds the services, ports, start commands and which settings point at each other, writes `.proxy.yml`, then runs each one with routes for its local calls and the proxy for the rest. Already running? `replace_running` restarts it on the same port. |
+| Terminal and scripts | *"Run `npm test` through the proxy"* | `run_with_proxy` | `HTTPS_PROXY` and the certificate settings for Node, Python, curl and OpenSSL tools. `print_only` gives shell lines to run it yourself. |
+| Staging or PPE behind a VPN | *"Use the company proxy proxy.corp.example:3128"* | `set_upstream_proxy` | The proxy's own connections go through it; this computer's services stay direct. |
+| Phone, simulator, emulator | *"Set up the iOS Simulator"* | `device_setup`, `install_simulator_certificate` | As before: see [Set up a device](#set-up-a-device). |
+| Anything missing | *"Why don't I see the calls from orders?"* | `diagnose` | Checks the proxy, recording, held breakpoints, commands that exited, decryption, rules, a company proxy the Mac uses, Go and Node limits, and recent failures, and says how to fix each one (`fix: true` applies the safe fixes). |
+
+Then: *"Follow that checkout across the services"* (`get_trace`), *"make inventory 2 seconds slow"*
+(`add_delay`), *"return 409 from /reserve"* (`add_mock`).
+
+[`examples/shop`](examples/shop) has four small services (Node and Go) to try it on.
+
+**`.proxy.yml`** is what `backend_setup` writes: services, ports, start commands and the settings that
+point at other services. No secrets, so you can commit it for your team:
+
+```yaml
+version: 1
+services:
+  api-gateway:
+    dir: api-gateway
+    port: 3000
+    run: npm run dev
+    calls:
+      ORDERS_URL: http://localhost:8081
+  orders:
+    dir: orders
+    port: 8081
+    run: make run
+    calls:
+      INVENTORY_URL: http://localhost:8082
+```
+
+**Good to know**
+
+- Services keep their usual ports. A URL written into the code (not read from a setting) can't be
+  routed; its calls go direct and are not seen.
+- `make`: the routed settings are passed in `MAKEFLAGS`, so a Makefile that does `-include .env`
+  can't override them.
+- Go on macOS only trusts certificates in the keychain, so a Go service's HTTPS calls to the internet
+  go direct until you ask for `trust_certificate` (macOS asks for your password once). Its calls to
+  other local services are seen either way.
+- Node sends `fetch()` through the proxy from Node 24; the `http`/`https` modules (axios, got) from
+  Node 24.5 or 22.21.
+- Commands started for the assistant stop when the app quits. If the app is killed, they keep
+  running; the next `run_with_proxy` with `replace_running` takes their port back.
+- Through an upstream proxy, everything is tunnelled with `CONNECT` (plain HTTP too). Hosts left
+  encrypted and WebSockets still connect directly.
 
 ## Set up a device
 
@@ -465,6 +547,9 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
    ```
 
 3. Ask it things like:
+   - *"Start the services in ~/code/shop through the proxy, place an order and tell me which service fails."*
+   - *"Open staging.example.com in the debug browser and show me what the login page calls."*
+   - *"Make /search 3 seconds slow so QA can check the spinner."*
    - *"Watch the login request while I sign in on the simulator and tell me why it fails."*
    - *"Mock GET /v1/profile to return a 500 so I can check the error screen."*
    - *"Pause the next /checkout response and change the total to 0."*
@@ -482,6 +567,22 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
 | `list_rules`, `set_rule_enabled`, `remove_rule` | Manage mocks and breakpoints |
 | `list_domains`, `pin_domains` | See every host with its count, pin or unpin domains and APIs. `list_requests` and `wait_for_request` take `pinned_only` |
 | `set_decryption` | Decrypt HTTPS for all hosts, or only for listed ones. Mocks and breakpoints warn when their host isn't decrypted |
+| `open_browser` | A browser window of its own that sends everything, `localhost` included, through the proxy |
+| `backend_setup` | Find a project's services, ports, start commands and calls between them; write `.proxy.yml` |
+| `run_with_proxy`, `list_processes`, `stop_process` | Run a service, script or curl through the proxy with routes for its local calls; read its output; stop it |
+| `get_trace` | Follow one action across services by trace or request id, or by timing, with errors a service swallowed |
+| `add_delay` | Slow matching requests, optionally capping bandwidth |
+| `set_upstream_proxy` | Send outgoing traffic through a company proxy |
+| `trust_certificate` | macOS: trust the proxy's certificate for this user, for Go and other programs that use only the system's trust |
+| `diagnose` | Why traffic is missing or failing, with the fix for each problem |
+
+`list_requests` and `wait_for_request` also filter by `source` (`browser`, a service name, `terminal`, ...).
+
+Secrets and personal data (tokens, cookies, passwords, e-mail addresses, card numbers, JWTs with their
+expiry and issuer kept) reach the assistant as placeholders like `[hidden:token:7f3a2c]`. The same value
+always gets the same placeholder, and a placeholder sent back in a breakpoint edit to the same server
+becomes the real value again. Only you can switch this off, with **Show secrets and personal data to the
+assistant** in the MCP panel.
 
 The server listens on `127.0.0.1` only (port 8900, or the next free one), even in network mode, and
 checks `Host` and `Origin` so web pages cannot reach it. No access key is needed by default. If other
@@ -519,6 +620,12 @@ always saved inside the app's `maps/` folder.
   Only add it to assistants you trust. It only accepts connections from this computer, and checks `Host` and `Origin`
   so web pages cannot reach it. Any program running as you can reach it, so turn on
   **Require an access key** if you share the computer.
+- **`run_with_proxy` runs commands for the assistant**, in your login shell, as you. Only connect
+  assistants you trust, and read what they ask to run.
+- **Secrets are hidden from assistants by default** (see [MCP](#let-an-ai-assistant-drive-it-mcp)). Searches
+  run on the hidden form, so a search can't be used to guess a value.
+- **`trust_certificate` makes your Mac trust the proxy's certificate** for every program you run. Undo it
+  with `trust_certificate` and `remove: true` when you no longer need it.
 - Rules and captured traffic stay on your computer. Nothing is sent anywhere else unless you connect an AI assistant, which then sees what its tools return.
 
 ---
@@ -532,6 +639,12 @@ always saved inside the app's `maps/` folder.
 | `crates/proxy-core/src/breakpoint.rs` | Pausing and resuming messages |
 | `crates/app` | Desktop window (Slint): list, details, device setup, rules, paused messages |
 | `crates/app/src/mcp` | MCP server and its tools for AI assistants |
+| `crates/proxy-core/src/upstream.rs` | Sending traffic on through a company proxy |
+| `crates/app/src/launch` | The browser window, commands run through the proxy, routes and their settings |
+| `crates/app/src/redact.rs` | Hiding secrets and personal data from assistants |
+| `crates/app/src/trace.rs`, `project.rs` | `get_trace` and `.proxy.yml` |
+| `examples/shop` | Four small local services (Node, Go) to try every source on |
+| `notes/any-source` | Decisions behind this version and end-to-end runs through Claude Code |
 
 Built on [hudsucker](https://crates.io/crates/hudsucker) (MITM proxy), [Slint](https://slint.dev)
 (native UI) and [rcgen](https://crates.io/crates/rcgen) (certificates).
@@ -557,6 +670,17 @@ The [Installers workflow](.github/workflows/installers.yml) builds them for macO
 Windows and Linux. Run it by hand from the Actions tab, or push a tag like `v0.2.0` to get a draft release with
 the files attached.
 
+Redraw the screenshot and the demo clip from real traffic (no screen needed; the window is drawn with
+Slint's software renderer):
+
+```bash
+python3 site/screenshot/scene.py --select-url /orders --hosts localhost > scene.json   # app running, MCP on
+cargo run -p mobile-debug-proxy --example screenshot -- scene.json shot.ppm
+FRAMES=/folder/with/app0-5.png sh site/demo/render.sh
+```
+
+`MOBILE_DEBUG_PROXY_DATA_DIR` runs a second copy with its own certificate, rules and settings.
+
 Start listening on another address:
 
 ```bash
@@ -570,7 +694,10 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 - [x] Map Local and Breakpoints
 - [x] MCP server for AI assistants
 - [x] Pinned domains and APIs, selective HTTPS decryption
-- [ ] Network throttling (simulate 3G, high latency)
+- [x] Network throttling: delays and bandwidth caps
+- [x] Every source: browser window, local services and the calls between them, scripts, upstream proxy
+- [x] Secrets hidden from AI assistants
+- [ ] Redirect URLs written into code (no setting) to routes
 - [ ] Set and restore the system proxy with one click
 - [ ] Save and reopen sessions (HAR export)
 - [x] Installers for macOS (.dmg), Windows (.exe, .msi) and Linux (.deb, .AppImage)
