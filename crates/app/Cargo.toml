@@ -1,6 +1,6 @@
 [package]
 name = "mobile-debug-proxy"
-description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers, for macOS, Windows and Linux"
+description = "HTTP/HTTPS debugging proxy for phones, browsers, local services and scripts, driven by AI assistants over MCP, for macOS, Windows and Linux"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -35,6 +35,8 @@ libc = "0.2"
 slint-build = { workspace = true }
 
 [dev-dependencies]
+# Text in the software renderer used by examples/screenshot.rs.
+slint = { workspace = true, features = ["software-renderer-systemfonts", "software-renderer-path"] }
 flate2 = "1"
 tempfile = "3"
 
@@ -46,7 +48,7 @@ winresource = "0.1"
 [package.metadata.packager]
 product-name = "Mobile Debug Proxy"
 identifier = "io.github.ittipong.mobile-debug-proxy"
-description = "HTTP/HTTPS debugging proxy for iOS, Android and Flutter developers"
+description = "HTTP/HTTPS debugging proxy for every source, driven by AI over MCP"
 homepage = "https://ittipong.github.io/mobile-debug-proxy/"
 authors = ["The Mobile Debug Proxy contributors"]
 publisher = "Mobile Debug Proxy"

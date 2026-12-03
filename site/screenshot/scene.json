@@ -1,0 +1,267 @@
+{
+ "width": 1440,
+ "height": 860,
+ "scale": 1.0,
+ "listen": "127.0.0.1:8899",
+ "rows": [
+  {
+   "id": 1,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:5173",
+   "path": "/",
+   "duration": "32 ms",
+   "size": "1.6 KB"
+  },
+  {
+   "id": 2,
+   "tag": "",
+   "method": "OPTIONS",
+   "status": "204",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:3000",
+   "path": "/api/checkout",
+   "duration": "4 ms",
+   "size": "—"
+  },
+  {
+   "id": 3,
+   "tag": "",
+   "method": "POST",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:3000",
+   "path": "/api/checkout",
+   "duration": "1.05 s",
+   "size": "129 B"
+  },
+  {
+   "id": 4,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:5173",
+   "path": "/favicon.ico",
+   "duration": "0 ms",
+   "size": "1.6 KB"
+  },
+  {
+   "id": 5,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "api-gateway",
+   "host": "jsonplaceholder.typicode.com",
+   "path": "/users/1",
+   "duration": "200 ms",
+   "size": "325 B"
+  },
+  {
+   "id": 6,
+   "tag": "",
+   "method": "POST",
+   "status": "200",
+   "status_kind": 1,
+   "source": "api-gateway",
+   "host": "localhost:8081",
+   "path": "/orders",
+   "duration": "808 ms",
+   "size": "57 B"
+  },
+  {
+   "id": 7,
+   "tag": "SLOW",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "orders",
+   "host": "localhost:8082",
+   "path": "/stock/A-1",
+   "duration": "803 ms",
+   "size": "29 B"
+  },
+  {
+   "id": 8,
+   "tag": "",
+   "method": "POST",
+   "status": "200",
+   "status_kind": 1,
+   "source": "orders",
+   "host": "localhost:8082",
+   "path": "/reserve",
+   "duration": "0 ms",
+   "size": "27 B"
+  },
+  {
+   "id": 9,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:5173",
+   "path": "/",
+   "duration": "0 ms",
+   "size": "1.6 KB"
+  },
+  {
+   "id": 10,
+   "tag": "",
+   "method": "POST",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:3000",
+   "path": "/api/checkout",
+   "duration": "844 ms",
+   "size": "127 B"
+  },
+  {
+   "id": 11,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "api-gateway",
+   "host": "jsonplaceholder.typicode.com",
+   "path": "/users/1",
+   "duration": "27 ms",
+   "size": "325 B"
+  },
+  {
+   "id": 12,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "browser",
+   "host": "localhost:5173",
+   "path": "/favicon.ico",
+   "duration": "0 ms",
+   "size": "1.6 KB"
+  },
+  {
+   "id": 13,
+   "tag": "",
+   "method": "POST",
+   "status": "200",
+   "status_kind": 1,
+   "source": "api-gateway",
+   "host": "localhost:8081",
+   "path": "/orders",
+   "duration": "808 ms",
+   "size": "55 B"
+  },
+  {
+   "id": 14,
+   "tag": "SLOW",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "orders",
+   "host": "localhost:8082",
+   "path": "/stock/B-2",
+   "duration": "805 ms",
+   "size": "28 B"
+  },
+  {
+   "id": 15,
+   "tag": "",
+   "method": "POST",
+   "status": "409",
+   "status_kind": 3,
+   "source": "orders",
+   "host": "localhost:8082",
+   "path": "/reserve",
+   "duration": "0 ms",
+   "size": "37 B"
+  },
+  {
+   "id": 16,
+   "tag": "",
+   "method": "GET",
+   "status": "200",
+   "status_kind": 1,
+   "source": "terminal",
+   "host": "api.github.com",
+   "path": "/zen",
+   "duration": "230 ms",
+   "size": "15 B"
+  }
+ ],
+ "selected": 5,
+ "domains": [
+  {
+   "kind": 0,
+   "label": "All requests",
+   "count": 16,
+   "pinned": false,
+   "decrypted": true,
+   "selected": true
+  },
+  {
+   "kind": 4,
+   "label": "localhost:5173",
+   "count": 4,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  },
+  {
+   "kind": 4,
+   "label": "localhost:8082",
+   "count": 4,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  },
+  {
+   "kind": 4,
+   "label": "localhost:3000",
+   "count": 3,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  },
+  {
+   "kind": 4,
+   "label": "jsonplaceholder.typicode.com",
+   "count": 2,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  },
+  {
+   "kind": 4,
+   "label": "localhost:8081",
+   "count": 2,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  },
+  {
+   "kind": 4,
+   "label": "api.github.com",
+   "count": 1,
+   "pinned": false,
+   "decrypted": true,
+   "selected": false
+  }
+ ],
+ "detail": {
+  "title": "POST http://localhost:8081/orders",
+  "summary": "200  ·  808 ms  ·  57 B",
+  "request_headers": "host: localhost:8081\nconnection: keep-alive\ncontent-type: application/json\nx-request-id: 5390470b-a009-4940-bf87-ce4a29f1b698\naccept: */*\naccept-language: *\nsec-fetch-mode: cors\nuser-agent: node\naccept-encoding: gzip, deflate\ncontent-length: 21",
+  "response_headers": "content-type: application/json\ndate: Thu, 03 Dec 2026 18:17:02 GMT\ncontent-length: 57",
+  "request_body": "{\n  \"sku\": \"A-1\",\n  \"qty\": 1\n}",
+  "response_body": "{\n  \"orderId\": \"ord-22526\",\n  \"sku\": \"A-1\",\n  \"status\": \"confirmed\"\n}"
+ }
+}

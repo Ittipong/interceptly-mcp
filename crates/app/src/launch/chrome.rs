@@ -85,6 +85,7 @@ pub fn args(profile: &Path, proxy_port: u16, spki: &str, url: Option<&str>) -> V
         "--disable-domain-reliability".to_owned(),
         "--disable-client-side-phishing-detection".to_owned(),
         "--no-pings".to_owned(),
+        "--disable-features=OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,MediaRouter".to_owned(),
     ];
     if let Some(url) = url {
         // Everything after `--` is a page to open, never a switch.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo clip</title>
+<style>
+  :root { --bg:#0b0a24; --panel:#14123a; --line:#2a2760; --ink:#e8e6ff; --muted:#9d99d6; --cyan:#22d3ee; --ok:#4ade80; --bad:#fb7185; }
+  html,body { margin:0; width:1600px; height:900px; overflow:hidden; background:var(--bg); color:var(--ink);
+    font:15px/1.45 -apple-system, "Helvetica Neue", sans-serif; }
+  .head { position:absolute; left:40px; top:26px; right:40px; display:flex; align-items:baseline; gap:16px; }
+  .head b { font-size:26px; letter-spacing:-.01em; }
+  .head span { color:var(--muted); font-size:17px; }
+  .term { position:absolute; left:40px; top:84px; width:560px; height:760px; background:#07061a; border:1px solid var(--line);
+    border-radius:12px; overflow:hidden; }
+  .bar { height:34px; display:flex; align-items:center; gap:8px; padding:0 14px; background:var(--panel); color:var(--muted); font-size:13px; }
+  .dot { width:11px; height:11px; border-radius:50%; background:#3b3870; }
+  .body { padding:16px 18px; font:13.5px/1.55 Menlo, monospace; white-space:pre-wrap; }
+  .you { color:var(--ink); }
+  .you::before { content:"> "; color:var(--cyan); }
+  .tool { color:var(--muted); margin-top:4px; }
+  .tool b { color:var(--cyan); font-weight:600; }
+  .tool .ok { color:var(--ok); }
+  .note { color:#c4b5fd; margin:2px 0 0 18px; }
+  .answer { margin-top:12px; color:var(--ink); font-family:-apple-system, "Helvetica Neue", sans-serif; font-size:15px; line-height:1.5; }
+  .answer em { color:var(--bad); font-style:normal; font-weight:600; }
+  .app { position:absolute; left:630px; top:84px; width:930px; height:558px; border-radius:12px; overflow:hidden;
+    border:1px solid var(--line); background:#fafafa; }
+  .app img { width:930px; display:block; }
+  .tag { position:absolute; left:630px; top:660px; width:930px; display:flex; gap:12px; flex-wrap:wrap; }
+  .chip { padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted); font-size:15px; }
+  .chip b { color:var(--ink); }
+  .foot { position:absolute; left:630px; bottom:56px; color:var(--muted); font-size:13px; width:930px; }
+  .hide { opacity:0; }
+</style>
+</head>
+<body>
+<div class="head"><b>Mobile Debug Proxy</b><span>See and change traffic from every source. Ask your AI.</span></div>
+<div class="term">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; claude</div>
+  <div class="body" id="body"></div>
+</div>
+<div class="app"><img id="app" src="app0.png" alt=""></div>
+<div class="tag" id="chips"></div>
+<div class="foot">A shortened replay of a real Claude Code session (every tool call it made is in notes/any-source/e2e/c-backend.txt). The window is the app drawn from the traffic it captured.</div>
+<script>
+const prompt = "Set up the backend in shop, start every service through the proxy, place an order for B-2 with curl, and tell me which service is at fault.";
+const steps = [
+  [2600, "backend_setup", "4 services, ports and calls → .proxy.yml"],
+  [3300, "run_with_proxy", "inventory · go run ."],
+  [3900, "run_with_proxy", "orders · make run   INVENTORY_URL → route"],
+  [4500, "run_with_proxy", "api-gateway · npm run dev   ORDERS_URL → route"],
+  [5100, "run_with_proxy", "web · npm run dev"],
+  [6000, "run_with_proxy", "curl -X POST localhost:3000/api/checkout {sku: B-2}"],
+  [7900, "list_requests", "5 requests from shop, api-gateway, orders"],
+  [8700, "get_trace", "5 hops linked by x-request-id · swallowed error at /orders"],
+  [9600, "get_request", "#5 POST inventory /reserve → 409 out of stock"],
+];
+const answer = "<em>orders is at fault.</em> inventory answered the B-2 reservation with 409 out of stock, but orders swallowed it and returned 200 with status \"pending\", so the gateway and the shopper see a normal order.";
+const chips = [[2600,"<b>Local services</b> Go · Node"],[6000,"<b>Terminal</b> curl"],[8700,"<b>get_trace</b> across services"],[10500,"<b>No clicks</b> in the app"]];
+const t = Number(new URLSearchParams(location.search).get("t") || 0);
+let html = '<div class="you">' + prompt.slice(0, Math.min(prompt.length, Math.floor(t / 2200 * prompt.length))) + '</div>';
+for (const [at, tool, what] of steps) {
+  if (t >= at) html += '<div class="tool"><span class="ok">✓</span> <b>' + tool + '</b></div><div class="note">' + what + '</div>';
+}
+if (t >= 10500) {
+  const shown = Math.min(answer.length, Math.floor((t - 10500) / 2400 * answer.length));
+  const cut = answer.slice(0, shown).replace(/<[^>]*$/, "");
+  html += '<div class="answer">' + cut + (cut.includes("<em>") && !cut.includes("</em>") ? "</em>" : "") + '</div>';
+}
+document.getElementById("body").innerHTML = html;
+const rows = t < 6200 ? 0 : Math.min(5, 1 + Math.floor((t - 6200) / 250));
+document.getElementById("app").src = "app" + (t >= 9600 ? 5 : Math.min(rows, 4)) + ".png";
+document.getElementById("chips").innerHTML = chips.filter(c => t >= c[0]).map(c => '<span class="chip">' + c[1] + '</span>').join("");
+</script>
+</body>
+</html>
