@@ -22,11 +22,11 @@ pub use process::{Process, Routed, State};
 pub const BROWSER_SOURCE: &str = "browser";
 
 /// A listener that sends one caller's requests to one service. It runs until
-/// the app quits.
+/// the app quits; dropping the handle would stop it.
 struct Route {
     caller: String,
     target: String,
-    port: u16,
+    handle: ProxyHandle,
 }
 
 pub struct Launcher {
@@ -35,7 +35,9 @@ pub struct Launcher {
     options: ProxyOptions,
     pub data_dir: PathBuf,
     routes: tokio::sync::Mutex<Vec<Route>>,
-    browser: tokio::sync::Mutex<Option<ProxyHandle>>,
+    /// Proxy listeners that label everything through them, by label: the browser,
+    /// and each command run (not every client can put a name in its proxy address).
+    labelled: tokio::sync::Mutex<BTreeMap<String, ProxyHandle>>,
     processes: Mutex<Vec<Arc<Process>>>,
     next_id: AtomicU32,
     /// Local services by port, from commands started here and project files read.
@@ -55,7 +57,7 @@ impl Launcher {
             options,
             data_dir,
             routes: tokio::sync::Mutex::default(),
-            browser: tokio::sync::Mutex::default(),
+            labelled: tokio::sync::Mutex::default(),
             processes: Mutex::default(),
             next_id: AtomicU32::new(1),
             services: Mutex::default(),
@@ -85,7 +87,7 @@ impl Launcher {
             .iter()
             .find(|r| r.caller == caller && r.target == target)
         {
-            return Ok(r.port);
+            return Ok(r.handle.addr().port());
         }
         let handle = self
             .listen(Listener {
@@ -97,26 +99,31 @@ impl Launcher {
         routes.push(Route {
             caller: caller.to_owned(),
             target: target.to_owned(),
-            port,
+            handle,
         });
         Ok(port)
     }
 
-    /// The port of the browser's own listener, which labels its traffic.
-    pub async fn browser_port(&self) -> Result<u16, String> {
-        let mut browser = self.browser.lock().await;
-        if let Some(h) = browser.as_ref() {
+    /// The port of a proxy listener that reports `label` as the source of
+    /// everything sent through it, opened on first use.
+    pub async fn labelled_port(&self, label: &str) -> Result<u16, String> {
+        let mut labelled = self.labelled.lock().await;
+        if let Some(h) = labelled.get(label) {
             return Ok(h.addr().port());
         }
         let handle = self
             .listen(Listener {
-                source: Some(BROWSER_SOURCE.into()),
+                source: Some(label.to_owned()),
                 target: None,
             })
             .await?;
         let port = handle.addr().port();
-        *browser = Some(handle);
+        labelled.insert(label.to_owned(), handle);
         Ok(port)
+    }
+
+    pub async fn browser_port(&self) -> Result<u16, String> {
+        self.labelled_port(BROWSER_SOURCE).await
     }
 
     pub fn browser_profile(&self) -> PathBuf {

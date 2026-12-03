@@ -1,0 +1,24 @@
+# Services in this folder, for Mobile Debug Proxy (run_with_proxy, get_trace).
+# Written by backend_setup; safe to edit and commit (no secrets).
+version: 1
+services:
+  api-gateway:
+    dir: api-gateway
+    port: 3000
+    run: npm run dev
+    calls:
+      ORDERS_URL: http://localhost:8081
+  inventory:
+    dir: inventory
+    port: 8082
+    run: go run .
+  orders:
+    dir: orders
+    port: 8081
+    run: make run
+    calls:
+      INVENTORY_URL: http://localhost:8082
+  web:
+    dir: web
+    port: 5173
+    run: npm run dev
