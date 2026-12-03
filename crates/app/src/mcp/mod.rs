@@ -49,6 +49,10 @@ pub struct Settings {
     /// Give assistants secrets and personal data as they are. Off by default:
     /// they are replaced with placeholders (see `redact`).
     pub show_secrets: bool,
+    /// Let assistants run commands with `run_with_proxy`. On by default, since
+    /// that is how local services and scripts are captured; the MCP client still
+    /// asks the user before each run unless they allowed the tool.
+    pub allow_commands: bool,
 }
 
 impl Default for Settings {
@@ -58,6 +62,7 @@ impl Default for Settings {
             port: DEFAULT_PORT,
             require_key: false,
             show_secrets: false,
+            allow_commands: true,
         }
     }
 }

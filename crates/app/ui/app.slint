@@ -493,6 +493,7 @@ component McpPanel inherits Rectangle {
     in-out property <bool> autostart;
     in-out property <bool> require-key;
     in-out property <bool> show-secrets;
+    in-out property <bool> allow-commands;
     in property <int> client;
     in property <string> hint;
     in property <string> snippet;
@@ -502,6 +503,7 @@ component McpPanel inherits Rectangle {
     callback autostart-toggled(bool);
     callback require-key-toggled(bool);
     callback show-secrets-toggled(bool);
+    callback allow-commands-toggled(bool);
     callback client-chosen(int);
     callback copy();
     callback new-key();
@@ -559,6 +561,16 @@ component McpPanel inherits Rectangle {
                 text: root.require-key
                     ? "Only apps on this computer can connect, and only with the access key included below."
                     : "Only apps on this computer can connect; web pages are turned away. Turn on the key if other people use this computer.";
+            }
+            CheckBox {
+                text: "Let the assistant run commands through the proxy";
+                checked <=> root.allow-commands;
+                toggled => { root.allow-commands-toggled(self.checked); }
+            }
+            Hint {
+                text: root.allow-commands
+                    ? "run_with_proxy starts services, scripts and curl for the assistant, as you. Your assistant asks you before each run unless you allowed the tool."
+                    : "run_with_proxy is refused. Local services and scripts can still be run by you with the lines it prints (print_only).";
             }
             CheckBox {
                 text: "Show secrets and personal data to the assistant";
@@ -928,6 +940,7 @@ export component AppWindow inherits Window {
     in-out property <bool> mcp-autostart;
     in-out property <bool> mcp-require-key;
     in-out property <bool> mcp-show-secrets;
+    in-out property <bool> mcp-allow-commands;
     in-out property <int> mcp-client;
     in property <string> mcp-hint;
     in property <string> mcp-snippet;
@@ -936,6 +949,7 @@ export component AppWindow inherits Window {
     callback mcp-autostart-toggled(bool);
     callback mcp-require-key-toggled(bool);
     callback mcp-show-secrets-toggled(bool);
+    callback mcp-allow-commands-toggled(bool);
     callback mcp-client-chosen(int);
     callback mcp-copy();
     callback mcp-new-key();
@@ -1184,6 +1198,7 @@ export component AppWindow inherits Window {
                 autostart <=> root.mcp-autostart;
                 require-key <=> root.mcp-require-key;
                 show-secrets <=> root.mcp-show-secrets;
+                allow-commands <=> root.mcp-allow-commands;
                 client: root.mcp-client;
                 hint: root.mcp-hint;
                 snippet: root.mcp-snippet;
@@ -1193,6 +1208,7 @@ export component AppWindow inherits Window {
                 autostart-toggled(on) => { root.mcp-autostart-toggled(on); }
                 require-key-toggled(on) => { root.mcp-require-key-toggled(on); }
                 show-secrets-toggled(on) => { root.mcp-show-secrets-toggled(on); }
+                allow-commands-toggled(on) => { root.mcp-allow-commands-toggled(on); }
                 client-chosen(i) => { root.mcp-client-chosen(i); }
                 copy => { root.mcp-copy(); }
                 new-key => { root.mcp-new-key(); }

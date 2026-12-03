@@ -621,7 +621,9 @@ always saved inside the app's `maps/` folder.
   so web pages cannot reach it. Any program running as you can reach it, so turn on
   **Require an access key** if you share the computer.
 - **`run_with_proxy` runs commands for the assistant**, in your login shell, as you. Only connect
-  assistants you trust, and read what they ask to run.
+  assistants you trust, and read what they ask to run (the tool is marked destructive, so assistants
+  ask first). Settings that make programs load extra code (`LD_PRELOAD`, `DYLD_*`, `NODE_OPTIONS`, ...)
+  are refused. Untick **Let the assistant run commands through the proxy** in the MCP panel to turn it off.
 - **Secrets are hidden from assistants by default** (see [MCP](#let-an-ai-assistant-drive-it-mcp)). Searches
   run on the hidden form, so a search can't be used to guess a value.
 - **`trust_certificate` makes your Mac trust the proxy's certificate** for every program you run. Undo it

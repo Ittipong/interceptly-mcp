@@ -90,6 +90,8 @@ pub fn list() -> Value {
     let edit = json!({"readOnlyHint": false, "destructiveHint": false, "openWorldHint": false});
     let destructive =
         json!({"readOnlyHint": false, "destructiveHint": true, "openWorldHint": false});
+    // Runs a command as the user: clients should ask before each call.
+    let runs = json!({"readOnlyHint": false, "destructiveHint": true, "openWorldHint": true});
     let tools = vec![
         tool(
             "get_status",
@@ -292,7 +294,7 @@ pub fn list() -> Value {
                 "print_only": {"type": "boolean", "description": "Don't run; return shell lines that run it with the same settings (for the developer's own terminal)."}
             }),
             &["command", "cwd"],
-            &edit,
+            &runs,
         ),
         tool(
             "list_processes",

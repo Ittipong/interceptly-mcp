@@ -62,6 +62,8 @@ pub struct Hub {
     pub upstream: SharedUpstream,
     /// Hides secrets in what MCP returns. Only the window can switch it off.
     pub redactor: Redactor,
+    /// Whether `run_with_proxy` may run commands. Only the window changes it.
+    pub commands_allowed: AtomicBool,
     launcher: std::sync::OnceLock<Arc<Launcher>>,
     pub data_dir: PathBuf,
     status: Mutex<ProxyStatus>,
@@ -91,6 +93,7 @@ impl Hub {
             decryption,
             upstream,
             redactor: Redactor::default(),
+            commands_allowed: AtomicBool::new(true),
             launcher: std::sync::OnceLock::new(),
             data_dir,
             status: Mutex::default(),
