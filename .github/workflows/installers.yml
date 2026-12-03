@@ -164,6 +164,19 @@ jobs:
 
           ## What's in it
 
+          New in 0.2: see and change traffic from every source, and let your AI assistant set it up.
+
+          - Every source in one list, with a From column: a browser window the app opens (localhost
+            and staging included, HTTPS without installing anything), local services and the calls
+            between them (no .env or code change), scripts and curl, and phones as before
+          - MCP tools: open_browser, backend_setup (writes .proxy.yml), run_with_proxy, list_processes,
+            stop_process, get_trace (one action across services), add_delay (latency and bandwidth),
+            set_upstream_proxy (company proxy for staging behind a VPN), trust_certificate, diagnose
+          - Secrets and personal data reach AI assistants as placeholders; only the window can turn it off
+          - examples/shop: four small Node and Go services to try it on
+
+          Also included:
+
           - HTTP/HTTPS capture with decoded, pretty-printed bodies
           - Device setup with a QR code for phones, the Android Emulator and the iOS Simulator
           - Map Local (mock responses) and Breakpoints (pause and edit)

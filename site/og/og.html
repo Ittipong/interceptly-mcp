@@ -30,7 +30,7 @@
   .brand img { width: 50px; height: 50px; }
   h1 {
     font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
-    font-size: 66px; line-height: 1.0; letter-spacing: -0.025em;
+    font-size: 58px; line-height: 1.02; letter-spacing: -0.025em;
     margin-top: 34px;
   }
   h1 em { font-style: normal; color: #22D3EE; }
@@ -76,7 +76,7 @@
 
   .traffic { padding: 8px 0 8px; font-family: "IBM Plex Mono", monospace; font-size: 16px; }
   .traffic .head { display: flex; justify-content: space-between; padding: 6px 20px 10px; font-family: "IBM Plex Sans", sans-serif; font-size: 15px; font-weight: 600; color: #A5B4FC; }
-  .row { display: grid; grid-template-columns: 58px 50px 1fr 46px; align-items: center; gap: 8px; padding: 9px 20px; border-top: 1px solid #2A2766; }
+  .row { display: grid; grid-template-columns: 58px 120px 1fr 46px; align-items: center; gap: 8px; padding: 9px 20px; border-top: 1px solid #2A2766; }
   .m { font-weight: 600; }
   .p { color: #C7D2FE; white-space: nowrap; overflow: hidden; }
   .s { text-align: right; font-weight: 600; }
@@ -89,27 +89,27 @@
 <body>
   <div class="left">
     <div class="brand"><img src="icon.svg" alt="">Mobile Debug Proxy</div>
-    <h1>Let <em>AI</em> debug your app’s network with <em>MCP</em>.</h1>
-    <p class="sub">Open-source HTTPS proxy for mobile apps. Your AI assistant watches traffic, mocks APIs and edits responses.</p>
+    <h1>See and change traffic from <em>every source</em>. Ask your <em>AI</em>.</h1>
+    <p class="sub">Phones, browsers, local services and scripts through one open-source proxy that your assistant drives over MCP.</p>
   </div>
-  <div class="plats"><span>iOS</span><span>Android</span><span>Flutter</span><span>Claude Code</span><span>Cursor</span></div>
+  <div class="plats"><span>Mobile</span><span>Web</span><span>Backend</span><span>Terminal</span><span>Claude Code</span></div>
 
   <div class="right">
     <div class="card chat">
       <div class="who"><i></i>AI assistant</div>
-      <div class="ask">Make checkout fail with a 500 and tell me what the app sends.</div>
+      <div class="ask">Start the shop through the proxy, order B-2 and find the bug.</div>
       <div class="calls">
-        <div class="call">→ <b>wait_for_request</b> {"host": "api.shop.test"}</div>
-        <div class="call">→ <b>add_mock</b> {"*/v2/checkout", status: 500}</div>
+        <div class="call">→ <b>run_with_proxy</b> {"command": "make run"}</div>
+        <div class="call">→ <b>get_trace</b> {"id": 5}</div>
       </div>
     </div>
     <div class="mcp"><span>MCP</span></div>
     <div class="card traffic">
-      <div class="head"><span>Live traffic</span><span>4 requests</span></div>
-      <div class="row"><span class="m">GET</span><span></span><span class="p">/v2/products</span><span class="s ok">200</span></div>
-      <div class="row"><span class="m">GET</span><span class="tag tun">TUN</span><span class="p">analytics.example</span><span class="s ok">200</span></div>
-      <div class="row"><span class="m">POST</span><span></span><span class="p">/v2/cart</span><span class="s ok">201</span></div>
-      <div class="row hit"><span class="m">POST</span><span class="tag map">MAP</span><span class="p">/v2/checkout</span><span class="s err">500</span></div>
+      <div class="head"><span>From</span><span>5 requests</span></div>
+      <div class="row"><span class="m">POST</span><span class="p">browser</span><span class="p">/api/checkout</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">GET</span><span class="p">api-gateway</span><span class="p">jsonplaceholder…</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">POST</span><span class="p">api-gateway</span><span class="p">/orders</span><span class="s ok">200</span></div>
+      <div class="row hit"><span class="m">POST</span><span class="p">orders</span><span class="p">/reserve</span><span class="s err">409</span></div>
     </div>
   </div>
 </body>
