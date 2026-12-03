@@ -117,6 +117,7 @@ async fn drain(rx: &mut mpsc::UnboundedReceiver<ProxyEvent>) -> Vec<ProxyEvent> 
 
 fn bp(pattern: &str, request: bool, response: bool) -> Rules {
     Rules {
+        delays: vec![],
         map_local: vec![],
         breakpoints: vec![BreakpointRule {
             enabled: true,
@@ -134,6 +135,7 @@ async fn map_local_answers_from_the_file_without_contacting_the_server() {
     std::fs::write(&file, br#"{"mocked":true}"#).unwrap();
     let (up, hits) = echo_upstream(false).await;
     let mut s = setup(Rules {
+        delays: vec![],
         map_local: vec![MapLocalRule {
             enabled: true,
             pattern: "*/users*".into(),
@@ -186,6 +188,7 @@ async fn map_local_answers_from_the_file_without_contacting_the_server() {
 async fn map_local_with_missing_file_explains_the_problem() {
     let (up, _) = echo_upstream(false).await;
     let s = setup(Rules {
+        delays: vec![],
         map_local: vec![MapLocalRule {
             enabled: true,
             pattern: "*".into(),

@@ -430,6 +430,7 @@ mod tests {
             path: path.into(),
             http_version: "HTTP/1.1".into(),
             headers: vec![("accept".into(), "*/*".into())],
+            source: None,
         })
     }
 

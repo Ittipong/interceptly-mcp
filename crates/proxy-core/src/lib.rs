@@ -22,6 +22,7 @@ mod guard;
 mod local;
 mod proxy;
 mod rules;
+mod upstream;
 
 pub use body::{BODY_CAPTURE_LIMIT, decode_content};
 pub use breakpoint::{Breakpoints, Decision, EditableMessage, Paused, Stage};
@@ -32,7 +33,8 @@ pub use event::{
 };
 pub use local::{CERT_HOST, lan_addresses};
 pub use proxy::{
-    ProxyError, ProxyHandle, ProxyOptions, RequestIds, SHUTDOWN_GRACE, TUNNEL_NOTE, start,
-    start_with,
+    Listener, ProxyError, ProxyHandle, ProxyOptions, RequestIds, SHUTDOWN_GRACE, TUNNEL_NOTE,
+    start, start_listener, start_with,
 };
-pub use rules::{BreakpointRule, MapLocalRule, Rules, SharedRules, url_matches};
+pub use rules::{BreakpointRule, DelayRule, MapLocalRule, Rules, SharedRules, url_matches};
+pub use upstream::{SharedUpstream, Upstream};

@@ -132,9 +132,14 @@ fn main() -> Result<()> {
         .unwrap_or_else(|_| DEFAULT_LISTEN.to_owned())
         .parse()
         .context("MOBILE_DEBUG_PROXY_LISTEN must look like 127.0.0.1:8899")?;
-    let data_dir = dirs::data_dir()
-        .context("could not find the user's application data folder")?
-        .join("mobile-debug-proxy");
+    // MOBILE_DEBUG_PROXY_DATA_DIR runs a second copy (tests, demos) without touching
+    // the certificate, rules and settings of the one in daily use.
+    let data_dir = match std::env::var_os("MOBILE_DEBUG_PROXY_DATA_DIR") {
+        Some(dir) => std::path::PathBuf::from(dir),
+        None => dirs::data_dir()
+            .context("could not find the user's application data folder")?
+            .join("mobile-debug-proxy"),
+    };
     let ca = RootCa::load_or_create(&data_dir)?;
     let ca_path = ca.cert_path().to_path_buf();
 

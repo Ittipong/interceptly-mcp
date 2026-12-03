@@ -53,6 +53,10 @@ pub struct CapturedRequest {
     pub path: String,
     pub http_version: String,
     pub headers: Vec<Header>,
+    /// Who sent it, when known: the name a client put in its proxy address
+    /// (`http://orders@127.0.0.1:8899`), or the label of the listener it came
+    /// through (a browser the app opened, a route between two services).
+    pub source: Option<String>,
 }
 
 #[derive(Debug, Clone)]
