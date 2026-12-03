@@ -78,7 +78,13 @@ pub fn args(profile: &Path, proxy_port: u16, spki: &str, url: Option<&str>) -> V
         format!("--ignore-certificate-errors-spki-list={spki}"),
         "--no-first-run".to_owned(),
         "--no-default-browser-check".to_owned(),
+        // Keep Chrome's own update, sync and safe-browsing calls out of the list.
         "--disable-background-networking".to_owned(),
+        "--disable-component-update".to_owned(),
+        "--disable-sync".to_owned(),
+        "--disable-domain-reliability".to_owned(),
+        "--disable-client-side-phishing-detection".to_owned(),
+        "--no-pings".to_owned(),
     ];
     if let Some(url) = url {
         // Everything after `--` is a page to open, never a switch.
