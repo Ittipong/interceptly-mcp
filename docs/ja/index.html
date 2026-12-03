@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy：iOS・Android・Flutter 向けの AI で操作できる HTTP/HTTPS デバッグプロキシ</title>
-<meta name="description" content="MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS、Windows、Linux のネイティブアプリです。">
+<title>Mobile Debug Proxy：あらゆるソースの通信を見て、変える。MCP 経由で AI が操作</title>
+<meta name="description" content="MCP サーバーを内蔵した、無料・オープンソースの HTTP/HTTPS デバッグプロキシ。スマートフォン、Web ページ、ローカルのバックエンドサービス、スクリプト、ステージングの通信をひとつのリストに。Claude Code、Cursor、VS Code に頼むだけで、セットアップ、サービスをまたいだリクエストの追跡、API のモック、応答の遅延まで行えます。macOS、Windows、Linux のネイティブアプリです。">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -45,8 +45,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="Mobile Debug Proxy：AI がアプリの通信を MCP でデバッグ">
-<meta property="og:description" content="AI アシスタントが MCP 経由で操作できる、iOS・Android・Flutter 向けのオープンソース HTTPS デバッグプロキシ。">
+<meta property="og:title" content="Mobile Debug Proxy：あらゆるソースの通信を見て、変える。AI に頼むだけ。">
+<meta property="og:description" content="スマートフォン、ブラウザ、ローカルサービス、スクリプトをひとつで扱えるオープンソースのプロキシ。AI アシスタントが MCP 経由でセットアップし、操作します。">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/ja/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"ja","description":"MCP サーバーを内蔵した、無料・オープンソースのモバイルアプリ向け HTTPS デバッグプロキシ。Claude Code、Cursor、VS Code に頼むだけで、通信の監視、API のモック、レスポンスのライブ編集ができます。macOS、Windows、Linux のネイティブアプリです。","url":"https://ittipong.github.io/mobile-debug-proxy/ja/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"ja","description":"MCP サーバーを内蔵した、無料・オープンソースの HTTP/HTTPS デバッグプロキシ。スマートフォン、Web ページ、ローカルのバックエンドサービス、スクリプト、ステージングの通信をひとつのリストに。Claude Code、Cursor、VS Code に頼むだけで、セットアップ、サービスをまたいだリクエストの追跡、API のモック、応答の遅延まで行えます。macOS、Windows、Linux のネイティブアプリです。","url":"https://ittipong.github.io/mobile-debug-proxy/ja/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ja", "mainEntity": [{"@type": "Question", "name": "無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MIT または Apache-2.0 ライセンスのオープンソースで、アカウントも有料プランもありません。"}}, {"@type": "Question", "name": "どの AI アシスタントで使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "HTTP 経由の MCP に対応したアシスタントであれば使えます。Claude Code、Cursor、VS Code（Copilot のエージェントモード）、Claude Desktop は、アプリ内に設定がすぐ使える形で用意されています。"}}, {"@type": "Question", "name": "通信内容がコンピュータの外に出ることはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "アプリ自体はどこにも何も送信しません。AI アシスタントが読むのはプロキシに要求した内容だけですが、読み取った内容はそのアシスタントのモデル提供元に送られます。ピン留めと復号は、作業中のサービスだけにしてください。"}}, {"@type": "Question", "name": "Flutter アプリの通信が表示されないのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Dart の HttpClient はデバイスのプロキシ設定を無視します。Flutter タブにあるように、デバッグビルドで HttpOverrides.global を設定してください。"}}, {"@type": "Question", "name": "Chrome では動くのに、Android アプリでは HTTPS が失敗するのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 以降、アプリはオプトインしない限りユーザーがインストールした証明書を無視します。Android エミュレータのタブにあるネットワーク セキュリティ構成を追加してください。"}}, {"@type": "Question", "name": "証明書ピンニングを使うアプリの通信も読めますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ピンニングを行うアプリは想定外の証明書をすべて拒否します。そのドメインを復号の対象から外しておけば、アプリは通常どおり動作します。"}}, {"@type": "Question", "name": "スマートフォンに証明書をインストールしても安全ですか？", "acceptedAnswer": {"@type": "Answer", "text": "証明書はコンピュータごとに固有で、秘密鍵がそのコンピュータの外に出ることはありません。テストに使わなくなったデバイスからは削除してください。"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ja", "mainEntity": [{"@type": "Question", "name": "無料ですか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。MIT または Apache-2.0 ライセンスのオープンソースで、アカウントも有料プランもありません。"}}, {"@type": "Question", "name": "どの AI アシスタントで使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "HTTP 経由の MCP に対応したアシスタントであれば使えます。Claude Code、Cursor、VS Code（Copilot のエージェントモード）、Claude Desktop は、アプリ内に設定がすぐ使える形で用意されています。"}}, {"@type": "Question", "name": "通信内容がコンピュータの外に出ることはありますか？", "acceptedAnswer": {"@type": "Answer", "text": "アプリ自体はどこにも何も送信しません。AI アシスタントが読むのはプロキシに要求した内容だけで、トークン、Cookie、パスワード、個人データはプレースホルダーに置き換えられます。読み取った内容は、そのアシスタントのモデル提供元に送られます。"}}, {"@type": "Question", "name": "Flutter アプリの通信が表示されないのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Dart の HttpClient はデバイスのプロキシ設定を無視します。Flutter タブにあるように、デバッグビルドで HttpOverrides.global を設定してください。"}}, {"@type": "Question", "name": "Chrome では動くのに、Android アプリでは HTTPS が失敗するのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "Android 7 以降、アプリはオプトインしない限りユーザーがインストールした証明書を無視します。Android エミュレータのタブにあるネットワーク セキュリティ構成を追加してください。"}}, {"@type": "Question", "name": "証明書ピンニングを使うアプリの通信も読めますか？", "acceptedAnswer": {"@type": "Answer", "text": "いいえ。ピンニングを行うアプリは想定外の証明書をすべて拒否します。そのドメインを復号の対象から外しておけば、アプリは通常どおり動作します。"}}, {"@type": "Question", "name": "スマートフォンに証明書をインストールしても安全ですか？", "acceptedAnswer": {"@type": "Answer", "text": "証明書はコンピュータごとに固有で、秘密鍵がそのコンピュータの外に出ることはありません。テストに使わなくなったデバイスからは削除してください。"}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -205,7 +205,7 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .row .s { text-align: right; font-weight: 600; }
 .s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
 .tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
-.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; } .tag.slow { background: #ea580c; }
 .row.on { background: rgba(59,130,246,.2); }
 .row.new { animation: arrive .4s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
@@ -217,6 +217,19 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .device .scr.good { background: rgba(74,222,128,.35); }
 .demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
 .demo-replay:hover { color: var(--text); }
+
+/* Sources */
+.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.sources li { padding: 1.3rem 1.2rem; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); background: rgba(30,27,75,.45); }
+.sources h3 { font-size: 1.08rem; }
+.sources p { color: var(--soft); margin: .4rem 0 .8rem; font-size: .95rem; }
+.clip { margin: 2.2rem 0 0; }
+.clip video { width: 100%; height: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0,0,0,.35); display: block; background: #0b0a24; }
+.clip figcaption { color: var(--soft); font-size: .88rem; margin-top: .7rem; }
+.secret-note { margin-top: 1.4rem; color: var(--soft); max-width: var(--measure); }
+.secret-note b { color: var(--text); }
+@media (max-width: 1000px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sources { grid-template-columns: minmax(0, 1fr); } }
 
 /* Loop */
 .loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
@@ -340,6 +353,7 @@ footer .coffee img { height: 44px; width: auto; }
   <div class="wrap">
     <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
     <nav aria-label="Main">
+      <a href="#sources">すべてのソース</a>
       <a href="#loop">AI ループ</a>
       <a href="#roles">開発・QA・セキュリティ</a>
       <a href="#setup">デバイスの設定</a>
@@ -357,13 +371,13 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1><span class="hl">AI</span> がアプリの通信を <span class="hl">MCP</span> でデバッグ。</h1>
-        <p class="lede">Mobile Debug Proxy は、MCP サーバーを内蔵した iOS・Android・Flutter 向けの無料 HTTPS デバッグプロキシです。見たいこと、壊したいことを Claude Code、Cursor、VS Code に伝えるだけ。あなたがテストを続けている間に、通信の監視、API のモック、レスポンスの書き換えを進めます。</p>
+        <h1><span class="hl">あらゆるソース</span>の通信を見て、変える。<span class="hl">AI</span> に頼むだけ。</h1>
+        <p class="lede">Mobile Debug Proxy は、MCP サーバーを内蔵した無料の HTTPS デバッグプロキシです。スマートフォン、localhost やステージングの Web ページ、ローカルのバックエンドサービスとその間の呼び出し、ターミナルのスクリプト。見たいこと、壊したいことを Claude Code、Cursor、VS Code に伝えれば、ソースのセットアップ、リクエストの追跡、レスポンスの書き換えまで進めます。</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">macOS / Windows / Linux 版をダウンロード</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub でソースを見る</a>
         </div>
-        <p class="fine">オープンソース。Rust 製のネイティブアプリ。アカウント不要で、データがコンピュータの外に出ることはありません。</p>
+        <p class="fine">オープンソース。Rust 製のネイティブアプリ。アカウント不要で、機密情報は AI から隠されます。</p>
       </div>
 
       <figure class="demo" aria-label="例：AI アシスタントがプロキシを操作する様子" style="margin:0">
@@ -388,17 +402,36 @@ footer .coffee img { height: 44px; width: auto; }
     </div>
   </section>
 
+  <section class="block" id="sources">
+    <div class="wrap">
+      <h2>すべてのソースを、ひとつのリストに。</h2>
+      <p class="intro">どのソースもツールひとつで接続できます。プロジェクトのファイルやシステム設定はそのままで、「From」列には各リクエストの送信元が表示されます。</p>
+      <ul class="sources">
+        <li><h3>Web ページ</h3><p>専用のブラウザウィンドウが、localhost も含めてすべての通信をプロキシ経由で送ります。HTTPS は何もインストールせずに使え、ログイン状態も次回まで残ります。</p><div class="tools"><code>open_browser</code></div></li>
+        <li><h3>ローカルサービス</h3><p>サービスとその呼び出し関係を見つけ、それぞれをプロキシ経由で起動します。サービス間の呼び出しや外部 API への呼び出しは、呼び出し元の名前付きで表示されます。</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>ターミナルとスクリプト</h3><p>curl、テスト、任意のスクリプトを、Node、Python、curl、OpenSSL 系のツール向けにプロキシと証明書を設定した状態で実行します。</p><div class="tools"><code>run_with_proxy</code></div></li>
+        <li><h3>ステージングと PPE</h3><p>デプロイ済みのサイトをデバッグ用ブラウザで開きます。VPN の内側にいる場合は、プロキシの通信をさらに社内プロキシ経由で送れます。</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
+        <li><h3>スマートフォンとシミュレータ</h3><p>iPhone、Android、iOS シミュレータ、Android エミュレータ、Flutter にもこれまでどおり対応。</p><div class="tools"><code>device_setup</code></div></li>
+      </ul>
+      <p class="secret-note"><b>機密情報は手元に。</b>トークン、Cookie、パスワード、メールアドレス、カード番号はプレースホルダーとして AI に渡り、ウィンドウには引き続きすべてが表示されます。</p>
+      <figure class="clip">
+        <video src="../demo.mp4" poster="../demo-poster.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Claude Code が 4 つのローカルサービスをプロキシ経由で起動し、curl で注文を出し、サービスをまたいで追跡して、エラーを握りつぶしたサービスを特定する様子"></video>
+        <figcaption>実際の Claude Code セッションを短縮した再生です。ツール呼び出しと、取得した通信から描画したアプリ画面を表示しています。</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="block" id="loop">
     <div class="wrap">
       <h2>デバッグの流れを、まるごとツールに。</h2>
-      <p class="intro">普段クリックして進める手順は、すべて MCP サーバーがカバーします。アシスタントがそれらをつなぎ、あなたは欲しい結果を伝えるだけです。</p>
+      <p class="intro">普段クリックして進める手順は、どのソースでもすべて MCP サーバーがカバーします。アシスタントがそれらをつなぎ、あなたは欲しい結果を伝えるだけです。</p>
       <ol class="loop">
-        <li><h3>接続</h3><p>プロキシが動いているかを確認し、コンピュータの実際のアドレスを使って、実機・シミュレータ・エミュレータの設定を案内します。</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
-        <li><h3>監視</h3><p>あなたはアプリを操作するだけ。アシスタントはホスト、ステータス、テキストで絞り込み、目的の通信を待ち受けます。</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
-        <li><h3>確認</h3><p>任意のリクエストのヘッダー、デコード済みのボディ、タイミングに加え、再送用の curl コマンドも取得できます。</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
-        <li><h3>レスポンスを変える</h3><p>実際のレスポンスをモックに変換したり、新しく作成したりします。バックエンドには一切手を加えません。</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>接続</h3><p>ブラウザウィンドウを開く、サービスやスクリプトをプロキシ経由で起動する、または実機・シミュレータ・エミュレータの設定を案内します。</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>監視</h3><p>あなたはアプリやサイトを操作するだけ。アシスタントはソース、ホスト、ステータス、テキストで絞り込み、目的の通信を待ち受けます。</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>確認</h3><p>任意のリクエストのヘッダー、デコード済みのボディ、タイミング、再送用の curl コマンド、そしてひとつの操作がサービスをまたいでたどる経路全体を確認できます。</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
+        <li><h3>レスポンスを変える</h3><p>実際のレスポンスをモックに変換したり、新しく作成したり、エンドポイントを遅くしたりします。バックエンドには一切手を加えません。</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>
         <li><h3>ライブでインターセプト</h3><p>次に一致したリクエストやレスポンスを一時停止し、編集して通すか、破棄します。</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
-        <li><h3>絞り込みと後片付け</h3><p>作業中の API をピン留めし、HTTPS の復号をそれだけに限定。追加したルールは最後に削除します。</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+        <li><h3>診断と後片付け</h3><p>リクエストが表示されない原因を突き止めて直し、作業中の API をピン留めし、追加したルールは最後に削除します。</p><div class="tools"><code>diagnose</code><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code></div></li>
       </ol>
     </div>
   </section>
@@ -411,12 +444,12 @@ footer .coffee img { height: 44px; width: auto; }
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>開発者</h3>
           <p>エディタから離れずに、バグの原因となるリクエストを突き止める。</p>
-          <ul class="prompts"><li>サインインするからログインの通信を見て、401 が返る理由を教えて。</li><li>GET /v1/profile をモックして、アバターなしで名前が 300 文字のユーザーを返して。</li><li>/search への iOS と Android のリクエストで、ヘッダーを比較して。</li></ul>
+          <ul class="prompts"><li>~/code/shop のサービスをプロキシ経由で起動して注文を出し、どのサービスが失敗するか教えて。</li><li>GET /v1/profile をモックして、アバターなしで名前が 300 文字のユーザーを返して。</li><li>/search への iOS と Android のリクエストで、ヘッダーを比較して。</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>QA</h3>
           <p>バックエンドのビルドを待たずに、すべてのエラー状態を再現する。</p>
-          <ul class="prompts"><li>/orders から 500、次に 429、最後に空のリストを返して。それぞれの画面を確認するから。</li><li>次のレスポンスでカートの合計を 0、通貨を JPY にして。</li><li>このセッションで失敗したリクエストと、2 秒以上かかったリクエストを全部出して。</li></ul>
+          <ul class="prompts"><li>/orders から 500、次に 429、最後に空のリストを返して。それぞれの画面を確認するから。</li><li>次のレスポンスでカートの合計を 0、通貨を JPY にして。</li><li>ステージングの /search を 3 秒遅くして。スピナーを確認したら元に戻して。</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>セキュリティ</h3>
@@ -488,7 +521,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>ブレークポイント</dt><dd>リクエストやレスポンスを止めて、URL、ステータス、ヘッダー、ボディを変更し、続行または中止します。</dd></div>
         <div><dt>スマートフォンの設定は 1 分で</dt><dd>QR コードを読み取るだけで証明書を取得。iPhone、Android、シミュレータ、エミュレータそれぞれの手順を案内します。</dd></div>
         <div><dt>ネイティブで軽量</dt><dd>ネイティブ UI を備えた Rust 製の単一バイナリ。Electron は使っておらず、リクエストが数千件あっても快適に動きます。</dd></div>
-        <div><dt>標準でプライベート</dt><dd>通信、ルール、キーはすべてコンピュータ内に留まります。ネットワーク上の他のデバイスから localhost にアクセスされることはありません。</dd></div>
+        <div><dt>標準でプライベート</dt><dd>通信、ルール、キーはすべてコンピュータ内に留まり、機密情報はプレースホルダーとしてのみ AI に渡ります。ネットワーク上の他のデバイスから localhost にアクセスされることはありません。</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
         <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
@@ -618,7 +651,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>無料ですか？</summary><p>はい。MIT または Apache-2.0 ライセンスのオープンソースで、アカウントも有料プランもありません。</p></details>
         <details><summary>どの AI アシスタントで使えますか？</summary><p>HTTP 経由の MCP に対応したアシスタントであれば使えます。Claude Code、Cursor、VS Code（Copilot のエージェントモード）、Claude Desktop は、アプリ内に設定がすぐ使える形で用意されています。</p></details>
-        <details><summary>通信内容がコンピュータの外に出ることはありますか？</summary><p>アプリ自体はどこにも何も送信しません。AI アシスタントが読むのはプロキシに要求した内容だけですが、読み取った内容はそのアシスタントのモデル提供元に送られます。ピン留めと復号は、作業中のサービスだけにしてください。</p></details>
+        <details><summary>通信内容がコンピュータの外に出ることはありますか？</summary><p>アプリ自体はどこにも何も送信しません。AI アシスタントが読むのはプロキシに要求した内容だけで、トークン、Cookie、パスワード、個人データはプレースホルダーに置き換えられます。読み取った内容は、そのアシスタントのモデル提供元に送られます。</p></details>
         <details><summary>Flutter アプリの通信が表示されないのはなぜですか？</summary><p>Dart の HttpClient はデバイスのプロキシ設定を無視します。Flutter タブにあるように、デバッグビルドで <code>HttpOverrides.global</code> を設定してください。</p></details>
         <details><summary>Chrome では動くのに、Android アプリでは HTTPS が失敗するのはなぜですか？</summary><p>Android 7 以降、アプリはオプトインしない限りユーザーがインストールした証明書を無視します。Android エミュレータのタブにあるネットワーク セキュリティ構成を追加してください。</p></details>
         <details><summary>証明書ピンニングを使うアプリの通信も読めますか？</summary><p>いいえ。ピンニングを行うアプリは想定外の証明書をすべて拒否します。そのドメインを復号の対象から外しておけば、アプリは通常どおり動作します。</p></details>
@@ -638,7 +671,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
   </div>
 </footer>
 
-<script type="application/json" id="i18n">{"demo_user": "チェックアウトを 500 で失敗させて、アプリが何を送っているか教えて。", "demo_ai_1": "チェックアウトのリクエストを待っています…", "demo_ai_2": "捕捉しました。アプリは currency フィールドなしでカートを送信しています。", "demo_ai_3": "モックを有効にしました。もう一度「支払う」をタップすると 500 の画面が表示されます。", "demo_done": "ツール呼び出し 4 回で完了。メニューは一度も開いていません。", "copy": "コピー", "copied": "コピーしました", "copy_fail": "選択してコピーしてください"}</script>
+<script type="application/json" id="i18n">{"demo_user": "ショップで B-2 を注文して、どのサービスが壊れるか教えて。", "demo_ai_1": "プロキシ経由でサービスを起動し、ブラウザウィンドウでショップを開きました。", "demo_ai_2": "inventory は 409 で在庫切れを返しましたが、orders がそれを 200 “pending” に変えています。", "demo_ai_3": "inventory を 2 s 遅くしたので、QA がローディング状態を確認できます。", "demo_done": "ツール呼び出し 5 回で完了。.env は編集せず、メニューも開いていません。", "copy": "コピー", "copied": "コピーしました", "copy_fail": "選択してコピーしてください"}</script>
 <script>
 const T = JSON.parse(document.getElementById('i18n').textContent);
 
@@ -688,7 +721,6 @@ document.addEventListener('click', e => {
   const screen = document.getElementById('screen');
   const replay = document.getElementById('replay');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const H = 'api.myshop.app';
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const row = (m, tag, path, s, cls) => {
     const r = el('div', 'row');
@@ -715,44 +747,50 @@ document.addEventListener('click', e => {
   function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
   function finalState() {
     reset();
-    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
-    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('you', T.demo_user); call('run_with_proxy { cwd: "shop/orders", command: "make run" }');
+    say('ai', T.demo_ai_1); call('get_trace { id: 4 }');
+    say('ai', T.demo_ai_2); call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }');
     say('ai', T.demo_ai_3);
-    addRow('GET', '', H + '/v2/cart', '200', 'ok');
-    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
-    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
-    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
-    screen.className = 'scr bad'; screen.textContent = '500';
+    addRow('POST', '', 'browser → api-gateway /checkout', '200', 'ok');
+    addRow('POST', '', 'api-gateway → orders /orders', '200', 'ok');
+    addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok');
+    addRow('POST', '', 'orders → inventory /reserve', '409', 'err').classList.add('on');
+    screen.className = 'scr good'; screen.textContent = '200';
   }
   async function play() {
     const id = ++run;
     reset();
     try {
-      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
-      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
       await wait(700);
       await type(say('you', ''), T.demo_user);
       await wait(500);
-      call('wait_for_request { host: "' + H + '" }'); fly('go');
-      await wait(500); say('ai', T.demo_ai_1);
-      await wait(900);
-      addRow('GET', '', H + '/v2/cart', '200', 'ok');
-      await wait(700);
-      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
-      screen.className = 'scr good';
-      await wait(800);
-      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      call('backend_setup { path: "~/code/shop" }'); fly('go');
       await wait(600);
-      call('get_request { id: 42 }'); fly('go');
+      call('run_with_proxy { cwd: "shop/orders", command: "make run" }'); fly('go');
+      await wait(600);
+      call('open_browser { url: "localhost:5173/#order=B-2" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(700);
+      addRow('POST', '', 'browser → api-gateway /checkout', '…', 'wait');
+      await wait(450);
+      addRow('POST', '', 'api-gateway → orders /orders', '…', 'wait');
+      await wait(450);
+      addRow('GET', '', 'orders → inventory /stock/B-2', '200', 'ok');
+      await wait(450);
+      const bad = addRow('POST', '', 'orders → inventory /reserve', '409', 'err');
+      await wait(400);
+      for (const r of [...traffic.children].slice(0, 2)) { r.lastChild.textContent = '200'; r.lastChild.className = 's ok'; }
+      screen.className = 'scr good'; screen.textContent = '200'; fly('back');
+      await wait(700);
+      call('get_trace { id: 4 }'); fly('go');
+      bad.classList.add('on');
       await wait(700); say('ai', T.demo_ai_2);
-      await wait(1300);
-      r.classList.remove('on');
-      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
-      await wait(800); say('ai', T.demo_ai_3);
-      await wait(1100);
-      screen.className = 'scr';
-      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
-      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(1500);
+      bad.classList.remove('on');
+      call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }'); fly('go');
+      await wait(800);
+      addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok').classList.add('on');
+      say('ai', T.demo_ai_3); fly('back');
       await wait(900);
       say('done', T.demo_done);
       await wait(5200);

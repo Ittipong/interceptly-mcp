@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy: proxy de depuração HTTP/HTTPS com IA para iOS, Android e Flutter</title>
-<meta name="description" content="Proxy de depuração HTTPS gratuito e de código aberto para apps mobile, com servidor MCP integrado. Peça ao Claude Code, Cursor ou VS Code para monitorar o tráfego, mockar APIs e editar respostas ao vivo. Nativo para macOS, Windows e Linux.">
+<title>Mobile Debug Proxy: veja e altere o tráfego de qualquer origem, com IA via MCP</title>
+<meta name="description" content="Proxy de depuração HTTP/HTTPS gratuito e de código aberto, com servidor MCP integrado. Celulares, páginas web, serviços de backend locais, scripts e staging em uma única lista. Peça ao Claude Code, Cursor ou VS Code para configurar tudo, seguir requisições entre serviços, mockar APIs e deixá-las lentas. Nativo para macOS, Windows e Linux.">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -45,8 +45,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Mobile Debug Proxy: Deixe a IA depurar a rede do seu app via MCP">
-<meta property="og:description" content="Um proxy de depuração HTTPS de código aberto para iOS, Android e Flutter que o seu assistente de IA controla via MCP.">
+<meta property="og:title" content="Mobile Debug Proxy: veja e altere o tráfego de qualquer origem. É só pedir à sua IA.">
+<meta property="og:description" content="Um único proxy de código aberto para celulares, navegadores, serviços locais e scripts, que o seu assistente de IA configura e controla via MCP.">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"pt-BR","description":"Proxy de depuração HTTPS gratuito e de código aberto para apps mobile, com servidor MCP integrado. Peça ao Claude Code, Cursor ou VS Code para monitorar o tráfego, mockar APIs e editar respostas ao vivo. Nativo para macOS, Windows e Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/pt-BR/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"pt-BR","description":"Proxy de depuração HTTP/HTTPS gratuito e de código aberto, com servidor MCP integrado. Celulares, páginas web, serviços de backend locais, scripts e staging em uma única lista. Peça ao Claude Code, Cursor ou VS Code para configurar tudo, seguir requisições entre serviços, mockar APIs e deixá-las lentas. Nativo para macOS, Windows e Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/pt-BR/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "pt-BR", "mainEntity": [{"@type": "Question", "name": "É gratuito?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. É código aberto sob a licença MIT ou Apache-2.0, sem conta e sem plano pago."}}, {"@type": "Question", "name": "Quais assistentes de IA funcionam com ele?", "acceptedAnswer": {"@type": "Answer", "text": "Qualquer assistente com suporte a MCP via HTTP. Claude Code, Cursor, VS Code (modo agente do Copilot) e Claude Desktop têm configurações prontas no app."}}, {"@type": "Question", "name": "Meu tráfego sai do meu computador?", "acceptedAnswer": {"@type": "Answer", "text": "O app não envia nada para lugar nenhum. Seu assistente de IA lê só o que pede ao proxy, e tudo o que ele lê vai para o provedor do modelo desse assistente, então fixe e descriptografe só os serviços em que você está trabalhando."}}, {"@type": "Question", "name": "Por que o tráfego do meu app Flutter não aparece?", "acceptedAnswer": {"@type": "Answer", "text": "O HttpClient do Dart ignora a configuração de proxy do dispositivo. Defina HttpOverrides.global nos builds de debug, como mostrado na aba Flutter."}}, {"@type": "Question", "name": "Por que meu app Android falha com HTTPS enquanto o Chrome funciona?", "acceptedAnswer": {"@type": "Answer", "text": "Desde o Android 7, os apps ignoram certificados instalados pelo usuário, a menos que optem por aceitá-los. Adicione a configuração de segurança de rede da aba Emulador Android."}}, {"@type": "Question", "name": "Ele consegue ler apps que usam certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Apps com pinning rejeitam qualquer certificado que não esperam. Deixe os domínios deles fora da descriptografia e eles continuam funcionando normalmente."}}, {"@type": "Question", "name": "É seguro instalar o certificado no meu celular?", "acceptedAnswer": {"@type": "Answer", "text": "O certificado é exclusivo do seu computador, e a chave privada nunca sai dele. Remova-o dos dispositivos em que você não testa mais."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "pt-BR", "mainEntity": [{"@type": "Question", "name": "É gratuito?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. É código aberto sob a licença MIT ou Apache-2.0, sem conta e sem plano pago."}}, {"@type": "Question", "name": "Quais assistentes de IA funcionam com ele?", "acceptedAnswer": {"@type": "Answer", "text": "Qualquer assistente com suporte a MCP via HTTP. Claude Code, Cursor, VS Code (modo agente do Copilot) e Claude Desktop têm configurações prontas no app."}}, {"@type": "Question", "name": "Meu tráfego sai do meu computador?", "acceptedAnswer": {"@type": "Answer", "text": "O app não envia nada para lugar nenhum. Seu assistente de IA lê só o que pede ao proxy, com tokens, cookies, senhas e dados pessoais substituídos por placeholders, e tudo o que ele lê vai para o provedor do modelo desse assistente."}}, {"@type": "Question", "name": "Por que o tráfego do meu app Flutter não aparece?", "acceptedAnswer": {"@type": "Answer", "text": "O HttpClient do Dart ignora a configuração de proxy do dispositivo. Defina HttpOverrides.global nos builds de debug, como mostrado na aba Flutter."}}, {"@type": "Question", "name": "Por que meu app Android falha com HTTPS enquanto o Chrome funciona?", "acceptedAnswer": {"@type": "Answer", "text": "Desde o Android 7, os apps ignoram certificados instalados pelo usuário, a menos que optem por aceitá-los. Adicione a configuração de segurança de rede da aba Emulador Android."}}, {"@type": "Question", "name": "Ele consegue ler apps que usam certificate pinning?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Apps com pinning rejeitam qualquer certificado que não esperam. Deixe os domínios deles fora da descriptografia e eles continuam funcionando normalmente."}}, {"@type": "Question", "name": "É seguro instalar o certificado no meu celular?", "acceptedAnswer": {"@type": "Answer", "text": "O certificado é exclusivo do seu computador, e a chave privada nunca sai dele. Remova-o dos dispositivos em que você não testa mais."}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -205,7 +205,7 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .row .s { text-align: right; font-weight: 600; }
 .s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
 .tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
-.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; } .tag.slow { background: #ea580c; }
 .row.on { background: rgba(59,130,246,.2); }
 .row.new { animation: arrive .4s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
@@ -217,6 +217,19 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .device .scr.good { background: rgba(74,222,128,.35); }
 .demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
 .demo-replay:hover { color: var(--text); }
+
+/* Sources */
+.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.sources li { padding: 1.3rem 1.2rem; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); background: rgba(30,27,75,.45); }
+.sources h3 { font-size: 1.08rem; }
+.sources p { color: var(--soft); margin: .4rem 0 .8rem; font-size: .95rem; }
+.clip { margin: 2.2rem 0 0; }
+.clip video { width: 100%; height: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0,0,0,.35); display: block; background: #0b0a24; }
+.clip figcaption { color: var(--soft); font-size: .88rem; margin-top: .7rem; }
+.secret-note { margin-top: 1.4rem; color: var(--soft); max-width: var(--measure); }
+.secret-note b { color: var(--text); }
+@media (max-width: 1000px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sources { grid-template-columns: minmax(0, 1fr); } }
 
 /* Loop */
 .loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
@@ -340,6 +353,7 @@ footer .coffee img { height: 44px; width: auto; }
   <div class="wrap">
     <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
     <nav aria-label="Main">
+      <a href="#sources">Todas as origens</a>
       <a href="#loop">Ciclo com IA</a>
       <a href="#roles">Dev, QA, segurança</a>
       <a href="#setup">Configurar dispositivo</a>
@@ -357,13 +371,13 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Deixe a <span class="hl">IA</span> depurar a rede do seu app via <span class="hl">MCP</span>.</h1>
-        <p class="lede">Mobile Debug Proxy é um proxy de depuração HTTPS gratuito para iOS, Android e Flutter, com um servidor MCP integrado. Diga ao Claude Code, Cursor ou VS Code o que você quer ver ou quebrar. Ele monitora o tráfego, mocka a API e edita respostas enquanto você continua testando.</p>
+        <h1>Veja e altere o tráfego de <span class="hl">qualquer origem</span>. É só pedir à sua <span class="hl">IA</span>.</h1>
+        <p class="lede">Mobile Debug Proxy é um proxy de depuração HTTPS gratuito com um servidor MCP integrado. Celulares, páginas web em localhost ou staging, serviços de backend locais e as chamadas entre eles, scripts no terminal: diga ao Claude Code, Cursor ou VS Code o que você quer ver ou quebrar, e ele configura a origem, segue a requisição e muda a resposta.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Baixar para macOS, Windows ou Linux</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Código no GitHub</a>
         </div>
-        <p class="fine">Código aberto. Nativo, feito em Rust. Sem conta; nada sai do seu computador.</p>
+        <p class="fine">Código aberto. Nativo, feito em Rust. Sem conta; segredos ficam ocultos para a IA.</p>
       </div>
 
       <figure class="demo" aria-label="Exemplo: um assistente de IA controlando o proxy" style="margin:0">
@@ -388,17 +402,36 @@ footer .coffee img { height: 44px; width: auto; }
     </div>
   </section>
 
+  <section class="block" id="sources">
+    <div class="wrap">
+      <h2>Todas as origens, uma só lista.</h2>
+      <p class="intro">Cada origem está a uma ferramenta de distância. Os arquivos do seu projeto e as configurações do sistema continuam como estão, e a coluna From mostra quem enviou cada requisição.</p>
+      <ul class="sources">
+        <li><h3>Páginas web</h3><p>Uma janela de navegador própria envia tudo pelo proxy, inclusive localhost. HTTPS funciona sem instalar nada, e os logins ficam salvos para a próxima vez.</p><div class="tools"><code>open_browser</code></div></li>
+        <li><h3>Serviços locais</h3><p>Encontra seus serviços e como eles chamam uns aos outros, e roda cada um pelo proxy. Chamadas entre serviços e para APIs externas aparecem com o nome de quem chamou.</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>Terminal e scripts</h3><p>Roda curl, testes ou qualquer script com o proxy e o certificado configurados para ferramentas de Node, Python, curl e OpenSSL.</p><div class="tools"><code>run_with_proxy</code></div></li>
+        <li><h3>Staging e PPE</h3><p>Abra um site publicado no navegador de depuração. Atrás de uma VPN, encaminhe o tráfego do proxy pelo proxy da empresa.</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
+        <li><h3>Celulares e simuladores</h3><p>iPhone, Android, Simulador iOS, Emulador Android e Flutter, como antes.</p><div class="tools"><code>device_setup</code></div></li>
+      </ul>
+      <p class="secret-note"><b>Seus segredos ficam com você.</b> Tokens, cookies, senhas, endereços de e-mail e números de cartão chegam à IA como placeholders, e a janela continua mostrando tudo.</p>
+      <figure class="clip">
+        <video src="../demo.mp4" poster="../demo-poster.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Claude Code inicia quatro serviços locais pelo proxy, faz um pedido com curl, segue esse pedido pelos serviços e aponta qual deles engoliu o erro"></video>
+        <figcaption>Um replay resumido de uma sessão real do Claude Code: as chamadas de ferramenta e o app desenhado a partir do tráfego capturado.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="block" id="loop">
     <div class="wrap">
       <h2>Todo o ciclo de depuração, em forma de ferramentas.</h2>
-      <p class="intro">O servidor MCP cobre cada passo que você faria clicando. Seu assistente encadeia tudo; você descreve o resultado.</p>
+      <p class="intro">O servidor MCP cobre cada passo que você faria clicando, para cada origem. Seu assistente encadeia tudo; você descreve o resultado.</p>
       <ol class="loop">
-        <li><h3>Conectar</h3><p>Verifica se o proxy está rodando e guia a configuração do celular, simulador ou emulador, com o endereço real do seu computador.</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
-        <li><h3>Monitorar</h3><p>Você navega pelo app. O assistente espera a chamada que importa, filtrando por host, status ou texto.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
-        <li><h3>Ler</h3><p>Headers, corpos decodificados e tempos de qualquer requisição, além de um comando curl para repeti-la.</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
-        <li><h3>Mudar a resposta</h3><p>Transforma uma resposta real em mock ou escreve uma nova. O backend nunca é alterado.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>Conectar</h3><p>Abre uma janela do navegador, inicia seus serviços ou scripts pelo proxy, ou guia a configuração de um celular, simulador ou emulador.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>Monitorar</h3><p>Você usa o app ou o site. O assistente espera a chamada que importa, filtrando por origem, host, status ou texto.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>Ler</h3><p>Headers, corpos decodificados e tempos de qualquer requisição, um comando curl para repeti-la e o caminho completo de uma ação entre os serviços.</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
+        <li><h3>Mudar a resposta</h3><p>Transforma uma resposta real em mock, escreve uma nova ou deixa um endpoint lento. O backend nunca é alterado.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>
         <li><h3>Interceptar ao vivo</h3><p>Pausa a próxima requisição ou resposta correspondente, edita e deixa passar, ou descarta.</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
-        <li><h3>Focar e limpar</h3><p>Fixa as APIs em que você trabalha, limita a descriptografia HTTPS a elas e remove as regras que adicionou.</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+        <li><h3>Diagnosticar e limpar</h3><p>Descobre por que uma requisição não aparece e corrige, fixa as APIs em que você trabalha e remove as regras que adicionou.</p><div class="tools"><code>diagnose</code><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code></div></li>
       </ol>
     </div>
   </section>
@@ -411,12 +444,12 @@ footer .coffee img { height: 44px; width: auto; }
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Desenvolvimento</h3>
           <p>Encontre a requisição por trás do bug sem sair do editor.</p>
-          <ul class="prompts"><li>Monitora a chamada de login enquanto eu entro e me diz por que ela retorna 401.</li><li>Mocka o GET /v1/profile com um usuário sem avatar e com um nome de 300 caracteres.</li><li>Compara os headers das requisições do iOS e do Android para /search.</li></ul>
+          <ul class="prompts"><li>Inicia os serviços em ~/code/shop pelo proxy, faz um pedido e me diz qual serviço falha.</li><li>Mocka o GET /v1/profile com um usuário sem avatar e com um nome de 300 caracteres.</li><li>Compara os headers das requisições do iOS e do Android para /search.</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>QA</h3>
           <p>Chegue a todos os estados de erro sem esperar um build do backend.</p>
-          <ul class="prompts"><li>Faz o /orders retornar 500, depois 429, depois uma lista vazia. Eu confiro cada tela.</li><li>Na próxima resposta, coloca o total do carrinho em 0 e a moeda em JPY.</li><li>Lista todas as requisições desta sessão que falharam ou demoraram mais de 2 segundos.</li></ul>
+          <ul class="prompts"><li>Faz o /orders retornar 500, depois 429, depois uma lista vazia. Eu confiro cada tela.</li><li>Na próxima resposta, coloca o total do carrinho em 0 e a moeda em JPY.</li><li>Deixa o /search 3 segundos mais lento no staging para eu conferir o spinner, depois volta ao normal.</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>Segurança</h3>
@@ -488,7 +521,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>Breakpoints</dt><dd>Pare uma requisição ou resposta, altere URL, status, headers ou corpo, e depois continue ou aborte.</dd></div>
         <div><dt>Celular configurado em um minuto</dt><dd>Escaneie um QR code para pegar o certificado. Passo a passo para iPhone, Android, simulador e emulador.</dd></div>
         <div><dt>Nativo e leve</dt><dd>Um único binário em Rust com interface nativa. Sem Electron, e continua rápido com milhares de requisições.</dd></div>
-        <div><dt>Privado por padrão</dt><dd>Tráfego, regras e chaves ficam no seu computador. Outros dispositivos da rede nunca conseguem acessar o seu localhost.</dd></div>
+        <div><dt>Privado por padrão</dt><dd>Tráfego, regras e chaves ficam no seu computador, e segredos chegam à sua IA só como placeholders. Outros dispositivos da rede nunca conseguem acessar o seu localhost.</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
         <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
@@ -618,7 +651,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>É gratuito?</summary><p>Sim. É código aberto sob a licença MIT ou Apache-2.0, sem conta e sem plano pago.</p></details>
         <details><summary>Quais assistentes de IA funcionam com ele?</summary><p>Qualquer assistente com suporte a MCP via HTTP. Claude Code, Cursor, VS Code (modo agente do Copilot) e Claude Desktop têm configurações prontas no app.</p></details>
-        <details><summary>Meu tráfego sai do meu computador?</summary><p>O app não envia nada para lugar nenhum. Seu assistente de IA lê só o que pede ao proxy, e tudo o que ele lê vai para o provedor do modelo desse assistente, então fixe e descriptografe só os serviços em que você está trabalhando.</p></details>
+        <details><summary>Meu tráfego sai do meu computador?</summary><p>O app não envia nada para lugar nenhum. Seu assistente de IA lê só o que pede ao proxy, com tokens, cookies, senhas e dados pessoais substituídos por placeholders, e tudo o que ele lê vai para o provedor do modelo desse assistente.</p></details>
         <details><summary>Por que o tráfego do meu app Flutter não aparece?</summary><p>O HttpClient do Dart ignora a configuração de proxy do dispositivo. Defina <code>HttpOverrides.global</code> nos builds de debug, como mostrado na aba Flutter.</p></details>
         <details><summary>Por que meu app Android falha com HTTPS enquanto o Chrome funciona?</summary><p>Desde o Android 7, os apps ignoram certificados instalados pelo usuário, a menos que optem por aceitá-los. Adicione a configuração de segurança de rede da aba Emulador Android.</p></details>
         <details><summary>Ele consegue ler apps que usam certificate pinning?</summary><p>Não. Apps com pinning rejeitam qualquer certificado que não esperam. Deixe os domínios deles fora da descriptografia e eles continuam funcionando normalmente.</p></details>
@@ -638,7 +671,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
   </div>
 </footer>
 
-<script type="application/json" id="i18n">{"demo_user": "Faz o checkout falhar com um 500 e me diz o que o app envia.", "demo_ai_1": "Aguardando a requisição de checkout…", "demo_ai_2": "Peguei. O app envia o carrinho sem o campo de moeda.", "demo_ai_3": "Mock ativado. Toque em Pagar de novo: vai aparecer a tela de erro 500.", "demo_done": "Feito em 4 chamadas de ferramenta. Você não abriu nenhum menu.", "copy": "Copiar", "copied": "Copiado", "copy_fail": "Selecione e copie"}</script>
+<script type="application/json" id="i18n">{"demo_user": "Faz um pedido de B-2 na loja e me diz qual serviço quebra.", "demo_ai_1": "Iniciei os serviços pelo proxy e abri a loja em uma janela do navegador.", "demo_ai_2": "inventory respondeu 409 sem estoque, mas orders transformou isso em 200 “pending”.", "demo_ai_3": "inventory agora está 2 s mais lento, então o QA pode conferir o estado de carregamento.", "demo_done": "Feito em 5 chamadas de ferramenta. Nenhum .env editado, nenhum menu aberto.", "copy": "Copiar", "copied": "Copiado", "copy_fail": "Selecione e copie"}</script>
 <script>
 const T = JSON.parse(document.getElementById('i18n').textContent);
 
@@ -688,7 +721,6 @@ document.addEventListener('click', e => {
   const screen = document.getElementById('screen');
   const replay = document.getElementById('replay');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const H = 'api.myshop.app';
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const row = (m, tag, path, s, cls) => {
     const r = el('div', 'row');
@@ -715,44 +747,50 @@ document.addEventListener('click', e => {
   function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
   function finalState() {
     reset();
-    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
-    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('you', T.demo_user); call('run_with_proxy { cwd: "shop/orders", command: "make run" }');
+    say('ai', T.demo_ai_1); call('get_trace { id: 4 }');
+    say('ai', T.demo_ai_2); call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }');
     say('ai', T.demo_ai_3);
-    addRow('GET', '', H + '/v2/cart', '200', 'ok');
-    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
-    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
-    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
-    screen.className = 'scr bad'; screen.textContent = '500';
+    addRow('POST', '', 'browser → api-gateway /checkout', '200', 'ok');
+    addRow('POST', '', 'api-gateway → orders /orders', '200', 'ok');
+    addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok');
+    addRow('POST', '', 'orders → inventory /reserve', '409', 'err').classList.add('on');
+    screen.className = 'scr good'; screen.textContent = '200';
   }
   async function play() {
     const id = ++run;
     reset();
     try {
-      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
-      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
       await wait(700);
       await type(say('you', ''), T.demo_user);
       await wait(500);
-      call('wait_for_request { host: "' + H + '" }'); fly('go');
-      await wait(500); say('ai', T.demo_ai_1);
-      await wait(900);
-      addRow('GET', '', H + '/v2/cart', '200', 'ok');
-      await wait(700);
-      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
-      screen.className = 'scr good';
-      await wait(800);
-      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      call('backend_setup { path: "~/code/shop" }'); fly('go');
       await wait(600);
-      call('get_request { id: 42 }'); fly('go');
+      call('run_with_proxy { cwd: "shop/orders", command: "make run" }'); fly('go');
+      await wait(600);
+      call('open_browser { url: "localhost:5173/#order=B-2" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(700);
+      addRow('POST', '', 'browser → api-gateway /checkout', '…', 'wait');
+      await wait(450);
+      addRow('POST', '', 'api-gateway → orders /orders', '…', 'wait');
+      await wait(450);
+      addRow('GET', '', 'orders → inventory /stock/B-2', '200', 'ok');
+      await wait(450);
+      const bad = addRow('POST', '', 'orders → inventory /reserve', '409', 'err');
+      await wait(400);
+      for (const r of [...traffic.children].slice(0, 2)) { r.lastChild.textContent = '200'; r.lastChild.className = 's ok'; }
+      screen.className = 'scr good'; screen.textContent = '200'; fly('back');
+      await wait(700);
+      call('get_trace { id: 4 }'); fly('go');
+      bad.classList.add('on');
       await wait(700); say('ai', T.demo_ai_2);
-      await wait(1300);
-      r.classList.remove('on');
-      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
-      await wait(800); say('ai', T.demo_ai_3);
-      await wait(1100);
-      screen.className = 'scr';
-      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
-      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(1500);
+      bad.classList.remove('on');
+      call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }'); fly('go');
+      await wait(800);
+      addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok').classList.add('on');
+      say('ai', T.demo_ai_3); fly('back');
       await wait(900);
       say('done', T.demo_done);
       await wait(5200);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy：由 AI 驱动的 iOS、Android 和 Flutter HTTP/HTTPS 调试代理</title>
-<meta name="description" content="免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS、Windows 和 Linux。">
+<title>Mobile Debug Proxy：查看并修改来自任何来源的流量，由 AI 通过 MCP 驱动</title>
+<meta name="description" content="免费开源的 HTTP/HTTPS 调试代理，内置 MCP 服务器。手机、网页、本地后端服务、脚本和预发布环境的流量汇集在同一个列表里。让 Claude Code、Cursor 或 VS Code 帮你完成配置、跨服务追踪请求、模拟接口并让接口变慢。原生支持 macOS、Windows 和 Linux。">
 <meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
 <link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
@@ -45,8 +45,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mobile Debug Proxy">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:title" content="Mobile Debug Proxy：让 AI 通过 MCP 调试应用网络">
-<meta property="og:description" content="一款开源的 iOS、Android 和 Flutter HTTPS 调试代理，你的 AI 助手可以通过 MCP 直接操控它。">
+<meta property="og:title" content="Mobile Debug Proxy：查看并修改来自任何来源的流量，交给你的 AI 就行">
+<meta property="og:description" content="一款开源代理，覆盖手机、浏览器、本地服务和脚本，由你的 AI 助手通过 MCP 完成配置和操控。">
 <meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
 <meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"zh-CN","description":"免费开源的移动应用 HTTPS 调试代理，内置 MCP 服务器。让 Claude Code、Cursor 或 VS Code 帮你查看流量、模拟接口、实时修改响应。原生支持 macOS、Windows 和 Linux。","url":"https://ittipong.github.io/mobile-debug-proxy/zh-CN/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"zh-CN","description":"免费开源的 HTTP/HTTPS 调试代理，内置 MCP 服务器。手机、网页、本地后端服务、脚本和预发布环境的流量汇集在同一个列表里。让 Claude Code、Cursor 或 VS Code 帮你完成配置、跨服务追踪请求、模拟接口并让接口变慢。原生支持 macOS、Windows 和 Linux。","url":"https://ittipong.github.io/mobile-debug-proxy/zh-CN/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "zh-CN", "mainEntity": [{"@type": "Question", "name": "是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。项目以 MIT 或 Apache-2.0 许可证开源，无需账号，也没有付费版本。"}}, {"@type": "Question", "name": "支持哪些 AI 助手？", "acceptedAnswer": {"@type": "Answer", "text": "任何支持基于 HTTP 的 MCP 的助手都可以。应用内已为 Claude Code、Cursor、VS Code（Copilot 智能体模式）和 Claude Desktop 准备好现成配置。"}}, {"@type": "Question", "name": "我的流量会离开电脑吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用本身不会向任何地方发送数据。AI 助手只读取它向代理请求的内容，但它读到的内容会发送给该助手的模型提供商，所以请只固定和解密你正在处理的服务。"}}, {"@type": "Question", "name": "为什么看不到我 Flutter 应用的流量？", "acceptedAnswer": {"@type": "Answer", "text": "Dart 的 HttpClient 会忽略设备的代理设置。请按 Flutter 标签页所示，在 debug 构建中设置 HttpOverrides.global。"}}, {"@type": "Question", "name": "为什么 Chrome 正常，我的 Android 应用却 HTTPS 请求失败？", "acceptedAnswer": {"@type": "Answer", "text": "从 Android 7 开始，除非应用主动声明，否则会忽略用户自行安装的证书。请加入 Android 模拟器 标签页中的网络安全配置。"}}, {"@type": "Question", "name": "能读取使用了证书固定的应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。做了证书固定的应用会拒绝任何非预期的证书。不对它们的域名解密，它们就能照常工作。"}}, {"@type": "Question", "name": "在手机上安装证书安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "这张证书是你的电脑独有的，私钥永远不会离开这台电脑。不再用于测试的设备，请移除该证书。"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "zh-CN", "mainEntity": [{"@type": "Question", "name": "是免费的吗？", "acceptedAnswer": {"@type": "Answer", "text": "是的。项目以 MIT 或 Apache-2.0 许可证开源，无需账号，也没有付费版本。"}}, {"@type": "Question", "name": "支持哪些 AI 助手？", "acceptedAnswer": {"@type": "Answer", "text": "任何支持基于 HTTP 的 MCP 的助手都可以。应用内已为 Claude Code、Cursor、VS Code（Copilot 智能体模式）和 Claude Desktop 准备好现成配置。"}}, {"@type": "Question", "name": "我的流量会离开电脑吗？", "acceptedAnswer": {"@type": "Answer", "text": "应用本身不会向任何地方发送数据。AI 助手只读取它向代理请求的内容，其中的 token、Cookie、密码和个人数据都会被替换成占位符，而它读到的内容会发送给该助手的模型提供商。"}}, {"@type": "Question", "name": "为什么看不到我 Flutter 应用的流量？", "acceptedAnswer": {"@type": "Answer", "text": "Dart 的 HttpClient 会忽略设备的代理设置。请按 Flutter 标签页所示，在 debug 构建中设置 HttpOverrides.global。"}}, {"@type": "Question", "name": "为什么 Chrome 正常，我的 Android 应用却 HTTPS 请求失败？", "acceptedAnswer": {"@type": "Answer", "text": "从 Android 7 开始，除非应用主动声明，否则会忽略用户自行安装的证书。请加入 Android 模拟器 标签页中的网络安全配置。"}}, {"@type": "Question", "name": "能读取使用了证书固定的应用吗？", "acceptedAnswer": {"@type": "Answer", "text": "不能。做了证书固定的应用会拒绝任何非预期的证书。不对它们的域名解密，它们就能照常工作。"}}, {"@type": "Question", "name": "在手机上安装证书安全吗？", "acceptedAnswer": {"@type": "Answer", "text": "这张证书是你的电脑独有的，私钥永远不会离开这台电脑。不再用于测试的设备，请移除该证书。"}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -205,7 +205,7 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .row .s { text-align: right; font-weight: 600; }
 .s.ok { color: var(--ok); } .s.err { color: var(--err); } .s.wait { color: #c084fc; }
 .tag { font: 700 .6rem var(--body); padding: .18rem .32rem; border-radius: 4px; color: #fff; justify-self: start; }
-.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; }
+.tag.map { background: var(--blue); } .tag.edit { background: var(--violet); } .tag.tun { background: #4b4880; } .tag.slow { background: #ea580c; }
 .row.on { background: rgba(59,130,246,.2); }
 .row.new { animation: arrive .4s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateX(-10px); } }
@@ -217,6 +217,19 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .device .scr.good { background: rgba(74,222,128,.35); }
 .demo-replay { position: absolute; right: .6rem; bottom: -2.6rem; font: 500 .85rem var(--body); color: var(--soft); background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
 .demo-replay:hover { color: var(--text); }
+
+/* Sources */
+.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.sources li { padding: 1.3rem 1.2rem; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); background: rgba(30,27,75,.45); }
+.sources h3 { font-size: 1.08rem; }
+.sources p { color: var(--soft); margin: .4rem 0 .8rem; font-size: .95rem; }
+.clip { margin: 2.2rem 0 0; }
+.clip video { width: 100%; height: auto; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px rgba(0,0,0,.35); display: block; background: #0b0a24; }
+.clip figcaption { color: var(--soft); font-size: .88rem; margin-top: .7rem; }
+.secret-note { margin-top: 1.4rem; color: var(--soft); max-width: var(--measure); }
+.secret-note b { color: var(--text); }
+@media (max-width: 1000px) { .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sources { grid-template-columns: minmax(0, 1fr); } }
 
 /* Loop */
 .loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s;
@@ -340,6 +353,7 @@ footer .coffee img { height: 44px; width: auto; }
   <div class="wrap">
     <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
     <nav aria-label="Main">
+      <a href="#sources">所有来源</a>
       <a href="#loop">AI 调试流程</a>
       <a href="#roles">开发、测试、安全</a>
       <a href="#setup">设备配置</a>
@@ -357,13 +371,13 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>让 <span class="hl">AI</span> 通过 <span class="hl">MCP</span> 调试应用网络。</h1>
-        <p class="lede">Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，支持 iOS、Android 和 Flutter，并内置 MCP 服务器。告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会替你盯住流量、模拟接口、修改响应，你只管继续测试。</p>
+        <h1>查看并修改来自<span class="hl">任何来源</span>的流量。交给你的 <span class="hl">AI</span> 就行。</h1>
+        <p class="lede">Mobile Debug Proxy 是一款免费的 HTTPS 调试代理，内置 MCP 服务器。手机、localhost 或预发布环境上的网页、本地后端服务及它们之间的调用、终端脚本：告诉 Claude Code、Cursor 或 VS Code 你想看什么、想弄坏什么，它会接入对应的来源、追踪请求并修改响应。</p>
         <div class="actions">
           <a class="btn btn-primary" href="#download">下载 macOS、Windows 或 Linux 版</a>
           <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub 源码</a>
         </div>
-        <p class="fine">开源。基于 Rust 的原生应用。无需注册账号，任何数据都不会离开你的电脑。</p>
+        <p class="fine">开源。基于 Rust 的原生应用。无需注册账号；敏感信息对 AI 隐藏。</p>
       </div>
 
       <figure class="demo" aria-label="示例：AI 助手操控代理" style="margin:0">
@@ -388,17 +402,36 @@ footer .coffee img { height: 44px; width: auto; }
     </div>
   </section>
 
+  <section class="block" id="sources">
+    <div class="wrap">
+      <h2>所有来源，一个列表。</h2>
+      <p class="intro">每个来源只需一个工具就能接入。你的项目文件和系统设置保持原样，“From”列会显示每个请求是谁发出的。</p>
+      <ul class="sources">
+        <li><h3>网页</h3><p>一个独立的浏览器窗口，所有请求都经过代理，包括 localhost。无需安装任何东西即可使用 HTTPS，登录状态下次依然保留。</p><div class="tools"><code>open_browser</code></div></li>
+        <li><h3>本地服务</h3><p>找出你的服务以及它们之间的调用关系，然后让每个服务都通过代理运行。服务之间的调用和对外部 API 的调用都会标明调用方的名字。</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>终端与脚本</h3><p>运行 curl、测试或任意脚本，并为 Node、Python、curl 和 OpenSSL 类工具设置好代理和证书。</p><div class="tools"><code>run_with_proxy</code></div></li>
+        <li><h3>预发布环境与 PPE</h3><p>在调试浏览器中打开已部署的站点。如果在 VPN 后面，可以把代理的流量再经由公司代理转发出去。</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
+        <li><h3>手机与模拟器</h3><p>iPhone、Android、iOS 模拟器、Android 模拟器和 Flutter，一如既往。</p><div class="tools"><code>device_setup</code></div></li>
+      </ul>
+      <p class="secret-note"><b>敏感信息留在你手里。</b>token、Cookie、密码、邮箱地址和银行卡号以占位符的形式传给 AI，而窗口中仍然显示全部内容。</p>
+      <figure class="clip">
+        <video src="../demo.mp4" poster="../demo-poster.jpg" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="Claude Code 通过代理启动四个本地服务，用 curl 下单，跨服务追踪这笔订单，并指出是哪个服务吞掉了错误"></video>
+        <figcaption>一次真实 Claude Code 会话的精简回放：它的工具调用，以及根据它抓到的流量绘制出的应用界面。</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="block" id="loop">
     <div class="wrap">
       <h2>完整的调试流程，全部变成工具。</h2>
-      <p class="intro">原本要一步步手动点的操作，MCP 服务器都已覆盖。助手负责串联，你只需描述想要的结果。</p>
+      <p class="intro">原本要一步步手动点的操作，MCP 服务器都已覆盖，适用于所有来源。助手负责串联，你只需描述想要的结果。</p>
       <ol class="loop">
-        <li><h3>连接</h3><p>检查代理是否在运行，并用你电脑的真实地址，一步步带你配置手机、模拟器或 Android 模拟器。</p><div class="tools"><code>get_status</code><code>device_setup</code><code>install_simulator_certificate</code></div></li>
-        <li><h3>监听</h3><p>你在 App 里正常操作，助手按域名、状态码或文本过滤，等那个关键请求出现。</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
-        <li><h3>查看</h3><p>任意请求的请求头、解码后的正文和耗时，外加一条可直接重放的 curl 命令。</p><div class="tools"><code>get_request</code><code>set_ui_filter</code></div></li>
-        <li><h3>改写响应</h3><p>把真实响应转成模拟数据，或者直接写一个新的。后端完全不受影响。</p><div class="tools"><code>mock_from_request</code><code>add_mock</code></div></li>
+        <li><h3>连接</h3><p>打开浏览器窗口，通过代理启动你的服务或脚本，或者一步步带你配置手机、模拟器或 Android 模拟器。</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>监听</h3><p>你正常使用 App 或网站，助手按来源、域名、状态码或文本过滤，等那个关键请求出现。</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
+        <li><h3>查看</h3><p>任意请求的请求头、解码后的正文和耗时，一条可直接重放的 curl 命令，以及一次操作跨越各个服务的完整路径。</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
+        <li><h3>改写响应</h3><p>把真实响应转成模拟数据，直接写一个新的，或者让某个接口变慢。后端完全不受影响。</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>
         <li><h3>实时拦截</h3><p>暂停下一个匹配的请求或响应，修改后放行，或者直接丢弃。</p><div class="tools"><code>add_breakpoint</code><code>wait_for_pause</code><code>resume_paused</code><code>abort_paused</code></div></li>
-        <li><h3>聚焦与清理</h3><p>固定你正在处理的接口，只对它们解密 HTTPS，并在结束后移除自己添加的规则。</p><div class="tools"><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code><code>clear_requests</code></div></li>
+        <li><h3>诊断与清理</h3><p>查明请求为什么没有出现并加以修复，固定你正在处理的接口，并移除自己添加的规则。</p><div class="tools"><code>diagnose</code><code>pin_domains</code><code>set_decryption</code><code>remove_rule</code></div></li>
       </ol>
     </div>
   </section>
@@ -411,12 +444,12 @@ footer .coffee img { height: 44px; width: auto; }
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>开发</h3>
           <p>不离开编辑器，就能找到 bug 背后的那个请求。</p>
-          <ul class="prompts"><li>我登录的时候帮我盯着登录接口，告诉我为什么返回 401。</li><li>模拟 GET /v1/profile，返回一个没有头像、名字长达 300 个字符的用户。</li><li>对比一下 iOS 和 Android 请求 /search 时的请求头。</li></ul>
+          <ul class="prompts"><li>通过代理启动 ~/code/shop 里的服务，下一个订单，告诉我哪个服务出错了。</li><li>模拟 GET /v1/profile，返回一个没有头像、名字长达 300 个字符的用户。</li><li>对比一下 iOS 和 Android 请求 /search 时的请求头。</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>测试</h3>
           <p>不用等后端出包，就能覆盖每一种错误状态。</p>
-          <ul class="prompts"><li>让 /orders 先返回 500，再返回 429，最后返回空列表，我逐个检查页面。</li><li>把下一个响应里的购物车总额改成 0，币种改成 JPY。</li><li>列出本次会话中所有失败或耗时超过 2 秒的请求。</li></ul>
+          <ul class="prompts"><li>让 /orders 先返回 500，再返回 429，最后返回空列表，我逐个检查页面。</li><li>把下一个响应里的购物车总额改成 0，币种改成 JPY。</li><li>让预发布环境的 /search 慢 3 秒，我检查一下加载动画，之后再改回来。</li></ul>
         </div>
         <div class="role">
           <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M9.5 12l2 2 3-3.5"/></svg>安全</h3>
@@ -488,7 +521,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>断点</dt><dd>拦停请求或响应，修改 URL、状态码、请求头或正文，然后继续或中止。</dd></div>
         <div><dt>一分钟配好手机</dt><dd>扫描二维码即可获取证书。为 iPhone、Android、iOS 模拟器和 Android 模拟器提供分步指引。</dd></div>
         <div><dt>原生且轻量</dt><dd>单个 Rust 可执行文件，原生界面，不依赖 Electron，面对成千上万条请求依然流畅。</dd></div>
-        <div><dt>默认保护隐私</dt><dd>流量、规则和密钥都保存在你的电脑上。网络中的其他设备永远无法访问你的 localhost。</dd></div>
+        <div><dt>默认保护隐私</dt><dd>流量、规则和密钥都保存在你的电脑上，敏感信息只会以占位符的形式传给 AI。网络中的其他设备永远无法访问你的 localhost。</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
         <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
@@ -618,7 +651,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>是免费的吗？</summary><p>是的。项目以 MIT 或 Apache-2.0 许可证开源，无需账号，也没有付费版本。</p></details>
         <details><summary>支持哪些 AI 助手？</summary><p>任何支持基于 HTTP 的 MCP 的助手都可以。应用内已为 Claude Code、Cursor、VS Code（Copilot 智能体模式）和 Claude Desktop 准备好现成配置。</p></details>
-        <details><summary>我的流量会离开电脑吗？</summary><p>应用本身不会向任何地方发送数据。AI 助手只读取它向代理请求的内容，但它读到的内容会发送给该助手的模型提供商，所以请只固定和解密你正在处理的服务。</p></details>
+        <details><summary>我的流量会离开电脑吗？</summary><p>应用本身不会向任何地方发送数据。AI 助手只读取它向代理请求的内容，其中的 token、Cookie、密码和个人数据都会被替换成占位符，而它读到的内容会发送给该助手的模型提供商。</p></details>
         <details><summary>为什么看不到我 Flutter 应用的流量？</summary><p>Dart 的 HttpClient 会忽略设备的代理设置。请按 Flutter 标签页所示，在 debug 构建中设置 <code>HttpOverrides.global</code>。</p></details>
         <details><summary>为什么 Chrome 正常，我的 Android 应用却 HTTPS 请求失败？</summary><p>从 Android 7 开始，除非应用主动声明，否则会忽略用户自行安装的证书。请加入 Android 模拟器 标签页中的网络安全配置。</p></details>
         <details><summary>能读取使用了证书固定的应用吗？</summary><p>不能。做了证书固定的应用会拒绝任何非预期的证书。不对它们的域名解密，它们就能照常工作。</p></details>
@@ -638,7 +671,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
   </div>
 </footer>
 
-<script type="application/json" id="i18n">{"demo_user": "让结账接口返回 500，再告诉我 App 发了什么。", "demo_ai_1": "正在等待结账请求…", "demo_ai_2": "抓到了。App 提交的购物车里没有 currency 字段。", "demo_ai_3": "模拟已开启。再点一次支付，就会看到 500 错误页。", "demo_done": "4 次工具调用搞定，你一个菜单都没打开。", "copy": "复制", "copied": "已复制", "copy_fail": "请手动选中并复制"}</script>
+<script type="application/json" id="i18n">{"demo_user": "在商店里下单 B-2，告诉我是哪个服务出了问题。", "demo_ai_1": "已通过代理启动各个服务，并在浏览器窗口中打开了商店。", "demo_ai_2": "inventory 返回了 409 缺货，但 orders 把它变成了 200 “pending”。", "demo_ai_3": "inventory 现在会慢 2 s，QA 可以检查加载状态了。", "demo_done": "5 次工具调用搞定。没改 .env，也没打开任何菜单。", "copy": "复制", "copied": "已复制", "copy_fail": "请手动选中并复制"}</script>
 <script>
 const T = JSON.parse(document.getElementById('i18n').textContent);
 
@@ -688,7 +721,6 @@ document.addEventListener('click', e => {
   const screen = document.getElementById('screen');
   const replay = document.getElementById('replay');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const H = 'api.myshop.app';
   const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; };
   const row = (m, tag, path, s, cls) => {
     const r = el('div', 'row');
@@ -715,44 +747,50 @@ document.addEventListener('click', e => {
   function reset() { log.textContent = ''; traffic.textContent = ''; screen.className = 'scr'; screen.textContent = ''; }
   function finalState() {
     reset();
-    say('you', T.demo_user); call('wait_for_request { host: "' + H + '" }');
-    say('ai', T.demo_ai_2); call('add_mock { url_pattern: "*/v2/checkout", status: 500 }');
+    say('you', T.demo_user); call('run_with_proxy { cwd: "shop/orders", command: "make run" }');
+    say('ai', T.demo_ai_1); call('get_trace { id: 4 }');
+    say('ai', T.demo_ai_2); call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }');
     say('ai', T.demo_ai_3);
-    addRow('GET', '', H + '/v2/cart', '200', 'ok');
-    addRow('POST', '', H + '/v2/checkout', '201', 'ok');
-    addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
-    addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err').classList.add('on');
-    screen.className = 'scr bad'; screen.textContent = '500';
+    addRow('POST', '', 'browser → api-gateway /checkout', '200', 'ok');
+    addRow('POST', '', 'api-gateway → orders /orders', '200', 'ok');
+    addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok');
+    addRow('POST', '', 'orders → inventory /reserve', '409', 'err').classList.add('on');
+    screen.className = 'scr good'; screen.textContent = '200';
   }
   async function play() {
     const id = ++run;
     reset();
     try {
-      addRow('GET', '', H + '/v2/products?page=1', '200', 'ok');
-      addRow('GET', 'TUN', 'analytics.example.net', '200', 'ok');
       await wait(700);
       await type(say('you', ''), T.demo_user);
       await wait(500);
-      call('wait_for_request { host: "' + H + '" }'); fly('go');
-      await wait(500); say('ai', T.demo_ai_1);
-      await wait(900);
-      addRow('GET', '', H + '/v2/cart', '200', 'ok');
-      await wait(700);
-      const r = addRow('POST', '', H + '/v2/checkout', '…', 'wait');
-      screen.className = 'scr good';
-      await wait(800);
-      r.lastChild.textContent = '201'; r.lastChild.className = 's ok'; r.classList.add('on'); fly('back');
+      call('backend_setup { path: "~/code/shop" }'); fly('go');
       await wait(600);
-      call('get_request { id: 42 }'); fly('go');
+      call('run_with_proxy { cwd: "shop/orders", command: "make run" }'); fly('go');
+      await wait(600);
+      call('open_browser { url: "localhost:5173/#order=B-2" }'); fly('go');
+      await wait(500); say('ai', T.demo_ai_1);
+      await wait(700);
+      addRow('POST', '', 'browser → api-gateway /checkout', '…', 'wait');
+      await wait(450);
+      addRow('POST', '', 'api-gateway → orders /orders', '…', 'wait');
+      await wait(450);
+      addRow('GET', '', 'orders → inventory /stock/B-2', '200', 'ok');
+      await wait(450);
+      const bad = addRow('POST', '', 'orders → inventory /reserve', '409', 'err');
+      await wait(400);
+      for (const r of [...traffic.children].slice(0, 2)) { r.lastChild.textContent = '200'; r.lastChild.className = 's ok'; }
+      screen.className = 'scr good'; screen.textContent = '200'; fly('back');
+      await wait(700);
+      call('get_trace { id: 4 }'); fly('go');
+      bad.classList.add('on');
       await wait(700); say('ai', T.demo_ai_2);
-      await wait(1300);
-      r.classList.remove('on');
-      call('add_mock { url_pattern: "*/v2/checkout", status: 500 }'); fly('go');
-      await wait(800); say('ai', T.demo_ai_3);
-      await wait(1100);
-      screen.className = 'scr';
-      const m = addRow('POST', 'MAP', H + '/v2/checkout', '500', 'err'); m.classList.add('on');
-      screen.className = 'scr bad'; screen.textContent = '500'; fly('back');
+      await wait(1500);
+      bad.classList.remove('on');
+      call('add_delay { url_pattern: "*/stock/*", delay_ms: 2000 }'); fly('go');
+      await wait(800);
+      addRow('GET', 'SLOW', 'orders → inventory /stock/B-2', '200', 'ok').classList.add('on');
+      say('ai', T.demo_ai_3); fly('back');
       await wait(900);
       say('done', T.demo_done);
       await wait(5200);
