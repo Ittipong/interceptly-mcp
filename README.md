@@ -243,7 +243,20 @@ Or from the terminal (use `Ethernet` or your service name instead of `Wi-Fi` if 
 networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 && networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899
 ```
 
-> While this is on, all of the Mac's traffic goes through Mobile Debug Proxy. When you're done, turn it off:
+Not sure which service is active? `route get default | grep interface` names the interface (e.g.
+`en0`), and `networksetup -listallhardwareports` maps it to a service name. Hosts in the
+service's **Bypass proxy settings** list (`networksetup -getproxybypassdomains Wi-Fi`) skip the
+proxy and won't show up.
+
+> While this is on, all of the Mac's traffic goes through Mobile Debug Proxy, not only the
+> simulator's. Mac apps that don't trust the proxy's certificate fail on HTTPS hosts while they are
+> decrypted. To keep the Mac working, decrypt only the hosts you're debugging: tick
+> **Decrypt HTTPS only for chosen domains** in the domain sidebar and switch those hosts to **TLS**
+> (or ask your AI assistant to use `set_decryption`). Everything else is passed through untouched.
+>
+> `-setwebproxy` overwrites any proxy server you had set before. Note it first with
+> `networksetup -getwebproxy Wi-Fi` and `networksetup -getsecurewebproxy Wi-Fi` if you want it back.
+> When you're done, turn it off:
 >
 > ```bash
 > networksetup -setwebproxystate Wi-Fi off && networksetup -setsecurewebproxystate Wi-Fi off
@@ -258,7 +271,16 @@ Boot the simulator, then in Mobile Debug Proxy open **Device setup** and press
 xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"
 ```
 
-**3. Try it.** Open Safari in the simulator and go to any HTTPS site. It shows up in the list.
+The simulator doesn't need a restart: Safari loads HTTPS pages without a warning right away.
+Apps that were already open may keep old connections, so relaunch them. Installing again is
+harmless. The certificate stays until you erase the simulator, and each simulator needs it once.
+
+**3. Try it.** Open Safari in the simulator and go to any HTTPS site. It shows up in the list
+with its body decrypted. You can also open a page from the terminal:
+`xcrun simctl openurl booted https://example.com`.
+
+Checked with Xcode 26.1 on iOS 18.5 (iPhone 16) and iOS 26.1 (iPhone 17). Safari on iOS 26
+reports `iPhone OS 18_7` in its user agent, so don't rely on the user agent to tell versions apart.
 
 ### Android Emulator
 
