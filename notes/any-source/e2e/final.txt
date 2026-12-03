@@ -1,0 +1,25 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) on the final build, only the mobile-debug-proxy tools allowed.
+TOOL backend_setup {"path": "/tmp/demo/shop"}
+TOOL run_with_proxy {"command": "go run .", "cwd": "/tmp/demo/shop/inventory", "replace_running": true}
+TOOL run_with_proxy {"command": "make run", "cwd": "/tmp/demo/shop/orders", "replace_running": true}
+TOOL run_with_proxy {"command": "npm run dev", "cwd": "/tmp/demo/shop/api-gateway", "replace_running": true}
+TOOL run_with_proxy {"command": "npm run dev", "cwd": "/tmp/demo/shop/web", "replace_running": true}
+TOOL open_browser {"url": "http://localhost:5173/#order=B-2"}
+TOOL wait_for_request {"text": "B-2", "since_id": 0, "source": "browser", "timeout_seconds": 20}
+SAY I've started all four services through the proxy and opened the page; now I'm following order B-2 through the captured requests.
+TOOL list_requests {"limit": 100}
+TOOL get_trace {"id": 5}
+TOOL get_request {"id": 5}
+TOOL get_request {"id": 8}
+TOOL get_request {"id": 9}
+TOOL get_request {"id": 10}
+TOOL diagnose {}
+SAY **The `orders` service is at fault.** For order B-2 (`ord-69810`), `inventory` reported `available: 0` and rejected `POST /reserve` with `409 out of stock`, but `orders` still answered `200` with `status: "pending"`. `api-gateway` then returned `200 pending` to the browser, so the failed reservation looks like a successful checkout.
+
+`diagnose` reports two problems, neither fixed:
+
+1. **Go certificate trust:** HTTPS calls to the internet from `inventory` and `orders` bypass the proxy and aren't listed. The suggested fix is `trust_certificate`, then restarting both.
+2. **Node 24.2.0:** internet calls from `api-gateway` and `web` made through the `http`/`https` modules aren't listed, though `fetch()` calls are. The suggested fix is Node 24.5+ or 22.21+.
+
+All four services and the debug browser are still running, and setup wrote `/tmp/demo/shop/.proxy.yml`.
+RESULT success turns 16

@@ -15,5 +15,7 @@ commit 4f774b7 plus the diagnose and browser-flag commit after it.
 | [b-https](b-https.txt) | Outside HTTPS site in the debug browser | Open `https://httpbin.org/json`, mock it, open again, confirm, remove the mock | Decrypted without installing the certificate (SPKI flag); mock answered with `x-mobile-debug-proxy: map-local` in 0 ms | Pass |
 | [e-simulator](e-simulator.txt) | iOS Simulator (iPhone 16, iOS 18.4) | Install the certificate, decrypt only example.com, wait for a request | `install_simulator_certificate`, `set_decryption`, request from Mobile Safari captured and decrypted. The Mac's proxy was pointed at 8899 for about 20 s, then put back | Pass |
 
+| [final](final.txt) | Local services and a localhost page, on the final build | Set up and start the shop, open `/#order=B-2`, find the faulty service, run `diagnose` | Same answer (`orders`); `diagnose` reported the Go keychain and Node 24.2 limits, one finding each | Pass |
+
 The terminal case (d) is the curl in `c-backend`: its request is listed with
 source `terminal`, and the hops it caused with their callers.
