@@ -1,0 +1,21 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) driving the app over MCP.
+# Only the mobile-debug-proxy tools were allowed. Tool calls in order, then the answer.
+TOOL backend_setup {"path": "/tmp/demo/shop"}
+TOOL run_with_proxy {"command": "go run .", "cwd": "/tmp/demo/shop/inventory", "replace_running": true}
+TOOL run_with_proxy {"command": "make run", "cwd": "/tmp/demo/shop/orders", "replace_running": true}
+TOOL run_with_proxy {"command": "npm run dev", "cwd": "/tmp/demo/shop/api-gateway", "replace_running": true}
+TOOL run_with_proxy {"command": "npm run dev", "cwd": "/tmp/demo/shop/web", "replace_running": true}
+TOOL run_with_proxy {"command": "curl -s -X POST http://localhost:3000/api/checkout -H 'content-type: application/json' -d '{\"sku\":\"B-2\",\"qty\":1}'", "cwd": "/tmp/demo/shop"}
+TOOL list_requests {}
+TOOL list_processes {"output_lines": 50}
+TOOL get_trace {"id": 1}
+TOOL get_request {"id": 3}
+TOOL get_request {"id": 4}
+TOOL get_request {"id": 5}
+TOOL list_rules {}
+SAY **ปัญหาอยู่ที่ `orders`** โดย `inventory` ตอบ `GET /stock/B-2` ว่า `available: 0` และตอบ `POST /reserve` ด้วย `409 out of stock` ซึ่งสอดคล้องกัน แต่ `orders` กลับกลืน error นี้ แล้วตอบ `200` พร้อม `orderId: ord-5153`, `status: "pending"`
+
+`api-gateway` จึงตอบ checkout เป็น `200` ต่อ ผู้สั่งเลยได้เลข order ของสินค้าที่ไม่มีสต็อกและจองไม่สำเร็จ ข้อสรุปนี้มาจาก traffic เท่านั้น ผมไม่ได้เปิดดู source code และตรวจแล้วว่าไม่มี mock, breakpoint หรือ delay ใน proxy
+
+ทั้ง 4 services ยังรันผ่าน proxy อยู่ (ตอนเริ่มไม่มี process เดิมถูกแทนที่) และ `backend_setup` สร้างไฟล์ `/tmp/demo/shop/.proxy.yml` ไว้
+RESULT success turns 15

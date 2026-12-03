@@ -1,0 +1,14 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) driving the app over MCP.
+# Only the mobile-debug-proxy tools were allowed. Tool calls in order, then the answer.
+TOOL set_decryption {"mode": "only_listed", "add": ["example.com"]}
+TOOL get_status {}
+TOOL install_simulator_certificate {}
+TOOL wait_for_request {"host": "example.com", "since_id": 38, "timeout_seconds": 120}
+TOOL get_request {"id": 109}
+SAY ได้รับ request จาก example.com แล้วและอ่านรายละเอียดเรียบร้อย กำลังสรุปผลให้ครับ
+SAY ติดตั้ง proxy certificate ใน iPhone 16 Simulator แล้ว และตั้งให้ถอดรหัส HTTPS เฉพาะ `example.com` (รวม subdomain) ส่วน host อื่นจะผ่าน proxy ไปแบบยังเข้ารหัสอยู่
+
+request ที่จับได้คือ `GET https://example.com/?from=ios-simulator` ได้สถานะ 200 ใช้เวลาประมาณ 1.3 วินาที โดย User-Agent ระบุว่าเป็น Mobile Safari บน iOS 18.4 จึงอาจไม่ได้มาจากแอปของคุณโดยตรง
+
+อ่าน response body ได้ เป็นหน้า HTML "Example Domain" ที่ถอดรหัสและคลายการบีบอัดแล้ว ส่วน request body ว่าง ซึ่งปกติสำหรับ GET
+RESULT success turns 7
