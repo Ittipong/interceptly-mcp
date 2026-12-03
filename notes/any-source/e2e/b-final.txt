@@ -1,0 +1,19 @@
+# Real Claude Code session (claude -p, model claude-sonnet-5-5) on the final build, only the mobile-debug-proxy tools allowed.
+TOOL get_status {}
+TOOL list_rules {}
+TOOL open_browser {"url": "https://httpbin.org/json"}
+TOOL wait_for_request {"source": "browser", "url_contains": "httpbin.org/json", "since_id": 10}
+TOOL get_request {"id": 11}
+SAY I fetched the real page (200, a sample slideshow), and now I'm adding the mock and reopening the URL.
+TOOL add_mock {"url_pattern": "https://httpbin.org/json", "body": "{\"slideshow\":{\"title\":\"Mocked by the proxy\"}}"}
+TOOL open_browser {"url": "https://httpbin.org/json"}
+TOOL wait_for_request {"source": "browser", "url_contains": "httpbin.org/json", "since_id": 11}
+TOOL get_request {"id": 13}
+TOOL remove_rule {"kind": "mock", "index": 0, "pattern": "https://httpbin.org/json"}
+TOOL list_rules {}
+SAY The mock is removed and the rule list is empty, so here are the results.
+
+- **First visit:** the browser got `200` JSON from the real server, a slideshow titled "Sample Slide Show" by "Yours Truly", with two slides: "Wake up to WonderWidgets!" and "Overview".
+- **Mocked visit:** captured request #13 returned `200` with `{"slideshow":{"title":"Mocked by the proxy"}}`. It carried the header `x-mobile-debug-proxy: map-local` and a Map Local note, which confirms the browser was served the mock.
+- **Cleanup:** I did not reopen the page after removing the mock. The two tabs I opened should still be in the debug browser.
+RESULT success turns 13

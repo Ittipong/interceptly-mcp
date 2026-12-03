@@ -17,5 +17,12 @@ commit 4f774b7 plus the diagnose and browser-flag commit after it.
 
 | [final](final.txt) | Local services and a localhost page, on the final build | Set up and start the shop, open `/#order=B-2`, find the faulty service, run `diagnose` | Same answer (`orders`); `diagnose` reported the Go keychain and Node 24.2 limits, one finding each | Pass |
 
+| [b-final](b-final.txt) | Outside HTTPS page and a mock, on the final build | Same as b-https | Decrypted, mocked (`x-mobile-debug-proxy: map-local`), removed | Pass |
+
+Runs a, b, c and e used commit 4f774b7 plus the diagnose and browser-flag commit. Later commits gave
+each run its own labelled listener, added the guards on `run_with_proxy`, and changed docs. The two
+"final" runs repeat the local-services, browser and HTTPS-mock paths on the final build. The simulator
+path (e) was not run again: nothing on it changed after the run.
+
 The terminal case (d) is the curl in `c-backend`: its request is listed with
 source `terminal`, and the hops it caused with their callers.

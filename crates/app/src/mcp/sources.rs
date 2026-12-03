@@ -504,6 +504,9 @@ fn injects_code(key: &str) -> bool {
     let k = key.to_ascii_uppercase();
     k.starts_with("LD_")
         || k.starts_with("DYLD_")
+        || k.starts_with("GIT_")
+        || k.starts_with("NPM_CONFIG_")
+        || k.starts_with("CARGO_")
         || matches!(
             k.as_str(),
             "NODE_OPTIONS"
