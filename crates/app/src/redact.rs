@@ -1,7 +1,7 @@
 //! Hides secrets and personal data in traffic before it leaves the app for an AI
 //! assistant. The window still shows everything: the data stays on this computer.
 //!
-//! A hidden value becomes a placeholder such as `[hidden:token:7f3a]`. The same
+//! A hidden value becomes a placeholder such as `[hidden:token:7f3a2c]`. The same
 //! value always gets the same placeholder, so the assistant can still see that two
 //! requests share a token, and a placeholder sent back (in an edit at a
 //! breakpoint) is turned back into the real value.

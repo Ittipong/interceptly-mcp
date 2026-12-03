@@ -47,14 +47,14 @@ global Theme {
     out property <color> server-error: #e03131;
     out property <color> paused: #9c36b5;
     out property <length> row-height: 26px;
-    out property <length> col-id: 48px;
+    out property <length> col-id: 40px;
     out property <length> col-method: 64px;
     out property <length> col-tag: 38px;
     out property <length> col-status: 52px;
-    out property <length> col-source: 96px;
-    out property <length> col-host: 220px;
-    out property <length> col-duration: 76px;
-    out property <length> col-size: 72px;
+    out property <length> col-source: 84px;
+    out property <length> col-host: 180px;
+    out property <length> col-duration: 64px;
+    out property <length> col-size: 60px;
 }
 
 component Cell inherits Text {
@@ -86,7 +86,7 @@ component RequestRowView inherits Rectangle {
     HorizontalLayout {
         padding-left: 10px;
         padding-right: 10px;
-        spacing: 10px;
+        spacing: 8px;
         Cell { width: Theme.col-id; text: root.item.id; color: Theme.muted; }
         Cell { width: Theme.col-method; text: root.item.method; font-weight: 600; }
         Rectangle {
@@ -568,7 +568,7 @@ component McpPanel inherits Rectangle {
             Hint {
                 text: root.show-secrets
                     ? "The assistant sees tokens, cookies, passwords, e-mail addresses and card numbers as they are."
-                    : "Tokens, cookies, passwords, e-mail addresses and card numbers reach the assistant as placeholders like [hidden:token:7f3a]. This window still shows everything.";
+                    : "Tokens, cookies, passwords, e-mail addresses and card numbers reach the assistant as placeholders like [hidden:token:7f3a2c]. This window still shows everything.";
             }
 
             Rectangle { height: 6px; }
@@ -1080,7 +1080,7 @@ export component AppWindow inherits Window {
                     HorizontalLayout {
                         padding-left: 10px;
                         padding-right: 10px;
-                        spacing: 10px;
+                        spacing: 8px;
                         HeaderCell { width: Theme.col-id; text: "#"; }
                         HeaderCell { width: Theme.col-method; text: "Method"; }
                         HeaderCell { width: Theme.col-tag; text: ""; }
