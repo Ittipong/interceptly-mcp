@@ -22,8 +22,13 @@ regex = "1"
 qrcode = { version = "0.14", default-features = false }
 serde = { version = "1", features = ["derive"] }
 rfd = "0.15"
-hyper = { version = "1", features = ["server", "http1"] }
-hyper-util = { version = "0.1", features = ["tokio"] }
+hyper = { version = "1", features = ["server", "client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "client-legacy", "http1"] }
+# The update check: one HTTPS request to the GitHub API (src/update.rs).
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "tls12", "webpki-tokio", "logging"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+bytes = "1"
+semver = "1"
 http-body-util = "0.1"
 getrandom = "0.3"
 arboard = { version = "3", default-features = false }

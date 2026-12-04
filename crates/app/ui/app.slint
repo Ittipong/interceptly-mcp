@@ -46,6 +46,7 @@ global Theme {
     out property <color> client-error: #e8590c;
     out property <color> server-error: #e03131;
     out property <color> paused: #9c36b5;
+    out property <color> update-background: #1c7ed6.transparentize(0.85);
     out property <length> row-height: 26px;
     out property <length> col-id: 40px;
     out property <length> col-method: 64px;
@@ -954,6 +955,15 @@ export component AppWindow inherits Window {
     callback mcp-copy();
     callback mcp-new-key();
     callback support-clicked();
+    // A newer version found on GitHub ("" when there is none to show).
+    in property <string> update-version;
+    // The release page Download opens.
+    in property <string> update-url;
+    in property <string> app-version;
+    in-out property <bool> update-check: true;
+    callback update-download();
+    callback update-dismissed();
+    callback update-check-toggled(bool);
     in property <bool> proxy-running: true;
     in property <bool> recording: true;
     // Returns why the proxy could not start, or "".
@@ -1052,6 +1062,33 @@ export component AppWindow inherits Window {
                 Button {
                     text: "Device setup";
                     clicked => { root.panel = root.panel == 1 ? 0 : 1; }
+                }
+            }
+        }
+
+        if root.update-version != "": Rectangle {
+            height: 38px;
+            background: Theme.update-background;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 14px;
+                spacing: 10px;
+                Text {
+                    text: "Interceptly " + root.update-version + " is available";
+                    font-weight: 600;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+                Button {
+                    text: "Download";
+                    primary: true;
+                    clicked => { root.update-download(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: "Not now";
+                    accessible-label: "Close the new version notice";
+                    clicked => { root.update-dismissed(); }
                 }
             }
         }
@@ -1250,6 +1287,18 @@ export component AppWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; }
+                Text {
+                    text: "Interceptly " + root.app-version;
+                    font-size: 11px;
+                    color: Theme.muted;
+                    vertical-alignment: center;
+                }
+                // Asks GitHub for a newer version once a day; nothing else is sent.
+                CheckBox {
+                    text: "Check for new versions";
+                    checked <=> root.update-check;
+                    toggled => { root.update-check-toggled(self.checked); }
+                }
                 Rectangle {
                     y: (parent.height - self.height) / 2;
                     height: 18px;

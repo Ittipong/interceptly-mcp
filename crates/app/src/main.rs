@@ -15,6 +15,7 @@ mod rules_file;
 mod rules_view;
 mod store;
 mod trace;
+mod update;
 
 use std::cell::{Cell, RefCell};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -175,6 +176,7 @@ fn main() -> Result<()> {
         data_dir.clone(),
     );
     let runtime = tokio::runtime::Runtime::new().context("could not start the async runtime")?;
+    let background = runtime.handle().clone();
     // Proxy events go through the hub (which keeps a copy for MCP) to the window.
     let (proxy_tx, proxy_rx) = mpsc::unbounded_channel();
     let (window_tx, window_rx) = mpsc::unbounded_channel();
@@ -225,11 +227,13 @@ fn main() -> Result<()> {
         paused.clone(),
         domains,
     );
+    let updater = hub.updater.clone();
     wire_setup(&ui, control.clone(), ca_path, hub);
     rules_view::wire(&ui, rules);
     paused_view::wire(&ui, paused);
     mcp_view::wire(&ui, mcp.clone());
     ui.on_support_clicked(|| open_in_browser(SUPPORT_URL));
+    wire_update(&ui, &background, updater);
     ui.run()?;
 
     mcp.stop();
@@ -356,6 +360,66 @@ fn wire_setup(
                     app.set_simulator_status(text.into());
                 });
             });
+        }
+    });
+}
+
+/// The notice for a newer version on GitHub and its on/off switch. The check runs
+/// in the background, so it never slows the start.
+fn wire_update(ui: &AppWindow, runtime: &tokio::runtime::Handle, updater: Arc<update::Updater>) {
+    ui.set_app_version(update::INSTALLED.into());
+    ui.set_update_check(updater.enabled());
+    let show = |ui: &AppWindow, found: Option<update::Available>| {
+        let (version, url) = found.map(|a| (a.version, a.url)).unwrap_or_default();
+        ui.set_update_version(version.into());
+        ui.set_update_url(url.into());
+    };
+    show(ui, updater.notice());
+    let check = {
+        let ui = ui.as_weak();
+        let updater = updater.clone();
+        let runtime = runtime.clone();
+        move || {
+            let ui = ui.clone();
+            let updater = updater.clone();
+            runtime.spawn(async move {
+                let found = updater.check_if_due().await;
+                let _ = ui.upgrade_in_event_loop(move |ui| show(&ui, found));
+            });
+        }
+    };
+    check();
+
+    ui.on_update_download({
+        let ui = ui.as_weak();
+        move || {
+            // Only a GitHub release page, whatever the answer contained.
+            if let Some(ui) = ui.upgrade()
+                && let url = ui.get_update_url()
+                && url.starts_with("https://github.com/")
+            {
+                open_in_browser(&url);
+            }
+        }
+    });
+    ui.on_update_dismissed({
+        let ui = ui.as_weak();
+        let updater = updater.clone();
+        move || {
+            let Some(ui) = ui.upgrade() else { return };
+            updater.dismiss(ui.get_update_version().as_str());
+            ui.set_update_version("".into());
+        }
+    });
+    ui.on_update_check_toggled({
+        let ui = ui.as_weak();
+        move |on| {
+            updater.set_enabled(on);
+            if on {
+                check();
+            } else if let Some(ui) = ui.upgrade() {
+                ui.set_update_version("".into());
+            }
         }
     });
 }

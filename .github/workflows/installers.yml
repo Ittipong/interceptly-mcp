@@ -1,7 +1,7 @@
 name: Installers
 
-# Run by hand to check the installers build, or push a tag like v0.2.0 to
-# attach them to a draft GitHub Release.
+# Run by hand to check the installers build, or push a tag like v0.3.0-beta.1 to
+# attach them to a GitHub Release. The tag's notes must be in notes/releases/<tag>.md.
 on:
   workflow_dispatch:
   push:
@@ -69,8 +69,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
+          version=$(cargo pkgid -p interceptly | sed 's/.*[#@]//')
+          # A tag build reports the tag's version (0.3.0-beta.1) in the app and in its
+          # update check; the crate keeps 0.3.0, which the .msi needs. They must match.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            export INTERCEPTLY_VERSION="${GITHUB_REF_NAME#v}"
+            case "$INTERCEPTLY_VERSION" in
+              "$version" | "$version"-*) ;;
+              *) echo "Tag $GITHUB_REF_NAME does not match the crate version $version" >&2; exit 1 ;;
+            esac
+          fi
           for target in $TARGETS; do
-            cargo build --release --locked -p mobile-debug-proxy --target "$target"
+            cargo build --release --locked -p interceptly --target "$target"
             rm -rf target/installers
             (cd crates/app && cargo packager --release --target "$target" -f "$FORMATS")
             if [ "$RUNNER_OS" = macOS ]; then
@@ -80,15 +90,15 @@ jobs:
               # Without an Apple Developer ID, macOS then asks once to open it anyway.
               (
                 cd target/installers
-                app="Mobile Debug Proxy.app"
+                app="Interceptly.app"
                 dmg=$(ls *.dmg)
-                codesign --force --deep --sign - --identifier io.github.ittipong.mobile-debug-proxy "$app"
+                codesign --force --deep --sign - --identifier io.github.ittipong.interceptly "$app"
                 codesign --verify --deep --strict --verbose=2 "$app"
                 rm -rf stage "$dmg"
                 mkdir stage
                 ditto "$app" "stage/$app"
                 ln -s /Applications stage/Applications
-                hdiutil create -volname "Mobile Debug Proxy" -srcfolder stage -fs HFS+ -format UDZO -ov "$dmg"
+                hdiutil create -volname "Interceptly" -srcfolder stage -fs HFS+ -format UDZO -ov "$dmg"
                 rm -rf stage
               )
             fi
@@ -97,22 +107,27 @@ jobs:
               # current appimagetool refuses. Fix the mode and build the AppImage with a
               # pinned, checksummed appimagetool.
               (cd crates/app && cargo packager --release --target "$target" -f appimage) || true
-              appdir=target/installers/.cargo-packager/appimage/mobile-debug-proxy.AppDir
+              appdir=target/installers/.cargo-packager/appimage/interceptly.AppDir
               test -d "$appdir"
               chmod 0755 "$appdir/AppRun"
               curl -fsSL -o appimagetool \
                 https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
               echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
               chmod +x appimagetool
-              version=$(cargo pkgid -p mobile-debug-proxy | sed 's/.*[#@]//')
               ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$appdir" \
-                "target/installers/mobile-debug-proxy_${version}_x86_64.AppImage"
+                "target/installers/Interceptly_${version}_x86_64.AppImage"
               rm -f appimagetool
             fi
             # The packager already puts the architecture in each name
-            # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi, _amd64.deb, _x86_64.AppImage).
+            # (_aarch64.dmg, _x64.dmg, _x64-setup.exe, _x64_en-US.msi, _amd64.deb, _x86_64.AppImage),
+            # but starts some with the crate name (interceptly_...) and uses the crate
+            # version. Every file is named Interceptly_<release version>_<arch>.<ext>,
+            # e.g. Interceptly_0.3.0-beta.1_aarch64.dmg.
             shopt -s nullglob
-            for f in target/installers/*.{dmg,exe,msi,deb,AppImage}; do cp "$f" dist/; done
+            for f in target/installers/*.{dmg,exe,msi,deb,AppImage}; do
+              name=$(basename "$f")
+              cp "$f" "dist/Interceptly_${INTERCEPTLY_VERSION:-$version}_${name#*_"$version"_}"
+            done
           done
           ls -la dist
 
@@ -129,6 +144,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Only for the release notes, written ahead in notes/releases/<tag>.md.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: notes/releases
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
@@ -147,43 +167,5 @@ jobs:
           esac
           gh release create "$TAG" dist/* \
             --repo "${{ github.repository }}" \
-            "${kind[@]}" --title "Mobile Debug Proxy $TAG" \
-            --notes-file - <<'NOTES'
-          ## Downloads
-
-          | System | File |
-          |---|---|
-          | macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_*_aarch64.dmg` |
-          | macOS, Intel | `Mobile.Debug.Proxy_*_x64.dmg` |
-          | Windows | `Mobile.Debug.Proxy_*_x64-setup.exe` (no admin rights needed) or the `.msi` |
-          | Linux (x86-64) | `mobile-debug-proxy_*_amd64.deb` (Debian, Ubuntu) or the `.AppImage` (any distribution) |
-
-          The apps are not signed with a developer certificate yet. On macOS, open the app once, then choose
-          System Settings › Privacy & Security › Open Anyway (or run `xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"`).
-          On Windows, choose More info › Run anyway. On Linux, install the .deb, or `chmod +x` the AppImage and run it. Details: https://github.com/Ittipong/mobile-debug-proxy#install
-
-          ## What's in it
-
-          New in 0.2: see and change traffic from every source, and let your AI assistant set it up.
-
-          - Every source in one list, with a From column: a browser window the app opens (localhost
-            and staging included, HTTPS without installing anything), local services and the calls
-            between them (no .env or code change), scripts and curl, and phones as before
-          - MCP tools: open_browser, backend_setup (writes .proxy.yml), run_with_proxy, list_processes,
-            stop_process, get_trace (one action across services), add_delay (latency and bandwidth),
-            set_upstream_proxy (company proxy for staging behind a VPN), trust_certificate, diagnose
-          - Secrets and personal data reach AI assistants as placeholders; only the window can turn it off
-          - examples/shop: four small Node and Go services to try it on
-
-          Also included:
-
-          - HTTP/HTTPS capture with decoded, pretty-printed bodies
-          - Device setup with a QR code for phones, the Android Emulator and the iOS Simulator
-          - Map Local (mock responses) and Breakpoints (pause and edit)
-          - MCP server, so Claude Code, Cursor, VS Code or Claude Desktop can read traffic, add mocks and handle breakpoints
-          - Pinned domains and APIs, a domain sidebar, and HTTPS decryption for chosen hosts only
-          - Start and stop the proxy, or pause recording, from the toolbar or from your AI assistant
-          - Other devices on the network can't reach this computer's localhost, including through DNS rebinding
-
-          This is a beta: please report problems at https://github.com/Ittipong/mobile-debug-proxy/issues
-          NOTES
+            "${kind[@]}" --title "Interceptly $TAG" \
+            --notes-file "notes/releases/$TAG.md"

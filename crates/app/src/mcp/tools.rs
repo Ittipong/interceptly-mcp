@@ -45,7 +45,7 @@ list_processes shows their output; stop_process ends them.\n\
 - Staging behind a company proxy or VPN: set_upstream_proxy.\n\
 If something does not show up, call diagnose (with the URL, host or process name as target); fix: true applies the safe fixes.\n\n\
 Typical loop:\n\
-1. get_status, then set up the source as above.\n\
+1. get_status, then set up the source as above. If get_status shows update.available, tell the developer once, with the download link.\n\
 2. Ask the developer to do the action (or do it yourself, e.g. curl through run_with_proxy), then wait_for_request or list_requests (filter by source, host, status).\n\
 3. get_request for headers and bodies plus a curl command; get_trace follows one action across services (traceparent, X-Request-ID, X-Correlation-ID, or timing).\n\
 4. To try another answer without changing the backend: add_mock (or mock_from_request, then add_mock with an edited body). \
@@ -749,7 +749,25 @@ fn status(hub: &Hub) -> Value {
         "hiding_secrets": hub.redactor.is_on(),
         "commands_running": hub.launcher().map(|l| l.processes().iter().filter(|p| p.state() == crate::launch::State::Running).count()).unwrap_or(0),
         "sources_seen": sources_seen(&traffic),
+        "app_version": hub.updater.installed(),
+        "update": update_json(hub),
     })
+}
+
+/// A newer version for get_status: found by the app's daily check on GitHub.
+fn update_json(hub: &Hub) -> Value {
+    let updater = &hub.updater;
+    if !updater.enabled() {
+        return json!({ "check": "off", "note": "The developer switched off the check for new versions." });
+    }
+    match updater.available() {
+        Some(a) => json!({
+            "available": a.version,
+            "download": a.url,
+            "note": "A newer Interceptly is available. Tell the developer and give them the download link; installing it is their choice (the app does not update itself).",
+        }),
+        None => json!({ "available": null }),
+    }
 }
 
 /// Request counts per source label, for get_status.

@@ -24,6 +24,7 @@ use crate::domains::SharedPins;
 use crate::launch::Launcher;
 use crate::redact::Redactor;
 use crate::store::Store;
+use crate::update::Updater;
 
 /// A rule change from MCP, run on the UI thread. Returns what to report back.
 pub type RuleEdit = Box<dyn FnOnce(&mut Rules) -> Result<Value, String> + Send>;
@@ -66,6 +67,8 @@ pub struct Hub {
     pub commands_allowed: AtomicBool,
     launcher: std::sync::OnceLock<Arc<Launcher>>,
     pub data_dir: PathBuf,
+    /// The once-a-day check for a newer version on GitHub.
+    pub updater: Arc<Updater>,
     status: Mutex<ProxyStatus>,
     /// When off, new requests pass through the proxy (rules still apply) but
     /// are not listed. Set by the window or MCP; the window shows it.
@@ -95,6 +98,7 @@ impl Hub {
             redactor: Redactor::default(),
             commands_allowed: AtomicBool::new(true),
             launcher: std::sync::OnceLock::new(),
+            updater: Arc::new(Updater::load(&data_dir)),
             data_dir,
             status: Mutex::default(),
             recording: AtomicBool::new(true),
