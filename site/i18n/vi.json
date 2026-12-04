@@ -30,7 +30,7 @@
   "loop_title": "Toàn bộ vòng lặp debug, dưới dạng tool.",
   "loop_intro": "MCP server bao quát mọi bước mà bình thường bạn phải tự bấm, cho mọi nguồn. Trợ lý sẽ nối chúng lại; bạn chỉ cần mô tả kết quả mong muốn.",
   "loop_1_t": "Kết nối",
-  "loop_1_d": "Mở cửa sổ trình duyệt, khởi động service hoặc script của bạn qua proxy, hoặc hướng dẫn cài đặt điện thoại, simulator hay emulator từng bước.",
+  "loop_1_d": "Mở cửa sổ trình duyệt, khởi động service của bạn qua proxy, hướng dẫn cài đặt điện thoại, simulator hay emulator từng bước, hoặc chạy script của bạn qua proxy.",
   "loop_2_t": "Theo dõi",
   "loop_2_d": "Bạn dùng app hoặc website. Trợ lý chờ đúng request quan trọng, lọc theo nguồn, host, status hoặc nội dung.",
   "loop_3_t": "Đọc",

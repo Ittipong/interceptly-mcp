@@ -437,7 +437,7 @@ footer .coffee img { height: 44px; width: auto; }
       <h2>ทุกขั้นตอนของการ debug กลายเป็น tool</h2>
       <p class="intro">MCP server ครอบคลุมทุกขั้นตอนที่ปกติคุณต้องคลิกเอง ได้กับทุกแหล่ง assistant จะร้อยต่อให้ คุณแค่บอกผลลัพธ์ที่ต้องการ</p>
       <ol class="loop">
-        <li><h3>เชื่อมต่อ</h3><p>เปิดหน้าต่างเบราว์เซอร์ รันเซอร์วิสหรือสคริปต์ของคุณผ่าน proxy หรือพาตั้งค่ามือถือ simulator หรือ emulator ทีละขั้น</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>เชื่อมต่อ</h3><p>เปิดหน้าต่างเบราว์เซอร์ รันเซอร์วิสของคุณผ่าน proxy พาตั้งค่ามือถือ simulator หรือ emulator ทีละขั้น หรือรันสคริปต์ของคุณผ่าน proxy</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
         <li><h3>เฝ้าดู</h3><p>คุณใช้งานแอปหรือเว็บไปตามปกติ assistant จะรอ request ที่สำคัญ โดยกรองตามแหล่งที่มา, host, status หรือข้อความ</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
         <li><h3>อ่าน</h3><p>ดู header, body ที่ decode แล้ว และเวลาของทุก request พร้อมคำสั่ง curl สำหรับยิงซ้ำ และเส้นทางทั้งหมดของ action หนึ่งที่วิ่งข้ามเซอร์วิส</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
         <li><h3>เปลี่ยนคำตอบ</h3><p>เปลี่ยน response จริงให้เป็น mock เขียนขึ้นใหม่ หรือหน่วง endpoint ให้ช้าลง โดยไม่แตะ backend เลย</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>

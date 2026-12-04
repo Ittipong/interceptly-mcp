@@ -30,7 +30,7 @@
   "loop_title": "The whole debugging loop, as tools.",
   "loop_intro": "The MCP server covers every step you'd otherwise click through, for every source. Your assistant chains them; you describe the outcome.",
   "loop_1_t": "Connect",
-  "loop_1_d": "Opens a browser window, starts your services or scripts through the proxy, or walks a phone, simulator or emulator through setup.",
+  "loop_1_d": "Opens a browser window, starts your services through the proxy, walks a phone, simulator or emulator through setup, or runs your scripts through it.",
   "loop_2_t": "Watch",
   "loop_2_d": "You use the app or the site. The assistant waits for the call that matters, filtered by source, host, status or text.",
   "loop_3_t": "Read",

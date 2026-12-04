@@ -437,7 +437,7 @@ footer .coffee img { height: 44px; width: auto; }
       <h2>The whole debugging loop, as tools.</h2>
       <p class="intro">The MCP server covers every step you'd otherwise click through, for every source. Your assistant chains them; you describe the outcome.</p>
       <ol class="loop">
-        <li><h3>Connect</h3><p>Opens a browser window, starts your services or scripts through the proxy, or walks a phone, simulator or emulator through setup.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>Connect</h3><p>Opens a browser window, starts your services through the proxy, walks a phone, simulator or emulator through setup, or runs your scripts through it.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
         <li><h3>Watch</h3><p>You use the app or the site. The assistant waits for the call that matters, filtered by source, host, status or text.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
         <li><h3>Read</h3><p>Headers, decoded bodies and timing for any request, a curl command to replay it, and the whole path of one action across services.</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
         <li><h3>Change the answer</h3><p>Turns a real response into a mock, writes a new one, or slows an endpoint down. The backend is never touched.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>

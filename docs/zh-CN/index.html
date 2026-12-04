@@ -437,7 +437,7 @@ footer .coffee img { height: 44px; width: auto; }
       <h2>完整的调试流程，全部变成工具。</h2>
       <p class="intro">原本要一步步手动点的操作，MCP 服务器都已覆盖，适用于所有来源。助手负责串联，你只需描述想要的结果。</p>
       <ol class="loop">
-        <li><h3>连接</h3><p>打开浏览器窗口，通过代理启动你的服务或脚本，或者一步步带你配置手机、模拟器或 Android 模拟器。</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>连接</h3><p>打开浏览器窗口，通过代理启动你的服务，一步步带你配置手机、模拟器或 Android 模拟器，或者通过代理运行你的脚本。</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
         <li><h3>监听</h3><p>你正常使用 App 或网站，助手按来源、域名、状态码或文本过滤，等那个关键请求出现。</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
         <li><h3>查看</h3><p>任意请求的请求头、解码后的正文和耗时，一条可直接重放的 curl 命令，以及一次操作跨越各个服务的完整路径。</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
         <li><h3>改写响应</h3><p>把真实响应转成模拟数据，直接写一个新的，或者让某个接口变慢。后端完全不受影响。</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>

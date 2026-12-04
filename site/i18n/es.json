@@ -30,7 +30,7 @@
   "loop_title": "Todo el ciclo de depuración, convertido en herramientas.",
   "loop_intro": "El servidor MCP cubre cada paso que de otro modo harías a clics, para cada origen. Tu asistente los encadena; tú describes el resultado.",
   "loop_1_t": "Conectar",
-  "loop_1_d": "Abre una ventana del navegador, inicia tus servicios o scripts a través del proxy, o guía la configuración de un teléfono, simulador o emulador.",
+  "loop_1_d": "Abre una ventana del navegador, inicia tus servicios a través del proxy, guía la configuración de un teléfono, simulador o emulador, o ejecuta tus scripts a través de él.",
   "loop_2_t": "Observar",
   "loop_2_d": "Tú usas la app o el sitio. El asistente espera la llamada que importa, filtrando por origen, host, estado o texto.",
   "loop_3_t": "Leer",

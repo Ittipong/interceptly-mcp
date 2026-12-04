@@ -30,7 +30,7 @@
   "loop_title": "Seluruh alur debugging, dalam bentuk tool.",
   "loop_intro": "Server MCP mencakup setiap langkah yang biasanya Anda klik satu per satu, untuk setiap sumber. Asisten merangkainya; Anda cukup menjelaskan hasil yang diinginkan.",
   "loop_1_t": "Hubungkan",
-  "loop_1_d": "Membuka jendela browser, menjalankan layanan atau skrip Anda lewat proxy, atau memandu setup ponsel, simulator, atau emulator.",
+  "loop_1_d": "Membuka jendela browser, menjalankan layanan Anda lewat proxy, memandu setup ponsel, simulator, atau emulator, atau menjalankan skrip Anda lewat proxy.",
   "loop_2_t": "Pantau",
   "loop_2_d": "Anda menggunakan aplikasi atau situs seperti biasa. Asisten menunggu request yang penting, difilter berdasarkan sumber, host, status, atau teks.",
   "loop_3_t": "Baca",

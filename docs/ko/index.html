@@ -437,7 +437,7 @@ footer .coffee img { height: 44px; width: auto; }
       <h2>디버깅의 전 과정을 도구로.</h2>
       <p class="intro">평소 클릭으로 진행하던 모든 단계를, 모든 소스에 대해 MCP 서버가 처리합니다. 어시스턴트가 단계를 이어 가고, 여러분은 원하는 결과만 설명하면 됩니다.</p>
       <ol class="loop">
-        <li><h3>연결</h3><p>브라우저 창을 열거나, 서비스나 스크립트를 프록시를 통해 시작하거나, 실기기, 시뮬레이터, 에뮬레이터 설정을 안내합니다.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>연결</h3><p>브라우저 창을 열거나, 서비스를 프록시를 통해 시작하거나, 실기기, 시뮬레이터, 에뮬레이터 설정을 안내하거나, 스크립트를 프록시를 통해 실행합니다.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
         <li><h3>관찰</h3><p>여러분은 앱이나 사이트를 사용하기만 하면 됩니다. 어시스턴트가 소스, 호스트, 상태 코드, 텍스트로 걸러서 필요한 요청을 기다립니다.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
         <li><h3>확인</h3><p>모든 요청의 헤더, 디코딩된 본문, 타이밍, 다시 보낼 수 있는 curl 명령, 그리고 하나의 동작이 여러 서비스를 거쳐 가는 전체 경로까지 제공합니다.</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
         <li><h3>응답 바꾸기</h3><p>실제 응답을 모킹으로 바꾸거나, 새 응답을 작성하거나, 엔드포인트를 느리게 만듭니다. 백엔드는 전혀 건드리지 않습니다.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>

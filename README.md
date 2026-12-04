@@ -51,7 +51,7 @@ anything we could not confirm there is left out.
 
 | | Interceptly | Proxyman |
 |---|---|---|
-| MCP server for AI agents | ✅ Built in, over HTTP | ✅ Built in, including a headless mode ([docs](https://docs.proxyman.com/mcp)) |
+| MCP server for AI agents | ✅ Built in, over HTTP, on macOS, Windows and Linux | ✅ Built in, including a headless mode; the docs describe it for the macOS app ([docs](https://docs.proxyman.com/mcp)) |
 | Agent sets up the traffic source | ✅ Opens a browser window, starts local services and commands through the proxy, installs the simulator certificate | ✅ Terminal with proxy variables, guided setup for browsers and Android emulators ([docs](https://docs.proxyman.com/mcp)) |
 | Secrets hidden from the AI | ✅ On by default | ✅ "Redact Sensitive Data Before Sending to AI" ([docs](https://docs.proxyman.com/mcp)) |
 | License and price | Open source (MIT / Apache-2.0), free | Free to start; perpetual licenses from $89 per seat ([pricing](https://proxyman.com/pricing)) |
@@ -118,10 +118,10 @@ decryption are tagged **TUN**.
 
 ```mermaid
 flowchart LR
-    A[Phone or simulator] -- proxy setting --> P[Interceptly<br/>:8899]
-    B[Browser window<br/>open_browser] -- its own listener --> P
-    T[Script or curl<br/>run_with_proxy] -- HTTPS_PROXY --> P
+    B[Browser window<br/>open_browser] -- its own listener --> P[Interceptly<br/>:8899]
     G[api-gateway] -- ORDERS_URL → route --> P
+    A[Phone or simulator] -- proxy setting --> P
+    T[Script or curl<br/>run_with_proxy] -- HTTPS_PROXY --> P
     P -- forwards --> O[orders]
     P -- forwards --> S[(Internet, staging)]
     P -. Map Local, delays .-> F[[Answered or slowed here]]
@@ -273,9 +273,9 @@ Each source has one tool; nothing in your project or system settings is changed.
 |---|---|---|---|
 | Web page, local or deployed | *"Open http://localhost:5173 in the debug browser"* | `open_browser` | A browser window of its own, profile kept between runs, everything through the proxy (`localhost` too), listed as **browser**. HTTPS works without installing the certificate. |
 | Local services | *"Set up the backend in ~/code/shop and start everything through the proxy"* | `backend_setup`, `run_with_proxy` | Finds the services, ports, start commands and which settings point at each other, writes `.interceptly.yml`, then runs each one with routes for its local calls and the proxy for the rest. Already running? `replace_running` restarts it on the same port. |
+| Phone, simulator, emulator | *"Set up the iOS Simulator"* | `device_setup`, `install_simulator_certificate` | As before: see [Set up a device](#set-up-a-device). |
 | Terminal and scripts | *"Run `npm test` through the proxy"* | `run_with_proxy` | `HTTPS_PROXY` and the certificate settings for Node, Python, curl and OpenSSL tools. `print_only` gives shell lines to run it yourself. |
 | Staging or PPE behind a VPN | *"Use the company proxy proxy.corp.example:3128"* | `set_upstream_proxy` | The proxy's own connections go through it; this computer's services stay direct. |
-| Phone, simulator, emulator | *"Set up the iOS Simulator"* | `device_setup`, `install_simulator_certificate` | As before: see [Set up a device](#set-up-a-device). |
 | Anything missing | *"Why don't I see the calls from orders?"* | `diagnose` | Checks the proxy, recording, held breakpoints, commands that exited, decryption, rules, a company proxy the Mac uses, Go and Node limits, and recent failures, and says how to fix each one (`fix: true` applies the safe fixes). |
 
 Then: *"Follow that checkout across the services"* (`get_trace`), *"make inventory 2 seconds slow"*

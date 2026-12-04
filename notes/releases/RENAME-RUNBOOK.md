@@ -13,6 +13,26 @@ NEW=Ittipong/interceptly-mcp
 TAG=v0.3.0-beta.1
 ```
 
+## 0. Build the installers from the branch first (no release)
+
+So far this branch was built, linted, tested and packaged on macOS only. CI runs only on pull
+requests and on `main`, so Windows and Linux have not compiled it yet. Changes they will see first:
+the Windows name in `crates/app/build.rs`, the new HTTPS client crates for the update check, and the
+loop that renames the installers. A run by hand builds all three systems and makes no release.
+
+```bash
+gh workflow run installers.yml -R "$OLD" --ref "$BRANCH"
+sleep 10
+run=$(gh run list -R "$OLD" --workflow Installers --branch "$BRANCH" --limit 1 --json databaseId -q '.[0].databaseId')
+gh run watch -R "$OLD" "$run" --exit-status
+d=$(mktemp -d) && gh run download -R "$OLD" "$run" -D "$d" && find "$d" -type f | sort
+# Expect exactly 6 files named Interceptly_0.3.0_<arch>.<ext> (no -beta.1: this run has no tag).
+```
+
+If it fails, fix it on the branch and run it again before step 3. Clippy and the tests run on
+Windows and Linux for the first time when `main` is pushed (step 3); a failure there also stops
+the release.
+
 ## 1. Rename the repository (before pushing main)
 
 Renaming first means the new site never points at an address that does not exist yet.

@@ -30,7 +30,7 @@
   "loop_title": "Toute la boucle de débogage, sous forme d’outils.",
   "loop_intro": "Le serveur MCP couvre chaque étape que vous feriez sinon à la souris, pour chaque source. Votre assistant les enchaîne ; vous décrivez le résultat voulu.",
   "loop_1_t": "Connecter",
-  "loop_1_d": "Ouvre une fenêtre de navigateur, lance vos services ou scripts via le proxy, ou guide la configuration d’un téléphone, d’un simulateur ou d’un émulateur.",
+  "loop_1_d": "Ouvre une fenêtre de navigateur, lance vos services via le proxy, guide la configuration d’un téléphone, d’un simulateur ou d’un émulateur, ou exécute vos scripts à travers lui.",
   "loop_2_t": "Observer",
   "loop_2_d": "Vous utilisez l’app ou le site. L’assistant attend l’appel qui compte, filtré par source, hôte, statut ou texte.",
   "loop_3_t": "Lire",

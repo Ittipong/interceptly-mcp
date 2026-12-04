@@ -30,7 +30,7 @@
   "loop_title": "Der komplette Debugging-Workflow als Tools.",
   "loop_intro": "Der MCP-Server deckt jeden Schritt ab, den du sonst durchklicken würdest, für jede Quelle. Dein Assistent verkettet sie, du beschreibst nur das Ergebnis.",
   "loop_1_t": "Verbinden",
-  "loop_1_d": "Öffnet ein Browserfenster, startet deine Dienste oder Skripte über den Proxy oder führt Smartphone, Simulator oder Emulator durch die Einrichtung.",
+  "loop_1_d": "Öffnet ein Browserfenster, startet deine Dienste über den Proxy, führt Smartphone, Simulator oder Emulator durch die Einrichtung oder führt deine Skripte über ihn aus.",
   "loop_2_t": "Beobachten",
   "loop_2_d": "Du benutzt die App oder die Website. Der Assistent wartet auf den entscheidenden Aufruf, gefiltert nach Quelle, Host, Status oder Text.",
   "loop_3_t": "Lesen",

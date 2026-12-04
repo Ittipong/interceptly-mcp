@@ -437,7 +437,7 @@ footer .coffee img { height: 44px; width: auto; }
       <h2>Toàn bộ vòng lặp debug, dưới dạng tool.</h2>
       <p class="intro">MCP server bao quát mọi bước mà bình thường bạn phải tự bấm, cho mọi nguồn. Trợ lý sẽ nối chúng lại; bạn chỉ cần mô tả kết quả mong muốn.</p>
       <ol class="loop">
-        <li><h3>Kết nối</h3><p>Mở cửa sổ trình duyệt, khởi động service hoặc script của bạn qua proxy, hoặc hướng dẫn cài đặt điện thoại, simulator hay emulator từng bước.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
+        <li><h3>Kết nối</h3><p>Mở cửa sổ trình duyệt, khởi động service của bạn qua proxy, hướng dẫn cài đặt điện thoại, simulator hay emulator từng bước, hoặc chạy script của bạn qua proxy.</p><div class="tools"><code>open_browser</code><code>backend_setup</code><code>run_with_proxy</code><code>set_upstream_proxy</code><code>device_setup</code></div></li>
         <li><h3>Theo dõi</h3><p>Bạn dùng app hoặc website. Trợ lý chờ đúng request quan trọng, lọc theo nguồn, host, status hoặc nội dung.</p><div class="tools"><code>wait_for_request</code><code>list_requests</code><code>list_domains</code></div></li>
         <li><h3>Đọc</h3><p>Header, body đã giải mã và thời gian của mọi request, lệnh curl để gửi lại, và toàn bộ đường đi của một thao tác qua các service.</p><div class="tools"><code>get_request</code><code>get_trace</code></div></li>
         <li><h3>Đổi câu trả lời</h3><p>Biến response thật thành mock, viết một response mới, hoặc làm chậm một endpoint. Backend không hề bị động đến.</p><div class="tools"><code>mock_from_request</code><code>add_mock</code><code>add_delay</code></div></li>
