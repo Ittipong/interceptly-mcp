@@ -308,7 +308,7 @@ async fn rpc(m: Value, hub: &Arc<Hub>) -> Option<Value> {
             json!({
                 "protocolVersion": version,
                 "capabilities": { "tools": { "listChanged": false } },
-                "serverInfo": { "name": SERVER_NAME, "title": "Interceptly", "version": env!("CARGO_PKG_VERSION") },
+                "serverInfo": { "name": SERVER_NAME, "title": "Interceptly", "version": crate::update::INSTALLED },
                 "instructions": tools::INSTRUCTIONS,
             })
         }

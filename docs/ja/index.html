@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">localhost やステージングの Web アプリ、バックエンドサービスとその間の呼び出し、モバイルアプリ、ターミナルのスクリプト。見たいもの、モックしたいもの、壊したいものを Claude Code、Cursor、VS Code に伝えるだけで、プロキシの設定からリクエストの追跡、書き換えまで任せられます。</p>
         <div class="prompt" aria-label="/checkout が 500 を返すようにして、アプリが何を送るか見せて">
           <p><b>あなた ›</b> /checkout が 500 を返すようにして、アプリが何を送るか見せて</p>
-          <p><b>エージェント</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>エージェント</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">macOS / Windows / Linux 版をダウンロード</a>

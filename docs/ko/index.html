@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">localhost나 스테이징의 웹 앱, 백엔드 서비스와 그 사이의 호출, 모바일 앱, 터미널 스크립트. Claude Code, Cursor, VS Code에 보고 싶은 것, 목(mock)으로 바꿀 것, 망가뜨릴 것을 말하세요. 프록시 설정부터 요청 추적과 수정까지 대신 해 줍니다.</p>
         <div class="prompt" aria-label="/checkout이 500을 반환하게 하고 앱이 무엇을 보내는지 보여줘">
           <p><b>나 ›</b> /checkout이 500을 반환하게 하고 앱이 무엇을 보내는지 보여줘</p>
-          <p><b>에이전트</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>에이전트</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">macOS, Windows 또는 Linux용 다운로드</a>

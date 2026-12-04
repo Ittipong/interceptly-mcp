@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">Web app trên localhost hoặc staging, dịch vụ backend và các lời gọi giữa chúng, ứng dụng di động, script trong terminal. Hãy nói với Claude Code, Cursor hoặc VS Code bạn muốn xem, mock hay làm hỏng gì. Nó tự thiết lập proxy, theo dõi request và sửa giúp bạn.</p>
         <div class="prompt" aria-label="cho /checkout trả về 500 và cho tôi xem app gửi gì">
           <p><b>bạn ›</b> cho /checkout trả về 500 và cho tôi xem app gửi gì</p>
-          <p><b>agent</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>agent</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Tải về cho macOS, Windows hoặc Linux</a>

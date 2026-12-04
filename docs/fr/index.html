@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">Applis web en localhost ou en staging, services backend et les appels entre eux, applis mobiles, scripts du terminal. Dites à Claude Code, Cursor ou VS Code ce que vous voulez voir, simuler ou casser. Il configure le proxy, suit la requête et la modifie pour vous.</p>
         <div class="prompt" aria-label="fais renvoyer 500 à /checkout et montre-moi ce que l’appli envoie">
           <p><b>vous ›</b> fais renvoyer 500 à /checkout et montre-moi ce que l’appli envoie</p>
-          <p><b>agent</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>agent</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Télécharger pour macOS, Windows ou Linux</a>

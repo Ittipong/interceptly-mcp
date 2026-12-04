@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">เว็บแอปบน localhost หรือ staging, เซอร์วิส backend และการเรียกกันระหว่างเซอร์วิส, แอปมือถือ, สคริปต์ใน terminal บอก Claude Code, Cursor หรือ VS Code ว่าอยากดู mock หรือทำให้อะไรพัง แล้วมันจะตั้งค่า proxy ตาม request และแก้ให้คุณเอง</p>
         <div class="prompt" aria-label="ทำให้ /checkout ตอบ 500 แล้วบอกว่าแอปส่งอะไรไป">
           <p><b>คุณ ›</b> ทำให้ /checkout ตอบ 500 แล้วบอกว่าแอปส่งอะไรไป</p>
-          <p><b>agent</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>agent</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">ดาวน์โหลดสำหรับ macOS, Windows หรือ Linux</a>

@@ -32,8 +32,8 @@ Without `scheme://` it matches http and https. Examples: `api.example.com/v1/use
 
 /// What the server tells the assistant when it connects.
 pub const INSTRUCTIONS: &str = "Interceptly is an HTTP/HTTPS debugging proxy running on the developer's computer. \
-It shows and changes the traffic of every source the developer works on: phones, simulators and emulators; web pages in a browser it opens (localhost included); \
-local backend services, including the calls they make to each other and to outside APIs; terminal commands and scripts; and deployed sites such as staging.\n\n\
+It shows and changes the traffic of every source the developer works on: web pages in a browser it opens (localhost included); \
+local backend services, including the calls they make to each other and to outside APIs; phones, simulators and emulators; terminal commands and scripts; and deployed sites such as staging.\n\n\
 Set up a source, then look:\n\
 - Web page (local or deployed): open_browser with the URL. Its requests are listed with source \"browser\".\n\
 - Local services: backend_setup with the project folder finds the services, their ports and which settings point at each other, and writes .interceptly.yml. \

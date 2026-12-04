@@ -382,7 +382,7 @@ footer .coffee img { height: 44px; width: auto; }
         <p class="lede">Web apps on localhost or staging, backend services and the calls between them, mobile apps, terminal scripts. Tell Claude Code, Cursor or VS Code what to see, mock or break. It sets up the proxy, follows the request and changes it for you.</p>
         <div class="prompt" aria-label="make /checkout return 500 and show me what the app sends">
           <p><b>you ›</b> make /checkout return 500 and show me what the app sends</p>
-          <p><b>agent</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+          <p><b>agent</b> <code>add_mock</code> /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Download for macOS, Windows or Linux</a>
