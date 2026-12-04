@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
-use proxy_core::{
+use interceptly_core::{
     BreakpointRule, Breakpoints, Decision, MapLocalRule, ProxyEvent, ProxyHandle, ProxyOptions,
     RootCa, Rules, Stage, start_with,
 };
@@ -94,7 +94,7 @@ fn get(url: &str, host: SocketAddr) -> String {
     format!("GET {url} HTTP/1.1\r\nhost: {host}\r\nconnection: close\r\n\r\n")
 }
 
-async fn next_paused(rx: &mut mpsc::UnboundedReceiver<ProxyEvent>) -> proxy_core::Paused {
+async fn next_paused(rx: &mut mpsc::UnboundedReceiver<ProxyEvent>) -> interceptly_core::Paused {
     loop {
         let ev = timeout(Duration::from_secs(5), rx.recv())
             .await
@@ -273,7 +273,7 @@ async fn response_breakpoint_can_change_status_and_body() {
     assert_eq!(&paused.message.body[..], b"GET /me HTTP/1.1");
     let mut edited = paused.message.clone();
     edited.status = 418;
-    edited.body = proxy_core::Bytes::from_static(b"patched body");
+    edited.body = interceptly_core::Bytes::from_static(b"patched body");
     s.breakpoints
         .resolve(paused.pause_id, Decision::Continue(edited));
 
@@ -359,7 +359,7 @@ async fn rules_changed_while_running_apply_to_the_next_request() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn other_devices_cannot_reach_this_computers_localhost() {
-    let Some(lan_ip) = proxy_core::lan_addresses().into_iter().next() else {
+    let Some(lan_ip) = interceptly_core::lan_addresses().into_iter().next() else {
         eprintln!("no network address; skipping");
         return;
     };
@@ -407,11 +407,11 @@ async fn other_devices_cannot_reach_this_computers_localhost() {
     proxy.shutdown().await;
 }
 
-/// Needs the internet and curl: `cargo test -p proxy-core -- --ignored`.
+/// Needs the internet and curl: `cargo test -p interceptly-core -- --ignored`.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore]
 async fn other_devices_still_reach_https_sites_through_a_pinned_tunnel() {
-    let Some(lan_ip) = proxy_core::lan_addresses().into_iter().next() else {
+    let Some(lan_ip) = interceptly_core::lan_addresses().into_iter().next() else {
         return;
     };
     let dir = tempfile::tempdir().unwrap();

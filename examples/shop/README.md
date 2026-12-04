@@ -1,6 +1,6 @@
 # Example shop: four local services
 
-A small shop to try Mobile Debug Proxy on local services. Nothing here is
+A small shop to try Interceptly on local services. Nothing here is
 special to the proxy: the services talk to each other through ordinary URL
 settings, as most projects do.
 

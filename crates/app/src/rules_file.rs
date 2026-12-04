@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use proxy_core::{Header, MapLocalRule, Rules, SharedRules};
+use interceptly_core::{Header, MapLocalRule, Rules, SharedRules};
 
 pub const RULES_FILE: &str = "rules.json";
 
@@ -162,7 +162,7 @@ pub fn text_to_headers(text: &str) -> Result<Vec<Header>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use proxy_core::BreakpointRule;
+    use interceptly_core::BreakpointRule;
 
     fn mock(pattern: &str, file: &Path) -> MapLocalRule {
         MapLocalRule {
@@ -242,7 +242,7 @@ mod tests {
             pattern_for_url("https://a.com/users?page=2"),
             "https://a.com/users?*"
         );
-        assert!(proxy_core::url_matches(
+        assert!(interceptly_core::url_matches(
             &pattern_for_url("https://a.com/users?page=2"),
             "https://a.com/users?page=9&x=1"
         ));

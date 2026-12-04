@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use proxy_core::{
+use interceptly_core::{
     BreakpointRule, Bytes, Decision, Decryption, Header, MapLocalRule, Paused, Rules, Stage,
     decode_content, normalize_host,
 };
@@ -31,12 +31,12 @@ Without `scheme://` it matches http and https. Examples: `api.example.com/v1/use
 `*/v1/users/*`, `https://api.example.com/v1/search?*`. Not a regular expression.";
 
 /// What the server tells the assistant when it connects.
-pub const INSTRUCTIONS: &str = "Mobile Debug Proxy is an HTTP/HTTPS debugging proxy running on the developer's computer. \
+pub const INSTRUCTIONS: &str = "Interceptly is an HTTP/HTTPS debugging proxy running on the developer's computer. \
 It shows and changes the traffic of every source the developer works on: phones, simulators and emulators; web pages in a browser it opens (localhost included); \
 local backend services, including the calls they make to each other and to outside APIs; terminal commands and scripts; and deployed sites such as staging.\n\n\
 Set up a source, then look:\n\
 - Web page (local or deployed): open_browser with the URL. Its requests are listed with source \"browser\".\n\
-- Local services: backend_setup with the project folder finds the services, their ports and which settings point at each other, and writes .proxy.yml. \
+- Local services: backend_setup with the project folder finds the services, their ports and which settings point at each other, and writes .interceptly.yml. \
 Then run_with_proxy for each service (command and cwd; replace_running: true restarts one already running on its port). \
 Settings that point at another local service are pointed at routes for that run only (no file is changed), so calls between services are listed with the caller as source. \
 list_processes shows their output; stop_process ends them.\n\
@@ -283,12 +283,12 @@ pub fn list() -> Value {
         ),
         tool(
             "run_with_proxy",
-            "Runs a command (a local service, a script, curl) with its traffic going through the proxy, without changing any file. Calls to the internet go through the proxy with the command's name as source. Settings (in .env files, .proxy.yml, or env) holding a URL of another service on this computer are pointed at routes for this run, so calls between services are listed with the caller as source. make gets them in MAKEFLAGS so a Makefile that includes .env cannot override them. Runs in the user's login shell; stays running until stop_process or the app quits.",
+            "Runs a command (a local service, a script, curl) with its traffic going through the proxy, without changing any file. Calls to the internet go through the proxy with the command's name as source. Settings (in .env files, .interceptly.yml, or env) holding a URL of another service on this computer are pointed at routes for this run, so calls between services are listed with the caller as source. make gets them in MAKEFLAGS so a Makefile that includes .env cannot override them. Runs in the user's login shell; stays running until stop_process or the app quits.",
             json!({
                 "command": {"type": "string", "description": "e.g. `npm run dev`, `go run .`, `make run`, `curl -s https://api.example.com/health`."},
                 "cwd": {"type": "string", "description": "Absolute path of the folder to run in (the service's folder)."},
-                "name": {"type": "string", "description": "Source name for its requests. Default: the service name in .proxy.yml, else the folder name."},
-                "port": {"type": "integer", "description": "The port this service listens on, if not in .proxy.yml or PORT."},
+                "name": {"type": "string", "description": "Source name for its requests. Default: the service name in .interceptly.yml, else the folder name."},
+                "port": {"type": "integer", "description": "The port this service listens on, if not in .interceptly.yml or PORT."},
                 "env": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Extra settings for this run. URLs of local services here are routed too."},
                 "replace_running": {"type": "boolean", "description": "If something already listens on the service's port, stop it first. Default false."},
                 "print_only": {"type": "boolean", "description": "Don't run; return shell lines that run it with the same settings (for the developer's own terminal)."}
@@ -312,11 +312,11 @@ pub fn list() -> Value {
         ),
         tool(
             "backend_setup",
-            "Reads a project folder (and the folders in it) for local services: each one's port, how to start it, and which settings point at another service, using .env files, package.json, Makefile, source defaults, and what is listening now. Writes the result to .proxy.yml in that folder (no secrets), which run_with_proxy and get_trace use. Keeps an existing different file unless overwrite is true.",
+            "Reads a project folder (and the folders in it) for local services: each one's port, how to start it, and which settings point at another service, using .env files, package.json, Makefile, source defaults, and what is listening now. Writes the result to .interceptly.yml in that folder (no secrets), which run_with_proxy and get_trace use. Keeps an existing different file unless overwrite is true.",
             json!({
                 "path": {"type": "string", "description": "Absolute path of the project or workspace folder."},
                 "write": {"type": "boolean", "description": "Default true. false only returns the proposal."},
-                "overwrite": {"type": "boolean", "description": "Replace an existing .proxy.yml that differs. Default false."}
+                "overwrite": {"type": "boolean", "description": "Replace an existing .interceptly.yml that differs. Default false."}
             }),
             &["path"],
             &edit,
@@ -802,7 +802,7 @@ fn device_setup(hub: &Hub, platform: &str) -> Result<Value, String> {
         "iphone" => {
             let mut v = need_lan("iPhone");
             v.push("Settings › General › VPN & Device Management: install the downloaded profile.".into());
-            v.push("Settings › General › About › Certificate Trust Settings: turn on full trust for Mobile Debug Proxy Root CA.".into());
+            v.push("Settings › General › About › Certificate Trust Settings: turn on full trust for Interceptly Root CA.".into());
             v
         }
         "android_device" => {
@@ -1644,7 +1644,7 @@ mod tests {
             }
         }
     }
-    use proxy_core::{CapturedBody, CapturedRequest, CapturedResponse, Direction};
+    use interceptly_core::{CapturedBody, CapturedRequest, CapturedResponse, Direction};
     use std::time::SystemTime;
 
     fn entry(id: u64, url: &str, status: Option<u16>, body: &str) -> Entry {

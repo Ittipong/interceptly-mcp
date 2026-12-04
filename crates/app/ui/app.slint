@@ -548,7 +548,7 @@ component McpPanel inherits Rectangle {
                 }
             }
             CheckBox {
-                text: "Start when Mobile Debug Proxy opens";
+                text: "Start when Interceptly opens";
                 checked <=> root.autostart;
                 toggled => { root.autostart-toggled(self.checked); }
             }
@@ -878,7 +878,7 @@ component PausedPanel inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
-    title: "Mobile Debug Proxy";
+    title: "Interceptly";
     icon: @image-url("../../../assets/icon-256.png");
     preferred-width: 1440px;
     preferred-height: 780px;

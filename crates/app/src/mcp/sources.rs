@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, UNIX_EPOCH};
 
-use proxy_core::{DelayRule, Upstream, host_matches, normalize_host};
+use interceptly_core::{DelayRule, Upstream, host_matches, normalize_host};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -189,7 +189,7 @@ pub fn system_proxy() -> Option<String> {
 pub async fn open_browser(hub: &Hub, a: OpenBrowserArgs) -> Result<Value, String> {
     let launcher = hub.launcher()?;
     let browser = chrome::find().ok_or(
-        "No Chrome, Chromium, Edge or Brave was found. Install Chrome, or set MOBILE_DEBUG_PROXY_BROWSER to a Chromium-based browser's executable and restart the app.",
+        "No Chrome, Chromium, Edge or Brave was found. Install Chrome, or set INTERCEPTLY_BROWSER to a Chromium-based browser's executable and restart the app.",
     )?;
     let port = launcher.browser_port().await?;
     let spki = launcher.ca().spki_sha256().map_err(|e| e.to_string())?;
@@ -641,13 +641,13 @@ pub fn backend_setup(hub: &Hub, a: SetupArgs) -> Result<Value, String> {
         .collect();
     let note = match (&existing, written) {
         (Some(_), false) if existing.as_deref() != Some(yaml.as_str()) => {
-            "A different .proxy.yml is already there and was kept. Compare it with proposed_file; pass overwrite: true to replace it."
+            "A different .interceptly.yml is already there and was kept. Compare it with proposed_file; pass overwrite: true to replace it."
         }
         (_, true) => {
-            "Wrote .proxy.yml. Review it (ports, commands, calls) and commit it if the team should share it."
+            "Wrote .interceptly.yml. Review it (ports, commands, calls) and commit it if the team should share it."
         }
         _ if !write => "Not written (write: false).",
-        _ => ".proxy.yml is already up to date.",
+        _ => ".interceptly.yml is already up to date.",
     };
     Ok(json!({
         "file": path.display().to_string(),
@@ -782,7 +782,7 @@ pub async fn trust_certificate(hub: &Hub, a: TrustArgs) -> Result<Value, String>
                 vec![format!("certutil -user -addstore Root \"{}\"", ca.display())]
             } else {
                 vec![
-                    format!("sudo cp '{}' /usr/local/share/ca-certificates/mobile-debug-proxy.crt", ca.display()),
+                    format!("sudo cp '{}' /usr/local/share/ca-certificates/interceptly.crt", ca.display()),
                     "sudo update-ca-certificates".to_owned(),
                 ]
             },
@@ -1106,7 +1106,7 @@ async fn diagnose_target(
 }
 
 fn rule_mentions(pattern: &str, host: &str, url: &str) -> bool {
-    proxy_core::url_matches(pattern, url) || pattern.to_ascii_lowercase().contains(host)
+    interceptly_core::url_matches(pattern, url) || pattern.to_ascii_lowercase().contains(host)
 }
 
 fn node_version() -> Option<String> {

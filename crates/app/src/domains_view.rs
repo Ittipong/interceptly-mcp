@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use proxy_core::{Decryption, SharedDecryption};
+use interceptly_core::{Decryption, SharedDecryption};
 use serde_json::Value;
 use slint::{Model, VecModel};
 

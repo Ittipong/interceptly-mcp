@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use proxy_core::{Listener, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
+use interceptly_core::{Listener, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
 use tokio::sync::mpsc;
 
 pub use process::{Process, Routed, State};
@@ -69,7 +69,7 @@ impl Launcher {
     }
 
     async fn listen(&self, config: Listener) -> Result<ProxyHandle, String> {
-        proxy_core::start_listener(
+        interceptly_core::start_listener(
             SocketAddr::new(Ipv4Addr::LOCALHOST.into(), 0),
             &self.ca,
             self.events.clone(),

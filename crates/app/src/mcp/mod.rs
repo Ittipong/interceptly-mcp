@@ -31,7 +31,7 @@ use crate::hub::Hub;
 
 pub const DEFAULT_PORT: u16 = 8900;
 const PATH: &str = "/mcp";
-const SERVER_NAME: &str = "mobile-debug-proxy";
+const SERVER_NAME: &str = "interceptly";
 const MAX_REQUEST: usize = 4 * 1024 * 1024;
 const SETTINGS_FILE: &str = "mcp.json";
 const TOKEN_FILE: &str = "mcp-token";
@@ -247,7 +247,7 @@ async fn handle(req: Request<Incoming>, addr: SocketAddr, hub: &Arc<Hub>, token:
     {
         return text(
             StatusCode::UNAUTHORIZED,
-            "Missing or wrong access key. Copy the configuration again from Mobile Debug Proxy › MCP.",
+            "Missing or wrong access key. Copy the configuration again from Interceptly › MCP.",
         );
     }
     if req.method() != Method::POST {
@@ -308,7 +308,7 @@ async fn rpc(m: Value, hub: &Arc<Hub>) -> Option<Value> {
             json!({
                 "protocolVersion": version,
                 "capabilities": { "tools": { "listChanged": false } },
-                "serverInfo": { "name": SERVER_NAME, "title": "Mobile Debug Proxy", "version": env!("CARGO_PKG_VERSION") },
+                "serverInfo": { "name": SERVER_NAME, "title": "Interceptly", "version": env!("CARGO_PKG_VERSION") },
                 "instructions": tools::INSTRUCTIONS,
             })
         }
@@ -349,7 +349,7 @@ pub fn client_config(client: i32, url: &str, token: Option<&str>) -> (String, St
     };
     match client {
         1 => (
-            "Cursor: add this to ~/.cursor/mcp.json (all projects) or .cursor/mcp.json in a project. If the file already has \"mcpServers\", add just the \"mobile-debug-proxy\" entry.".into(),
+            "Cursor: add this to ~/.cursor/mcp.json (all projects) or .cursor/mcp.json in a project. If the file already has \"mcpServers\", add just the \"interceptly\" entry.".into(),
             pretty(json!({ "mcpServers": { SERVER_NAME: entry(json!({ "url": url })) } })),
         ),
         2 => (
@@ -432,7 +432,7 @@ mod tests {
         assert!(client_config(0, "u", Some("k")).1.contains("Bearer k"));
         assert_eq!(
             client_config(0, "u", None).1,
-            "claude mcp add --scope user --transport http mobile-debug-proxy u"
+            "claude mcp add --scope user --transport http interceptly u"
         );
     }
 
@@ -457,7 +457,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn an_assistant_can_connect_and_mock_a_response() {
         use crate::hub::UiCommand;
-        use proxy_core::{ProxyOptions, RootCa};
+        use interceptly_core::{ProxyOptions, RootCa};
 
         let dir = tempfile::tempdir().unwrap();
         let options = ProxyOptions::default();
@@ -544,7 +544,7 @@ mod tests {
         // A request through the proxy now gets the mock.
         let ca = RootCa::load_or_create(dir.path()).unwrap();
         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
-        let proxy = proxy_core::start_with("127.0.0.1:0".parse().unwrap(), &ca, tx, options)
+        let proxy = interceptly_core::start_with("127.0.0.1:0".parse().unwrap(), &ca, tx, options)
             .await
             .unwrap();
         let mut c = tokio::net::TcpStream::connect(proxy.addr()).await.unwrap();

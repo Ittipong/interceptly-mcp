@@ -337,7 +337,7 @@ impl CaptureHandler {
         });
         text_response(
             StatusCode::BAD_GATEWAY,
-            &format!("Mobile Debug Proxy breakpoint: {why}."),
+            &format!("Interceptly breakpoint: {why}."),
         )
     }
 
@@ -408,7 +408,7 @@ impl CaptureHandler {
                 });
                 Err(text_response(
                     StatusCode::BAD_GATEWAY,
-                    "Aborted at a breakpoint in Mobile Debug Proxy.",
+                    "Aborted at a breakpoint in Interceptly.",
                 ))
             }
         }
@@ -430,7 +430,7 @@ impl CaptureHandler {
                 Err(e) => {
                     return Err(text_response(
                         StatusCode::BAD_GATEWAY,
-                        &format!("Mobile Debug Proxy could not decode the response: {e}"),
+                        &format!("Interceptly could not decode the response: {e}"),
                     ));
                 }
             }
@@ -467,7 +467,7 @@ impl CaptureHandler {
                 });
                 return Err(text_response(
                     StatusCode::BAD_GATEWAY,
-                    "Response dropped at a breakpoint in Mobile Debug Proxy.",
+                    "Response dropped at a breakpoint in Interceptly.",
                 ));
             }
         };
@@ -730,7 +730,7 @@ impl HttpHandler for CaptureHandler {
 fn forbidden_local() -> RequestOrResponse {
     text_response(
         StatusCode::FORBIDDEN,
-        "Mobile Debug Proxy does not forward other devices' requests to this computer's localhost.",
+        "Interceptly does not forward other devices' requests to this computer's localhost.",
     )
     .into()
 }
@@ -797,13 +797,13 @@ async fn map_local_response(rule: &MapLocalRule) -> Response<Body> {
             .status(StatusCode::from_u16(rule.status).unwrap_or(StatusCode::OK))
             .header(CONTENT_TYPE, content_type_for(&rule.file))
             .header(CONTENT_LENGTH, data.len())
-            .header("x-mobile-debug-proxy", "map-local")
+            .header("x-interceptly", "map-local")
             .body(Body::from(data))
             .expect("map local response parts are valid"),
         Err(e) => text_response(
             StatusCode::BAD_GATEWAY,
             &format!(
-                "Mobile Debug Proxy Map Local could not read {}: {e}",
+                "Interceptly Map Local could not read {}: {e}",
                 rule.file.display()
             ),
         ),

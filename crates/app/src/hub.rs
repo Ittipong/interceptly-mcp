@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use proxy_core::{
+use interceptly_core::{
     Breakpoints, Decryption, Paused, ProxyEvent, Rules, SharedDecryption, SharedRules,
     SharedUpstream,
 };
@@ -214,7 +214,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 mod tests {
     use std::time::SystemTime;
 
-    use proxy_core::CapturedRequest;
+    use interceptly_core::CapturedRequest;
 
     use super::*;
 

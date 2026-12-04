@@ -4,7 +4,7 @@
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use proxy_core::{
+use interceptly_core::{
     DelayRule, Listener, ProxyEvent, ProxyOptions, RootCa, Rules, Upstream, start_listener,
     start_with,
 };
@@ -54,7 +54,7 @@ async fn send(addr: std::net::SocketAddr, request: &str) -> String {
 
 async fn request_event(
     rx: &mut mpsc::UnboundedReceiver<ProxyEvent>,
-) -> proxy_core::CapturedRequest {
+) -> interceptly_core::CapturedRequest {
     loop {
         let event = timeout(Duration::from_secs(5), rx.recv())
             .await
@@ -68,7 +68,7 @@ async fn request_event(
 
 async fn response_event(
     rx: &mut mpsc::UnboundedReceiver<ProxyEvent>,
-) -> proxy_core::CapturedResponse {
+) -> interceptly_core::CapturedResponse {
     loop {
         let event = timeout(Duration::from_secs(5), rx.recv())
             .await

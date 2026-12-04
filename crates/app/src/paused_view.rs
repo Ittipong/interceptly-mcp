@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use proxy_core::{Breakpoints, Bytes, Decision, EditableMessage, Paused, ProxyEvent, Stage};
+use interceptly_core::{Breakpoints, Bytes, Decision, EditableMessage, Paused, ProxyEvent, Stage};
 use slint::ComponentHandle;
 
 use crate::AppWindow;

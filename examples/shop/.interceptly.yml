@@ -1,4 +1,4 @@
-# Services in this folder, for Mobile Debug Proxy (run_with_proxy, get_trace).
+# Services in this folder, for Interceptly (run_with_proxy, get_trace).
 # Written by backend_setup; safe to edit and commit (no secrets).
 version: 1
 services:

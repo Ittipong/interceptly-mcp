@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, SystemTime};
 
-use proxy_core::Header;
+use interceptly_core::Header;
 
 use crate::store::{Entry, Outcome};
 
@@ -274,7 +274,7 @@ fn push_subtree(
 mod tests {
     use std::net::SocketAddr;
 
-    use proxy_core::{CapturedRequest, CapturedResponse};
+    use interceptly_core::{CapturedRequest, CapturedResponse};
 
     use super::*;
 

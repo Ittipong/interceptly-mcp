@@ -1,5 +1,5 @@
 [package]
-name = "proxy-core"
+name = "interceptly-core"
 description = "MITM HTTP/HTTPS proxy engine: root CA management and captured-traffic events"
 version.workspace = true
 edition.workspace = true

@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use proxy_core::{Breakpoints, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
+use interceptly_core::{Breakpoints, ProxyEvent, ProxyHandle, ProxyOptions, RootCa};
 use slint::{ComponentHandle, FilterModel, Model, ModelRc, Timer, TimerMode, VecModel};
 use tokio::sync::mpsc;
 
@@ -35,7 +35,7 @@ use store::{Change, Store, row_matches};
 
 slint::include_modules!();
 
-/// Override with the MOBILE_DEBUG_PROXY_LISTEN environment variable. Loopback only by default,
+/// Override with the INTERCEPTLY_LISTEN environment variable. Loopback only by default,
 /// so the proxy is not open to the whole network until the user turns that on.
 const DEFAULT_LISTEN: &str = "127.0.0.1:8899";
 /// New events are applied to the UI in batches, at most this often.
@@ -92,7 +92,7 @@ impl ProxyControl {
     fn start(&mut self, addr: SocketAddr) -> Result<SocketAddr, String> {
         let handle = self
             .runtime
-            .block_on(proxy_core::start_with(
+            .block_on(interceptly_core::start_with(
                 addr,
                 &self.ca,
                 self.events.clone(),
@@ -132,17 +132,17 @@ fn main() -> Result<()> {
         )
         .init();
 
-    let listen: SocketAddr = std::env::var("MOBILE_DEBUG_PROXY_LISTEN")
+    let listen: SocketAddr = std::env::var("INTERCEPTLY_LISTEN")
         .unwrap_or_else(|_| DEFAULT_LISTEN.to_owned())
         .parse()
-        .context("MOBILE_DEBUG_PROXY_LISTEN must look like 127.0.0.1:8899")?;
-    // MOBILE_DEBUG_PROXY_DATA_DIR runs a second copy (tests, demos) without touching
+        .context("INTERCEPTLY_LISTEN must look like 127.0.0.1:8899")?;
+    // INTERCEPTLY_DATA_DIR runs a second copy (tests, demos) without touching
     // the certificate, rules and settings of the one in daily use.
-    let data_dir = match std::env::var_os("MOBILE_DEBUG_PROXY_DATA_DIR") {
+    let data_dir = match std::env::var_os("INTERCEPTLY_DATA_DIR") {
         Some(dir) => std::path::PathBuf::from(dir),
         None => dirs::data_dir()
             .context("could not find the user's application data folder")?
-            .join("mobile-debug-proxy"),
+            .join("interceptly"),
     };
     let ca = Arc::new(RootCa::load_or_create(&data_dir)?);
     let ca_path = ca.cert_path().to_path_buf();
@@ -243,7 +243,7 @@ fn main() -> Result<()> {
 
 /// Updates everything in the UI that depends on where the proxy listens.
 fn show_address(ui: &AppWindow, control: &ProxyControl, hub: &Hub) {
-    let lan_ips = proxy_core::lan_addresses();
+    let lan_ips = interceptly_core::lan_addresses();
     hub.set_status(ProxyStatus {
         listen: control.addr(),
         lan_ips: lan_ips.clone(),
@@ -273,7 +273,7 @@ fn show_address(ui: &AppWindow, control: &ProxyControl, hub: &Hub) {
             }
             ui.set_cert_url(url.into());
         }
-        None => ui.set_cert_url(format!("http://{}/", proxy_core::CERT_HOST).into()),
+        None => ui.set_cert_url(format!("http://{}/", interceptly_core::CERT_HOST).into()),
     }
 }
 
@@ -656,13 +656,13 @@ fn wire_traffic(
         let domains = domains.clone();
         let domains_changed = domains_changed.clone();
         let ui = ui.as_weak();
-        move |f: &dyn Fn(&mut Vec<String>, &mut proxy_core::Decryption) -> String| match domains
-            .edit(|p, d| Ok(serde_json::Value::String(f(p, d))))
-        {
-            Ok(v) => domains_changed(v.as_str().unwrap_or_default()),
-            Err(e) => {
-                if let Some(ui) = ui.upgrade() {
-                    ui.set_domain_message(e.into());
+        move |f: &dyn Fn(&mut Vec<String>, &mut interceptly_core::Decryption) -> String| {
+            match domains.edit(|p, d| Ok(serde_json::Value::String(f(p, d)))) {
+                Ok(v) => domains_changed(v.as_str().unwrap_or_default()),
+                Err(e) => {
+                    if let Some(ui) = ui.upgrade() {
+                        ui.set_domain_message(e.into());
+                    }
                 }
             }
         }

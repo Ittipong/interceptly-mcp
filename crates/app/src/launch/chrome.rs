@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 
 /// Set to a browser executable to use it instead of the ones looked for.
-pub const BROWSER_ENV: &str = "MOBILE_DEBUG_PROXY_BROWSER";
+pub const BROWSER_ENV: &str = "INTERCEPTLY_BROWSER";
 
 /// A Chromium-based browser on this computer: Chrome first, then others.
 pub fn find() -> Option<PathBuf> {

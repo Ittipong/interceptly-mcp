@@ -1,5 +1,5 @@
 //! Renders the app's window to an image without a screen, from a scene file:
-//! `cargo run -p mobile-debug-proxy --example screenshot -- scene.json out.ppm`
+//! `cargo run -p interceptly --example screenshot -- scene.json out.ppm`
 //!
 //! The scene holds the request list and detail panel as the app would show them
 //! (`site/screenshot/scene.py` makes one from a running copy of the app over MCP),
@@ -112,7 +112,7 @@ fn main() {
     ui.set_rows(ModelRc::new(VecModel::from(rows)));
     ui.set_total_count(total);
     ui.set_listen_address(scene.listen.into());
-    ui.set_ca_path("~/Library/Application Support/mobile-debug-proxy/root-ca.pem".into());
+    ui.set_ca_path("~/Library/Application Support/interceptly/root-ca.pem".into());
     ui.set_selected_index(scene.selected);
     ui.set_sidebar_visible(scene.sidebar);
     let d = scene.detail;

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use hudsucker::rustls::pki_types::ServerName;
 use hudsucker::rustls::{ClientConfig, ClientConnection, RootCertStore};
-use proxy_core::{Decryption, ProxyEvent, ProxyOptions, RootCa, TUNNEL_NOTE, start_with};
+use interceptly_core::{Decryption, ProxyEvent, ProxyOptions, RootCa, TUNNEL_NOTE, start_with};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;

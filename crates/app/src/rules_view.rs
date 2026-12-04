@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use proxy_core::{BreakpointRule, MapLocalRule, Rules, SharedRules};
+use interceptly_core::{BreakpointRule, MapLocalRule, Rules, SharedRules};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::store::ResponseCopy;

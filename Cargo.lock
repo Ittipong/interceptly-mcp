@@ -2803,6 +2803,61 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "36eee07d8e02bd95bf52b2e642cf13d33701b94c6e4b04fbf1d1fb07e9cb19e7"
 
 [[package]]
+name = "interceptly"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "arboard",
+ "dirs",
+ "flate2",
+ "getrandom 0.3.4",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "interceptly-core",
+ "libc",
+ "qrcode",
+ "regex",
+ "rfd",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "slint",
+ "slint-build",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "winresource",
+]
+
+[[package]]
+name = "interceptly-core"
+version = "0.3.0"
+dependencies = [
+ "aws-lc-rs",
+ "brotli 8.0.4",
+ "bytes",
+ "flate2",
+ "http-body",
+ "http-body-util",
+ "hudsucker",
+ "hyper-rustls",
+ "hyper-util",
+ "if-addrs",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+ "tokio-rustls",
+ "tower-service",
+ "tracing",
+ "zstd 0.13.6",
+]
+
+[[package]]
 name = "io-lifetimes"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3206,35 +3261,6 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "mobile-debug-proxy"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "arboard",
- "dirs",
- "flate2",
- "getrandom 0.3.4",
- "http-body-util",
- "hyper",
- "hyper-util",
- "libc",
- "proxy-core",
- "qrcode",
- "regex",
- "rfd",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "slint",
- "slint-build",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "winresource",
 ]
 
 [[package]]
@@ -4179,32 +4205,6 @@ name = "profiling"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
-
-[[package]]
-name = "proxy-core"
-version = "0.2.0"
-dependencies = [
- "aws-lc-rs",
- "brotli 8.0.4",
- "bytes",
- "flate2",
- "http-body",
- "http-body-util",
- "hudsucker",
- "hyper-rustls",
- "hyper-util",
- "if-addrs",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "time",
- "tokio",
- "tokio-rustls",
- "tower-service",
- "tracing",
- "zstd 0.13.6",
-]
 
 [[package]]
 name = "pulldown-cmark"

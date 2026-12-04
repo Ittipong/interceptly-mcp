@@ -1,4 +1,4 @@
-//! `.proxy.yml`: which services a project folder has, the port each listens on,
+//! `.interceptly.yml`: which services a project folder has, the port each listens on,
 //! how to start it, and which of its settings point at another service. Found by
 //! reading the project (and what is running now), written so a person can review
 //! and commit it. It holds no secrets: only names, ports, commands and local URLs.
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::launch::env::{local_links, local_origin, read_dotenv};
 use crate::launch::ports;
 
-pub const FILE_NAME: &str = ".proxy.yml";
+pub const FILE_NAME: &str = ".interceptly.yml";
 
 const SKIP_DIRS: [&str; 14] = [
     "node_modules",
@@ -52,7 +52,7 @@ pub struct ProjectFile {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Service {
-    /// Relative to the folder holding `.proxy.yml`.
+    /// Relative to the folder holding `.interceptly.yml`.
     pub dir: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub port: Option<u16>,
@@ -114,7 +114,7 @@ impl ProjectFile {
     pub fn to_yaml(&self) -> String {
         let body = serde_yaml_ng::to_string(self).unwrap_or_default();
         format!(
-            "# Services in this folder, for Mobile Debug Proxy (run_with_proxy, get_trace).\n\
+            "# Services in this folder, for Interceptly (run_with_proxy, get_trace).\n\
              # Written by backend_setup; safe to edit and commit (no secrets).\n{body}"
         )
     }
@@ -138,7 +138,7 @@ fn canonical(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-/// The nearest `.proxy.yml` at or above `dir`.
+/// The nearest `.interceptly.yml` at or above `dir`.
 pub fn find(dir: &Path) -> Option<(PathBuf, ProjectFile)> {
     let mut at = Some(dir);
     while let Some(d) = at {

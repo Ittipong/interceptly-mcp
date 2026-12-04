@@ -1,6 +1,6 @@
 [package]
-name = "mobile-debug-proxy"
-description = "HTTP/HTTPS debugging proxy for phones, browsers, local services and scripts, driven by AI assistants over MCP, for macOS, Windows and Linux"
+name = "interceptly"
+description = "HTTP/HTTPS debugging proxy for web apps, backend services, mobile apps and terminal scripts, driven by AI agents over MCP, for macOS, Windows and Linux"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
-proxy-core = { workspace = true }
+interceptly-core = { workspace = true }
 slint = { workspace = true }
 tokio = { workspace = true, features = ["process", "io-util"] }
 tracing = { workspace = true }
@@ -43,21 +43,21 @@ tempfile = "3"
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
 
-# Installers, from crates/app: `cargo build --release -p mobile-debug-proxy`,
+# Installers, from crates/app: `cargo build --release -p interceptly`,
 # then `cargo packager --release` (macOS: .app and .dmg; Windows: .exe setup and .msi; Linux: .deb and .AppImage).
 [package.metadata.packager]
-product-name = "Mobile Debug Proxy"
-identifier = "io.github.ittipong.mobile-debug-proxy"
+product-name = "Interceptly"
+identifier = "io.github.ittipong.interceptly"
 description = "HTTP/HTTPS debugging proxy for every source, driven by AI over MCP"
-homepage = "https://ittipong.github.io/mobile-debug-proxy/"
-authors = ["The Mobile Debug Proxy contributors"]
-publisher = "Mobile Debug Proxy"
-copyright = "Copyright (c) 2026 The Mobile Debug Proxy contributors"
+homepage = "https://ittipong.github.io/interceptly-mcp/"
+authors = ["The Interceptly contributors"]
+publisher = "Interceptly"
+copyright = "Copyright (c) 2026 The Interceptly contributors"
 category = "DeveloperTool"
 license-file = "../../LICENSE-MIT"
 out-dir = "../../target/installers"
 icons = ["../../assets/icon.icns", "../../assets/icon.ico", "../../assets/icon-256.png"]
-binaries = [{ path = "mobile-debug-proxy", main = true }]
+binaries = [{ path = "interceptly", main = true }]
 
 [package.metadata.packager.macos]
 minimum-system-version = "11.0"

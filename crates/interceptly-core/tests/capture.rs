@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use proxy_core::{ProxyEvent, RootCa, start};
+use interceptly_core::{ProxyEvent, RootCa, start};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
@@ -144,8 +144,7 @@ async fn events_until_response_body(
     let mut seen = Vec::new();
     loop {
         let ev = next(rx).await;
-        let done =
-            matches!(&ev, ProxyEvent::Body(b) if b.direction == proxy_core::Direction::Response);
+        let done = matches!(&ev, ProxyEvent::Body(b) if b.direction == interceptly_core::Direction::Response);
         seen.push(ev);
         if done {
             return seen;
@@ -155,7 +154,7 @@ async fn events_until_response_body(
 
 #[tokio::test(flavor = "multi_thread")]
 async fn captures_request_and_response_bodies() {
-    use proxy_core::Direction;
+    use interceptly_core::Direction;
     let dir = tempfile::tempdir().unwrap();
     let ca = RootCa::load_or_create(dir.path()).unwrap();
     let (tx, mut rx) = mpsc::unbounded_channel();
@@ -212,12 +211,12 @@ async fn serves_certificate_page_directly_without_listing_it() {
 
     for (request, expect) in [
         ("GET /ca.pem HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "-----BEGIN CERTIFICATE-----"),
-        ("GET / HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "Mobile Debug Proxy root certificate"),
+        ("GET / HTTP/1.1\r\nhost: phone\r\nconnection: close\r\n\r\n".to_owned(), "Interceptly root certificate"),
         (
             format!("GET http://{}/ca.pem HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n", proxy.addr()),
             "-----BEGIN CERTIFICATE-----",
         ),
-        ("GET http://cert.debugproxy/ HTTP/1.1\r\nhost: cert.debugproxy\r\nconnection: close\r\n\r\n".to_owned(), "Mobile Debug Proxy root certificate"),
+        ("GET http://cert.debugproxy/ HTTP/1.1\r\nhost: cert.debugproxy\r\nconnection: close\r\n\r\n".to_owned(), "Interceptly root certificate"),
     ] {
         let mut client = TcpStream::connect(proxy.addr()).await.unwrap();
         client.write_all(request.as_bytes()).await.unwrap();
@@ -260,7 +259,7 @@ async fn shutdown_frees_the_port_even_with_an_idle_connection_open() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn request_ids_continue_across_a_restart() {
-    use proxy_core::{ProxyOptions, start_with};
+    use interceptly_core::{ProxyOptions, start_with};
     let dir = tempfile::tempdir().unwrap();
     let ca = RootCa::load_or_create(dir.path()).unwrap();
     let (tx, mut rx) = mpsc::unbounded_channel();

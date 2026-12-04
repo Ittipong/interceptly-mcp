@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::time::Duration;
 
-use proxy_core::{
+use interceptly_core::{
     CapturedBody, CapturedRequest, CapturedResponse, Direction, Header, ProxyEvent, TUNNEL_NOTE,
     decode_content,
 };
@@ -417,7 +417,7 @@ pub fn format_size(bytes: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use proxy_core::Bytes;
+    use interceptly_core::Bytes;
     use std::io::Write;
     use std::time::SystemTime;
 
@@ -604,11 +604,11 @@ mod tests {
     fn pause_shows_in_the_row_until_resumed() {
         let mut store = Store::default();
         store.apply(request(1, "GET", "h", "/a"));
-        let paused = proxy_core::Paused {
+        let paused = interceptly_core::Paused {
             pause_id: 3,
             id: 1,
-            stage: proxy_core::Stage::Request,
-            message: proxy_core::EditableMessage {
+            stage: interceptly_core::Stage::Request,
+            message: interceptly_core::EditableMessage {
                 method: "GET".into(),
                 url: "https://h/a".into(),
                 status: 0,

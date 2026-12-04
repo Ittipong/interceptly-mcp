@@ -1,11 +1,11 @@
-//! Proxy engine for Mobile Debug Proxy: a MITM HTTP/HTTPS proxy that reports every
+//! Proxy engine for Interceptly: a MITM HTTP/HTTPS proxy that reports every
 //! request and response it forwards, plus the root CA it signs with.
 //!
 //! ```no_run
 //! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
-//! let ca = proxy_core::RootCa::load_or_create("ca-dir".as_ref())?;
+//! let ca = interceptly_core::RootCa::load_or_create("ca-dir".as_ref())?;
 //! let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
-//! let proxy = proxy_core::start("127.0.0.1:8899".parse()?, &ca, tx).await?;
+//! let proxy = interceptly_core::start("127.0.0.1:8899".parse()?, &ca, tx).await?;
 //! while let Some(event) = rx.recv().await {
 //!     println!("{event:?}");
 //! }

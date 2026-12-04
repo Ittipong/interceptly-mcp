@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, RwLock};
 
-use proxy_core::{Decryption, host_matches, normalize_host};
+use interceptly_core::{Decryption, host_matches, normalize_host};
 use serde::{Deserialize, Serialize};
 
 use crate::DomainRow;
