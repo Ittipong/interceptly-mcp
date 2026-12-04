@@ -69,7 +69,7 @@ gh repo view "$NEW" --json description,homepageUrl,repositoryTopics
 ```bash
 git fetch origin
 git merge-base --is-ancestor origin/main "origin/$BRANCH" && echo "fast-forward OK"
-git push origin "origin/$BRANCH:refs/heads/main"      # refused unless it is a fast-forward
+git push origin "origin/${BRANCH}:refs/heads/main"    # refused unless it is a fast-forward (braces: zsh reads $BRANCH:r as a modifier)
 
 gh run list -R "$NEW" --branch main --limit 3          # CI: macOS, Linux, Windows must pass
 gh run watch -R "$NEW" "$(gh run list -R "$NEW" --branch main --workflow CI --limit 1 --json databaseId -q '.[0].databaseId')"
