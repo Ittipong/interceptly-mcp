@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<div class="head"><b>Mobile Debug Proxy</b><span>See and change traffic from every source. Ask your AI.</span></div>
+<div class="head"><b>Interceptly</b><span>Your AI agent inspects and manipulates API traffic over MCP. Zero clicks.</span></div>
 <div class="term">
   <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; claude</div>
   <div class="body" id="body"></div>
@@ -45,7 +45,7 @@
 <script>
 const prompt = "Set up the backend in shop, start every service through the proxy, place an order for B-2 with curl, and tell me which service is at fault.";
 const steps = [
-  [2600, "backend_setup", "4 services, ports and calls → .proxy.yml"],
+  [2600, "backend_setup", "4 services, ports and calls → .interceptly.yml"],
   [3300, "run_with_proxy", "inventory · go run ."],
   [3900, "run_with_proxy", "orders · make run   INVENTORY_URL → route"],
   [4500, "run_with_proxy", "api-gateway · npm run dev   ORDERS_URL → route"],

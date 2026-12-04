@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{attr:title}}</title>
 <meta name="description" content="{{attr:description}}">
-<meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
+<meta name="keywords" content="interceptly, proxyman alternative, mcp server, ai agent, ai debugging, claude code, cursor, http debugging proxy, https proxy, api mocking, localhost proxy, microservices debugging, ios network debugging, android network debugging, mitm proxy, map local, breakpoint, charles alternative, rust">
 <link rel="canonical" href="{{canonical}}">
 {{hreflang}}
 <script>
@@ -14,7 +14,7 @@
 (function () {
   var langs = {zh: "zh-CN", ja: "ja", ko: "ko", es: "es", pt: "pt-BR", de: "de", fr: "fr", vi: "vi", id: "id", ms: "id"};
   var here = "{{lang}}", saved = null;
-  try { saved = localStorage.getItem("mdp-lang"); } catch (e) {}
+  try { saved = localStorage.getItem("interceptly-lang"); } catch (e) {}
   if (here !== "en" || /[?&]lang=en\b/.test(location.search) || /bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
   var want = saved;
   if (!want) {
@@ -32,17 +32,17 @@
 </script>
 <meta name="theme-color" content="#14123A">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Mobile Debug Proxy">
+<meta property="og:site_name" content="Interceptly">
 <meta property="og:locale" content="{{og_locale}}">
 <meta property="og:title" content="{{attr:og_title}}">
 <meta property="og:description" content="{{attr:og_description}}">
 <meta property="og:url" content="{{canonical}}">
-<meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An AI assistant asks Mobile Debug Proxy over MCP to mock checkout with a 500, shown in the live traffic list">
-<meta name="twitter:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:image:alt" content="An AI agent inspects and manipulates API traffic in Interceptly over MCP: web, backend, mobile and terminal sources">
+<meta name="twitter:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{base}}icon.svg" type="image/svg+xml">
 <link rel="icon" href="{{base}}favicon-32.png" sizes="32x32" type="image/png">
@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600{{extra_fonts}}&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"{{lang}}","description":{{json:description}},"url":"{{canonical}}","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Interceptly","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"{{lang}}","description":{{json:description}},"url":"{{canonical}}","downloadUrl":"https://github.com/Ittipong/interceptly-mcp/releases/latest","image":"https://ittipong.github.io/interceptly-mcp/icon-512.png","screenshot":"https://ittipong.github.io/interceptly-mcp/screenshot.jpg","license":"https://github.com/Ittipong/interceptly-mcp#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">{{faq_jsonld}}</script>
 <style>
@@ -153,6 +153,12 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 @media (max-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
 .lede { font-size: clamp(1.08rem, 2.2vw, 1.25rem); color: var(--soft); max-width: var(--measure); margin: 1.4rem 0 2rem; }
 .fine { margin-top: 1.2rem; color: var(--soft); font-size: .95rem; }
+.eyebrow { margin: 0 0 .9rem; font-weight: 600; font-size: clamp(.95rem, 1.8vw, 1.05rem); color: var(--soft); max-width: var(--measure); }
+.prompt { margin: -0.6rem 0 1.8rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86rem; line-height: 1.55; max-width: var(--measure); overflow-wrap: anywhere; }
+.prompt p { margin: 0; }
+.prompt b { color: var(--soft); font-weight: 600; margin-right: .3rem; }
+.prompt code { font: inherit; color: inherit; background: none; padding: 0; }
+.prompt .ok { color: #4ADE80; }
 
 /* Demo: chat → MCP → proxy → phone */
 .demo { position: relative; display: grid; gap: 0; }
@@ -340,14 +346,14 @@ footer .coffee img { height: 44px; width: auto; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="{{home}}"><img src="{{base}}icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
+    <a class="brand" href="{{home}}"><img src="{{base}}icon.svg" alt="" width="34" height="34">Interceptly</a>
     <nav aria-label="Main">
       <a href="#sources">{{nav_sources}}</a>
       <a href="#loop">{{nav_ai}}</a>
       <a href="#roles">{{nav_roles}}</a>
       <a href="#setup">{{nav_setup}}</a>
       <a href="#download">{{nav_download}}</a>
-      <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+      <a class="gh" href="https://github.com/Ittipong/interceptly-mcp">GitHub</a>
       <details class="lang">
         <summary aria-label="{{attr:lang_label}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{{lang_short}}</summary>
         <ul>{{lang_menu}}</ul>
@@ -360,11 +366,16 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
+        <p class="eyebrow">{{hero_eyebrow}}</p>
         <h1>{{hero_title}}</h1>
         <p class="lede">{{hero_lede}}</p>
+        <div class="prompt" aria-label="{{attr:hero_prompt}}">
+          <p><b>{{hero_you}} ›</b> {{hero_prompt}}</p>
+          <p><b>{{hero_agent}}</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+        </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">{{hero_cta}}</a>
-          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">{{hero_cta2}}</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/interceptly-mcp">{{hero_cta2}}</a>
         </div>
         <p class="fine">{{hero_fine}}</p>
       </div>
@@ -398,9 +409,9 @@ footer .coffee img { height: 44px; width: auto; }
       <ul class="sources">
         <li><h3>{{src_web_t}}</h3><p>{{src_web_d}}</p><div class="tools"><code>open_browser</code></div></li>
         <li><h3>{{src_be_t}}</h3><p>{{src_be_d}}</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>{{src_mob_t}}</h3><p>{{src_mob_d}}</p><div class="tools"><code>device_setup</code></div></li>
         <li><h3>{{src_term_t}}</h3><p>{{src_term_d}}</p><div class="tools"><code>run_with_proxy</code></div></li>
         <li><h3>{{src_stage_t}}</h3><p>{{src_stage_d}}</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
-        <li><h3>{{src_mob_t}}</h3><p>{{src_mob_d}}</p><div class="tools"><code>device_setup</code></div></li>
       </ul>
       <p class="secret-note">{{src_secrets}}</p>
       <figure class="clip">
@@ -486,15 +497,15 @@ footer .coffee img { height: 44px; width: auto; }
         <button role="tab" id="c-cu" aria-controls="cp-cu" aria-selected="false" tabindex="-1">Cursor</button>
         <button role="tab" id="c-vs" aria-controls="cp-vs" aria-selected="false" tabindex="-1">VS Code</button>
       </div>
-      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">{{copy}}</button><pre>claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp</pre></div></div>
+      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">{{copy}}</button><pre>claude mcp add --scope user --transport http interceptly http://127.0.0.1:8900/mcp</pre></div></div>
       <div role="tabpanel" id="cp-cu" aria-labelledby="c-cu" hidden><div class="code"><button class="copy" type="button">{{copy}}</button><pre>{
   "mcpServers": {
-    "mobile-debug-proxy": { "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <div role="tabpanel" id="cp-vs" aria-labelledby="c-vs" hidden><div class="code"><button class="copy" type="button">{{copy}}</button><pre>{
   "servers": {
-    "mobile-debug-proxy": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <p class="connect-note">{{connect_note}}</p>
@@ -513,7 +524,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>{{f_private_t}}</dt><dd>{{f_private_d}}</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
-        <img src="{{base}}screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
+        <img src="{{base}}screenshot.jpg" width="1362" height="836" loading="lazy" alt="Interceptly">
       </figure>
     </div>
   </section>
@@ -535,7 +546,7 @@ footer .coffee img { height: 44px; width: auto; }
           <li><strong>{{s_ios_1_t}}</strong><p>{{s_ios_1_d}}</p>
             <div class="code"><button class="copy" type="button">{{copy}}</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
           <li><strong>{{s_ios_2_t}}</strong><p>{{s_ios_2_d}}</p>
-            <div class="code"><button class="copy" type="button">{{copy}}</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
+            <div class="code"><button class="copy" type="button">{{copy}}</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/interceptly/root-ca.pem"</pre></div></li>
           <li><strong>{{s_ios_3_t}}</strong><p>{{s_ios_3_d}}</p></li>
         </ol>
         <aside class="note">
@@ -620,15 +631,15 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
       <p class="intro">{{dl_intro}}</p>
       <div class="dl">
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">{{dl_mac}}</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">{{dl_win}}</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">{{dl_linux}}</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">{{dl_mac}}</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">{{dl_win}}</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">{{dl_linux}}</a>
         </div>
         <div>
           <h3>{{dl_source}}</h3>
           <p>{{dl_source_d}}</p>
-          <div class="code"><button class="copy" type="button">{{copy}}</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git
-cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+          <div class="code"><button class="copy" type="button">{{copy}}</button><pre>git clone https://github.com/Ittipong/interceptly-mcp.git
+cd interceptly-mcp &amp;&amp; cargo run --release -p interceptly</pre></div>
         </div>
       </div>
     </div>
@@ -652,10 +663,10 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="{{home}}"><img src="{{base}}icon.svg" alt="" width="28" height="28">Mobile Debug Proxy</a>
+    <a class="brand" href="{{home}}"><img src="{{base}}icon.svg" alt="" width="28" height="28">Interceptly</a>
     <span>{{footer_license}}</span>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy">{{footer_source}}</a>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">{{footer_issue}}</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp">{{footer_source}}</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp/issues">{{footer_issue}}</a>
     <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="{{attr:footer_coffee}}" width="174" height="48" loading="lazy"></a>
   </div>
 </footer>
@@ -666,7 +677,7 @@ const T = JSON.parse(document.getElementById('i18n').textContent);
 
 // Remember a language picked from the menu, so the English page doesn't switch it back.
 document.querySelectorAll('.lang a[hreflang]').forEach(a => a.addEventListener('click', () => {
-  try { localStorage.setItem('mdp-lang', a.getAttribute('hreflang')); } catch (e) {}
+  try { localStorage.setItem('interceptly-lang', a.getAttribute('hreflang')); } catch (e) {}
 }));
 
 // Tabs (ARIA tabs pattern; arrow keys move within each tab list).

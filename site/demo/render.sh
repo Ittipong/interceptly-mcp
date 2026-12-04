@@ -1,7 +1,7 @@
 #!/bin/sh
 # Renders site/demo/clip.html to docs/demo.mp4 and docs/demo.gif, frame by frame
 # with headless Chrome. Needs the app frames app0.png..app5.png in FRAMES (made with
-# `cargo run -p mobile-debug-proxy --example screenshot` from site/demo/scene*.json).
+# `cargo run -p interceptly --example screenshot` from site/demo/scene*.json).
 # Usage: FRAMES=/path/to/frames sh site/demo/render.sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +18,7 @@ while [ $t -le 16000 ]; do
     --window-size=1600,900 --screenshot="$f" "file://$work/clip.html?t=$t" >/dev/null 2>&1 &
   i=$((i + 1))
   t=$((t + 1000 / fps))
-  [ $((i % 8)) -eq 0 ] && wait
+  [ $((i % ${PAR:-8})) -eq 0 ] && wait
 done
 wait
 ffmpeg -y -loglevel error -framerate $fps -i "$work/f%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 23 \

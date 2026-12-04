@@ -113,6 +113,7 @@ fn main() {
     ui.set_total_count(total);
     ui.set_listen_address(scene.listen.into());
     ui.set_ca_path("~/Library/Application Support/interceptly/root-ca.pem".into());
+    ui.set_app_version(env!("INTERCEPTLY_VERSION").into());
     ui.set_selected_index(scene.selected);
     ui.set_sidebar_visible(scene.sidebar);
     let d = scene.detail;

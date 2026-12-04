@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy: 모든 소스의 트래픽을 보고 바꾸는, MCP로 AI가 다루는 프록시</title>
-<meta name="description" content="MCP 서버를 내장한 무료 오픈 소스 HTTP/HTTPS 디버깅 프록시. 휴대폰, 웹 페이지, 로컬 백엔드 서비스, 스크립트, 스테이징을 하나의 목록에서 봅니다. Claude Code, Cursor, VS Code에 요청하면 설정부터 서비스 간 요청 추적, API 모킹, 응답 지연까지 대신해 줍니다. macOS, Windows, Linux 네이티브 앱입니다.">
-<meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
-<link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/ko/">
-<link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
-<link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/">
-<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
-<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
-<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/">
-<link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/">
-<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
-<link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/">
-<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
-<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
-<link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/">
-<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/mobile-debug-proxy/">
+<title>Interceptly: MCP 지원 오픈소스 Proxyman 대안</title>
+<meta name="description" content="AI 에이전트가 MCP로 웹, 백엔드, 모바일, 스크립트의 API 트래픽을 검사하고 조작합니다. 클릭 없이. macOS, Windows, Linux에서 무료.">
+<meta name="keywords" content="interceptly, proxyman alternative, mcp server, ai agent, ai debugging, claude code, cursor, http debugging proxy, https proxy, api mocking, localhost proxy, microservices debugging, ios network debugging, android network debugging, mitm proxy, map local, breakpoint, charles alternative, rust">
+<link rel="canonical" href="https://ittipong.github.io/interceptly-mcp/ko/">
+<link rel="alternate" hreflang="en" href="https://ittipong.github.io/interceptly-mcp/">
+<link rel="alternate" hreflang="th" href="https://ittipong.github.io/interceptly-mcp/th/">
+<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/interceptly-mcp/zh-CN/">
+<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/interceptly-mcp/ja/">
+<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/interceptly-mcp/ko/">
+<link rel="alternate" hreflang="es" href="https://ittipong.github.io/interceptly-mcp/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/interceptly-mcp/pt-BR/">
+<link rel="alternate" hreflang="de" href="https://ittipong.github.io/interceptly-mcp/de/">
+<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/interceptly-mcp/fr/">
+<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/interceptly-mcp/vi/">
+<link rel="alternate" hreflang="id" href="https://ittipong.github.io/interceptly-mcp/id/">
+<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/interceptly-mcp/">
 <script>
 // First visit to the English page: open the visitor's language if we have it (or a close one).
 // Thai visitors stay on English by default. A language picked from the menu is remembered.
 (function () {
   var langs = {zh: "zh-CN", ja: "ja", ko: "ko", es: "es", pt: "pt-BR", de: "de", fr: "fr", vi: "vi", id: "id", ms: "id"};
   var here = "ko", saved = null;
-  try { saved = localStorage.getItem("mdp-lang"); } catch (e) {}
+  try { saved = localStorage.getItem("interceptly-lang"); } catch (e) {}
   if (here !== "en" || /[?&]lang=en\b/.test(location.search) || /bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
   var want = saved;
   if (!want) {
@@ -43,17 +43,17 @@
 </script>
 <meta name="theme-color" content="#14123A">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Mobile Debug Proxy">
+<meta property="og:site_name" content="Interceptly">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Mobile Debug Proxy: 모든 소스의 트래픽을 보고 바꾸세요. AI에게 맡기면 됩니다.">
-<meta property="og:description" content="휴대폰, 브라우저, 로컬 서비스, 스크립트를 하나로 다루는 오픈 소스 프록시. AI 어시스턴트가 MCP로 설정하고 조작합니다.">
-<meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/ko/">
-<meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:title" content="AI 에이전트가 API 트래픽을 검사하고 조작합니다. 클릭 없이">
+<meta property="og:description" content="웹, 백엔드, 모바일을 위한 오픈소스 Proxyman 대안. AI 에이전트가 MCP로 직접 다룹니다.">
+<meta property="og:url" content="https://ittipong.github.io/interceptly-mcp/ko/">
+<meta property="og:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An AI assistant asks Mobile Debug Proxy over MCP to mock checkout with a 500, shown in the live traffic list">
-<meta name="twitter:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:image:alt" content="An AI agent inspects and manipulates API traffic in Interceptly over MCP: web, backend, mobile and terminal sources">
+<meta name="twitter:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"ko","description":"MCP 서버를 내장한 무료 오픈 소스 HTTP/HTTPS 디버깅 프록시. 휴대폰, 웹 페이지, 로컬 백엔드 서비스, 스크립트, 스테이징을 하나의 목록에서 봅니다. Claude Code, Cursor, VS Code에 요청하면 설정부터 서비스 간 요청 추적, API 모킹, 응답 지연까지 대신해 줍니다. macOS, Windows, Linux 네이티브 앱입니다.","url":"https://ittipong.github.io/mobile-debug-proxy/ko/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Interceptly","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"ko","description":"AI 에이전트가 MCP로 웹, 백엔드, 모바일, 스크립트의 API 트래픽을 검사하고 조작합니다. 클릭 없이. macOS, Windows, Linux에서 무료.","url":"https://ittipong.github.io/interceptly-mcp/ko/","downloadUrl":"https://github.com/Ittipong/interceptly-mcp/releases/latest","image":"https://ittipong.github.io/interceptly-mcp/icon-512.png","screenshot":"https://ittipong.github.io/interceptly-mcp/screenshot.jpg","license":"https://github.com/Ittipong/interceptly-mcp#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ko", "mainEntity": [{"@type": "Question", "name": "무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. MIT 또는 Apache-2.0 라이선스의 오픈 소스이며, 계정도 유료 요금제도 없습니다."}}, {"@type": "Question", "name": "어떤 AI 어시스턴트와 함께 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "HTTP 기반 MCP를 지원하는 어시스턴트라면 모두 가능합니다. Claude Code, Cursor, VS Code(Copilot 에이전트 모드), Claude Desktop은 앱에 바로 쓸 수 있는 설정이 준비되어 있습니다."}}, {"@type": "Question", "name": "내 트래픽이 컴퓨터 밖으로 나가나요?", "acceptedAnswer": {"@type": "Answer", "text": "앱은 어디에도 아무것도 보내지 않습니다. AI 어시스턴트는 프록시에 요청한 내용만 읽으며, 토큰, 쿠키, 비밀번호, 개인 정보는 플레이스홀더로 바뀝니다. 읽은 내용은 해당 어시스턴트의 모델 제공업체로 전송됩니다."}}, {"@type": "Question", "name": "Flutter 앱의 트래픽이 보이지 않는 이유는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "Dart의 HttpClient는 기기의 프록시 설정을 무시합니다. Flutter 탭에 나온 대로 디버그 빌드에서 HttpOverrides.global을 설정하세요."}}, {"@type": "Question", "name": "Chrome은 되는데 Android 앱에서는 HTTPS가 실패하는 이유는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "Android 7부터 앱은 직접 허용하지 않는 한 사용자가 설치한 인증서를 무시합니다. Android 에뮬레이터 탭의 네트워크 보안 구성을 추가하세요."}}, {"@type": "Question", "name": "인증서 고정(pinning)을 사용하는 앱도 읽을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 인증서를 고정한 앱은 예상하지 않은 인증서를 모두 거부합니다. 해당 도메인을 복호화 대상에서 제외하면 앱은 정상적으로 동작합니다."}}, {"@type": "Question", "name": "휴대폰에 인증서를 설치해도 안전한가요?", "acceptedAnswer": {"@type": "Answer", "text": "인증서는 각 컴퓨터마다 고유하며, 개인 키는 그 컴퓨터 밖으로 나가지 않습니다. 더 이상 테스트하지 않는 기기에서는 인증서를 삭제하세요."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ko", "mainEntity": [{"@type": "Question", "name": "무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. MIT 또는 Apache-2.0 라이선스의 오픈 소스이며, 계정도 유료 요금제도 없습니다."}}, {"@type": "Question", "name": "어떤 AI 어시스턴트와 함께 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "HTTP 기반 MCP를 지원하는 어시스턴트라면 모두 가능합니다. Claude Code, Cursor, VS Code(Copilot 에이전트 모드), Claude Desktop은 앱에 바로 쓸 수 있는 설정이 준비되어 있습니다."}}, {"@type": "Question", "name": "내 트래픽이 컴퓨터 밖으로 나가나요?", "acceptedAnswer": {"@type": "Answer", "text": "앱은 하루 한 번 GitHub에서 새 버전을 확인하는 것 외에는 아무것도 보내지 않으며, 이 확인은 상태 표시줄에서 끌 수 있습니다. AI 어시스턴트는 프록시에 요청한 내용만 읽으며, 토큰, 쿠키, 비밀번호, 개인 정보는 플레이스홀더로 바뀝니다. 읽은 내용은 해당 어시스턴트의 모델 제공업체로 전송됩니다."}}, {"@type": "Question", "name": "Flutter 앱의 트래픽이 보이지 않는 이유는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "Dart의 HttpClient는 기기의 프록시 설정을 무시합니다. Flutter 탭에 나온 대로 디버그 빌드에서 HttpOverrides.global을 설정하세요."}}, {"@type": "Question", "name": "Chrome은 되는데 Android 앱에서는 HTTPS가 실패하는 이유는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "Android 7부터 앱은 직접 허용하지 않는 한 사용자가 설치한 인증서를 무시합니다. Android 에뮬레이터 탭의 네트워크 보안 구성을 추가하세요."}}, {"@type": "Question", "name": "인증서 고정(pinning)을 사용하는 앱도 읽을 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 인증서를 고정한 앱은 예상하지 않은 인증서를 모두 거부합니다. 해당 도메인을 복호화 대상에서 제외하면 앱은 정상적으로 동작합니다."}}, {"@type": "Question", "name": "휴대폰에 인증서를 설치해도 안전한가요?", "acceptedAnswer": {"@type": "Answer", "text": "인증서는 각 컴퓨터마다 고유하며, 개인 키는 그 컴퓨터 밖으로 나가지 않습니다. 더 이상 테스트하지 않는 기기에서는 인증서를 삭제하세요."}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -164,6 +164,12 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 @media (max-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
 .lede { font-size: clamp(1.08rem, 2.2vw, 1.25rem); color: var(--soft); max-width: var(--measure); margin: 1.4rem 0 2rem; }
 .fine { margin-top: 1.2rem; color: var(--soft); font-size: .95rem; }
+.eyebrow { margin: 0 0 .9rem; font-weight: 600; font-size: clamp(.95rem, 1.8vw, 1.05rem); color: var(--soft); max-width: var(--measure); }
+.prompt { margin: -0.6rem 0 1.8rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86rem; line-height: 1.55; max-width: var(--measure); overflow-wrap: anywhere; }
+.prompt p { margin: 0; }
+.prompt b { color: var(--soft); font-weight: 600; margin-right: .3rem; }
+.prompt code { font: inherit; color: inherit; background: none; padding: 0; }
+.prompt .ok { color: #4ADE80; }
 
 /* Demo: chat → MCP → proxy → phone */
 .demo { position: relative; display: grid; gap: 0; }
@@ -351,14 +357,14 @@ footer .coffee img { height: 44px; width: auto; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Interceptly</a>
     <nav aria-label="Main">
       <a href="#sources">모든 소스</a>
       <a href="#loop">AI 루프</a>
       <a href="#roles">개발, QA, 보안</a>
       <a href="#setup">기기 설정</a>
       <a href="#download">다운로드</a>
-      <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+      <a class="gh" href="https://github.com/Ittipong/interceptly-mcp">GitHub</a>
       <details class="lang">
         <summary aria-label="언어"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>KO</summary>
         <ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../th/" hreflang="th" lang="th">ไทย</a></li><li><a href="../zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko" aria-current="page">한국어</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../vi/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a></li></ul>
@@ -371,13 +377,18 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1><span class="hl">모든 소스</span>의 트래픽을 보고 바꾸세요. <span class="hl">AI</span>에게 맡기면 됩니다.</h1>
-        <p class="lede">Mobile Debug Proxy는 MCP 서버를 내장한 무료 HTTPS 디버깅 프록시입니다. 휴대폰, localhost나 스테이징의 웹 페이지, 로컬 백엔드 서비스와 그 사이의 호출, 터미널 스크립트까지. 보고 싶은 것, 깨뜨려 보고 싶은 것을 Claude Code, Cursor, VS Code에 말하면 소스를 설정하고, 요청을 추적하고, 응답을 바꿉니다.</p>
+        <p class="eyebrow">AI 에이전트가 직접 다루는 오픈소스 Proxyman 대안.</p>
+        <h1><span class="hl">AI 에이전트</span>가 MCP로 API 트래픽을 검사하고 조작합니다. <span class="hl">클릭 없이.</span></h1>
+        <p class="lede">localhost나 스테이징의 웹 앱, 백엔드 서비스와 그 사이의 호출, 모바일 앱, 터미널 스크립트. Claude Code, Cursor, VS Code에 보고 싶은 것, 목(mock)으로 바꿀 것, 망가뜨릴 것을 말하세요. 프록시 설정부터 요청 추적과 수정까지 대신 해 줍니다.</p>
+        <div class="prompt" aria-label="/checkout이 500을 반환하게 하고 앱이 무엇을 보내는지 보여줘">
+          <p><b>나 ›</b> /checkout이 500을 반환하게 하고 앱이 무엇을 보내는지 보여줘</p>
+          <p><b>에이전트</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+        </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">macOS, Windows 또는 Linux용 다운로드</a>
-          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub에서 소스 보기</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/interceptly-mcp">GitHub에서 소스 보기</a>
         </div>
-        <p class="fine">오픈 소스. Rust로 만든 네이티브 앱. 계정이 필요 없고, 민감한 정보는 AI에게 숨겨집니다.</p>
+        <p class="fine">한 번만 설치하면 나머지는 모두 프롬프트입니다. 무료 오픈소스.</p>
       </div>
 
       <figure class="demo" aria-label="예시: AI 어시스턴트가 프록시를 제어하는 모습" style="margin:0">
@@ -392,7 +403,7 @@ footer .coffee img { height: 44px; width: auto; }
         </div>
         <div class="proxy-row">
           <div class="pane">
-            <header aria-hidden="true"><i></i><i></i><i></i><b>Mobile Debug Proxy</b></header>
+            <header aria-hidden="true"><i></i><i></i><i></i><b>Interceptly</b></header>
             <div class="traffic" id="traffic"></div>
           </div>
           <div class="device" aria-hidden="true"><div class="scr" id="screen"></div></div>
@@ -409,9 +420,9 @@ footer .coffee img { height: 44px; width: auto; }
       <ul class="sources">
         <li><h3>웹 페이지</h3><p>전용 브라우저 창이 localhost를 포함한 모든 트래픽을 프록시로 보냅니다. HTTPS는 아무것도 설치하지 않아도 동작하고, 로그인 상태는 다음에도 유지됩니다.</p><div class="tools"><code>open_browser</code></div></li>
         <li><h3>로컬 서비스</h3><p>서비스와 서비스 간 호출 관계를 찾아낸 뒤, 각각을 프록시를 통해 실행합니다. 서비스 간 호출과 외부 API 호출은 호출한 쪽의 이름과 함께 표시됩니다.</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>휴대폰과 시뮬레이터</h3><p>iPhone, Android, iOS 시뮬레이터, Android 에뮬레이터, Flutter도 이전처럼 지원합니다.</p><div class="tools"><code>device_setup</code></div></li>
         <li><h3>터미널과 스크립트</h3><p>curl, 테스트, 어떤 스크립트든 Node, Python, curl, OpenSSL 기반 도구용 프록시와 인증서를 설정한 상태로 실행합니다.</p><div class="tools"><code>run_with_proxy</code></div></li>
         <li><h3>스테이징과 PPE</h3><p>배포된 사이트를 디버그 브라우저에서 엽니다. VPN 뒤에 있다면 프록시의 트래픽을 회사 프록시로 이어서 보냅니다.</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
-        <li><h3>휴대폰과 시뮬레이터</h3><p>iPhone, Android, iOS 시뮬레이터, Android 에뮬레이터, Flutter도 이전처럼 지원합니다.</p><div class="tools"><code>device_setup</code></div></li>
       </ul>
       <p class="secret-note"><b>민감한 정보는 내 손에.</b> 토큰, 쿠키, 비밀번호, 이메일 주소, 카드 번호는 플레이스홀더로 AI에 전달되고, 창에서는 여전히 모든 내용이 보입니다.</p>
       <figure class="clip">
@@ -497,15 +508,15 @@ footer .coffee img { height: 44px; width: auto; }
         <button role="tab" id="c-cu" aria-controls="cp-cu" aria-selected="false" tabindex="-1">Cursor</button>
         <button role="tab" id="c-vs" aria-controls="cp-vs" aria-selected="false" tabindex="-1">VS Code</button>
       </div>
-      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">복사</button><pre>claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp</pre></div></div>
+      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">복사</button><pre>claude mcp add --scope user --transport http interceptly http://127.0.0.1:8900/mcp</pre></div></div>
       <div role="tabpanel" id="cp-cu" aria-labelledby="c-cu" hidden><div class="code"><button class="copy" type="button">복사</button><pre>{
   "mcpServers": {
-    "mobile-debug-proxy": { "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <div role="tabpanel" id="cp-vs" aria-labelledby="c-vs" hidden><div class="code"><button class="copy" type="button">복사</button><pre>{
   "servers": {
-    "mobile-debug-proxy": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <p class="connect-note">키는 필요 없습니다. 서버는 이 컴퓨터에서만 수신하며 웹 페이지의 접근은 거부합니다. 이 컴퓨터를 다른 사람도 사용한다면 패널에서 액세스 키를 켜세요.</p>
@@ -524,7 +535,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>기본적으로 비공개</dt><dd>트래픽, 규칙, 키는 모두 내 컴퓨터에만 남고, 민감한 정보는 플레이스홀더로만 AI에 전달됩니다. 네트워크의 다른 기기는 절대 localhost에 접근할 수 없습니다.</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
-        <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
+        <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Interceptly">
       </figure>
     </div>
   </section>
@@ -546,7 +557,7 @@ footer .coffee img { height: 44px; width: auto; }
           <li><strong>Mac이 프록시를 사용하도록 설정</strong><p>시뮬레이터는 Mac의 네트워크 설정을 사용합니다. 시스템 설정 › 네트워크 › Wi-Fi › 세부사항 › 프록시에서 웹 프록시(HTTP)와 보안 웹 프록시(HTTPS)를 켜고, 서버는 <code>127.0.0.1</code>, 포트는 <code>8899</code>로 설정하세요. 또는 다음을 실행하세요.</p>
             <div class="code"><button class="copy" type="button">복사</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
           <li><strong>인증서 설치</strong><p>시뮬레이터를 부팅한 뒤 앱에서 Device setup을 열고 Install certificate in running simulators를 누르세요. 또는 다음을 실행하세요.</p>
-            <div class="code"><button class="copy" type="button">복사</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
+            <div class="code"><button class="copy" type="button">복사</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/interceptly/root-ca.pem"</pre></div></li>
           <li><strong>Safari에서 HTTPS 사이트 열기</strong><p>요청 목록에 나타납니다.</p></li>
         </ol>
         <aside class="note">
@@ -582,8 +593,8 @@ footer .coffee img { height: 44px; width: auto; }
           <li><strong>네트워크 모드 켜기</strong><p>앱에서 Device setup을 열고 Let devices on this network use the proxy를 체크하세요. 표시되는 서버와 포트를 메모해 두세요.</p></li>
           <li><strong>프록시 설정</strong><p>같은 Wi-Fi에 연결된 iPhone에서: 설정 › Wi-Fi › ⓘ › 프록시 구성 › 수동. 서버와 포트를 입력하세요.</p></li>
           <li><strong>인증서 다운로드</strong><p>카메라로 Device setup의 QR 코드를 스캔하거나 Safari에서 <code>http://&lt;server&gt;:8899/</code>를 연 뒤 허용을 탭하세요.</p></li>
-          <li><strong>프로파일 설치</strong><p>설정 › 일반 › VPN 및 기기 관리 › Mobile Debug Proxy Root CA › 설치.</p></li>
-          <li><strong>신뢰하기</strong><p>설정 › 일반 › 정보 › 인증서 신뢰 설정 › Mobile Debug Proxy Root CA를 켜세요. 놓치기 쉬운 단계입니다.</p></li>
+          <li><strong>프로파일 설치</strong><p>설정 › 일반 › VPN 및 기기 관리 › Interceptly Root CA › 설치.</p></li>
+          <li><strong>신뢰하기</strong><p>설정 › 일반 › 정보 › 인증서 신뢰 설정 › Interceptly Root CA를 켜세요. 놓치기 쉬운 단계입니다.</p></li>
         </ol>
         <aside class="note"><h3>연결이 안 되나요?</h3><p>휴대폰과 컴퓨터가 같은 Wi-Fi에 연결되어 있는지 확인하고, macOS가 물으면 들어오는 연결을 허용하세요. 사무실이나 카페 네트워크는 기기 간 통신을 막는 경우가 많으니 휴대폰 핫스팟을 사용해 보세요. 작업이 끝나면 휴대폰의 프록시를 끄세요.</p></aside>
       </div>
@@ -631,15 +642,15 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
       <p class="intro">각 릴리스에 macOS(Apple 실리콘 및 Intel), Windows, Linux용 설치 파일이 첨부되어 있습니다. 아직 개발자 인증서로 서명되지 않았으므로, macOS에서는 앱을 한 번 연 뒤 시스템 설정 › 개인정보 보호 및 보안 › 그래도 열기를 선택하고, Windows에서는 추가 정보 › 실행을 선택하세요. Linux에서는 .deb를 설치하거나 AppImage에 실행 권한을 준 뒤 실행하세요.</p>
       <div class="dl">
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux (.deb, .AppImage)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">macOS (.dmg)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">Windows (.exe)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">Linux (.deb, .AppImage)</a>
         </div>
         <div>
           <h3>또는 소스에서 빌드</h3>
           <p>Rust 1.97 이상이 필요합니다. 프록시는 <code>127.0.0.1:8899</code>에서 시작됩니다.</p>
-          <div class="code"><button class="copy" type="button">복사</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git
-cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+          <div class="code"><button class="copy" type="button">복사</button><pre>git clone https://github.com/Ittipong/interceptly-mcp.git
+cd interceptly-mcp &amp;&amp; cargo run --release -p interceptly</pre></div>
         </div>
       </div>
     </div>
@@ -651,7 +662,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>무료인가요?</summary><p>네. MIT 또는 Apache-2.0 라이선스의 오픈 소스이며, 계정도 유료 요금제도 없습니다.</p></details>
         <details><summary>어떤 AI 어시스턴트와 함께 쓸 수 있나요?</summary><p>HTTP 기반 MCP를 지원하는 어시스턴트라면 모두 가능합니다. Claude Code, Cursor, VS Code(Copilot 에이전트 모드), Claude Desktop은 앱에 바로 쓸 수 있는 설정이 준비되어 있습니다.</p></details>
-        <details><summary>내 트래픽이 컴퓨터 밖으로 나가나요?</summary><p>앱은 어디에도 아무것도 보내지 않습니다. AI 어시스턴트는 프록시에 요청한 내용만 읽으며, 토큰, 쿠키, 비밀번호, 개인 정보는 플레이스홀더로 바뀝니다. 읽은 내용은 해당 어시스턴트의 모델 제공업체로 전송됩니다.</p></details>
+        <details><summary>내 트래픽이 컴퓨터 밖으로 나가나요?</summary><p>앱은 하루 한 번 GitHub에서 새 버전을 확인하는 것 외에는 아무것도 보내지 않으며, 이 확인은 상태 표시줄에서 끌 수 있습니다. AI 어시스턴트는 프록시에 요청한 내용만 읽으며, 토큰, 쿠키, 비밀번호, 개인 정보는 플레이스홀더로 바뀝니다. 읽은 내용은 해당 어시스턴트의 모델 제공업체로 전송됩니다.</p></details>
         <details><summary>Flutter 앱의 트래픽이 보이지 않는 이유는 무엇인가요?</summary><p>Dart의 HttpClient는 기기의 프록시 설정을 무시합니다. Flutter 탭에 나온 대로 디버그 빌드에서 <code>HttpOverrides.global</code>을 설정하세요.</p></details>
         <details><summary>Chrome은 되는데 Android 앱에서는 HTTPS가 실패하는 이유는 무엇인가요?</summary><p>Android 7부터 앱은 직접 허용하지 않는 한 사용자가 설치한 인증서를 무시합니다. Android 에뮬레이터 탭의 네트워크 보안 구성을 추가하세요.</p></details>
         <details><summary>인증서 고정(pinning)을 사용하는 앱도 읽을 수 있나요?</summary><p>아니요. 인증서를 고정한 앱은 예상하지 않은 인증서를 모두 거부합니다. 해당 도메인을 복호화 대상에서 제외하면 앱은 정상적으로 동작합니다.</p></details>
@@ -663,10 +674,10 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Mobile Debug Proxy</a>
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Interceptly</a>
     <span>MIT 또는 Apache-2.0 라이선스의 오픈 소스.</span>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy">GitHub에서 소스 보기</a>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">문제 신고</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp">GitHub에서 소스 보기</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp/issues">문제 신고</a>
     <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="커피 한 잔 사 주기" width="174" height="48" loading="lazy"></a>
   </div>
 </footer>
@@ -677,7 +688,7 @@ const T = JSON.parse(document.getElementById('i18n').textContent);
 
 // Remember a language picked from the menu, so the English page doesn't switch it back.
 document.querySelectorAll('.lang a[hreflang]').forEach(a => a.addEventListener('click', () => {
-  try { localStorage.setItem('mdp-lang', a.getAttribute('hreflang')); } catch (e) {}
+  try { localStorage.setItem('interceptly-lang', a.getAttribute('hreflang')); } catch (e) {}
 }));
 
 // Tabs (ARIA tabs pattern; arrow keys move within each tab list).

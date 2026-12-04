@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ittipong.github.io/mobile-debug-proxy/sitemap.xml
+Sitemap: https://ittipong.github.io/interceptly-mcp/sitemap.xml

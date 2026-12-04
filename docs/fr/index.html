@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mobile Debug Proxy : voir et modifier le trafic de toutes les sources, piloté par l’IA via MCP</title>
-<meta name="description" content="Proxy de débogage HTTP/HTTPS gratuit et open source, avec serveur MCP intégré. Téléphones, pages web, services backend locaux, scripts et staging dans une seule liste. Demandez à Claude Code, Cursor ou VS Code de tout configurer, de suivre les requêtes d’un service à l’autre, de simuler des API et de les ralentir. Natif pour macOS, Windows et Linux.">
-<meta name="keywords" content="mobile debug proxy, mcp server, ai debugging, claude code, cursor, http debugging proxy, https proxy, ios network debugging, android network debugging, flutter network inspector, mitm proxy, map local, breakpoint, charles alternative, rust">
-<link rel="canonical" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
-<link rel="alternate" hreflang="en" href="https://ittipong.github.io/mobile-debug-proxy/">
-<link rel="alternate" hreflang="th" href="https://ittipong.github.io/mobile-debug-proxy/th/">
-<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/mobile-debug-proxy/zh-CN/">
-<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/mobile-debug-proxy/ja/">
-<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/mobile-debug-proxy/ko/">
-<link rel="alternate" hreflang="es" href="https://ittipong.github.io/mobile-debug-proxy/es/">
-<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/mobile-debug-proxy/pt-BR/">
-<link rel="alternate" hreflang="de" href="https://ittipong.github.io/mobile-debug-proxy/de/">
-<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/mobile-debug-proxy/fr/">
-<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/mobile-debug-proxy/vi/">
-<link rel="alternate" hreflang="id" href="https://ittipong.github.io/mobile-debug-proxy/id/">
-<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/mobile-debug-proxy/">
+<title>Interceptly : alternative open source à Proxyman avec MCP</title>
+<meta name="description" content="Votre agent IA inspecte et manipule le trafic API du web, du backend, du mobile et des scripts via MCP. Zéro clic. Gratuit sur macOS, Windows, Linux.">
+<meta name="keywords" content="interceptly, proxyman alternative, mcp server, ai agent, ai debugging, claude code, cursor, http debugging proxy, https proxy, api mocking, localhost proxy, microservices debugging, ios network debugging, android network debugging, mitm proxy, map local, breakpoint, charles alternative, rust">
+<link rel="canonical" href="https://ittipong.github.io/interceptly-mcp/fr/">
+<link rel="alternate" hreflang="en" href="https://ittipong.github.io/interceptly-mcp/">
+<link rel="alternate" hreflang="th" href="https://ittipong.github.io/interceptly-mcp/th/">
+<link rel="alternate" hreflang="zh-CN" href="https://ittipong.github.io/interceptly-mcp/zh-CN/">
+<link rel="alternate" hreflang="ja" href="https://ittipong.github.io/interceptly-mcp/ja/">
+<link rel="alternate" hreflang="ko" href="https://ittipong.github.io/interceptly-mcp/ko/">
+<link rel="alternate" hreflang="es" href="https://ittipong.github.io/interceptly-mcp/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://ittipong.github.io/interceptly-mcp/pt-BR/">
+<link rel="alternate" hreflang="de" href="https://ittipong.github.io/interceptly-mcp/de/">
+<link rel="alternate" hreflang="fr" href="https://ittipong.github.io/interceptly-mcp/fr/">
+<link rel="alternate" hreflang="vi" href="https://ittipong.github.io/interceptly-mcp/vi/">
+<link rel="alternate" hreflang="id" href="https://ittipong.github.io/interceptly-mcp/id/">
+<link rel="alternate" hreflang="x-default" href="https://ittipong.github.io/interceptly-mcp/">
 <script>
 // First visit to the English page: open the visitor's language if we have it (or a close one).
 // Thai visitors stay on English by default. A language picked from the menu is remembered.
 (function () {
   var langs = {zh: "zh-CN", ja: "ja", ko: "ko", es: "es", pt: "pt-BR", de: "de", fr: "fr", vi: "vi", id: "id", ms: "id"};
   var here = "fr", saved = null;
-  try { saved = localStorage.getItem("mdp-lang"); } catch (e) {}
+  try { saved = localStorage.getItem("interceptly-lang"); } catch (e) {}
   if (here !== "en" || /[?&]lang=en\b/.test(location.search) || /bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
   var want = saved;
   if (!want) {
@@ -43,17 +43,17 @@
 </script>
 <meta name="theme-color" content="#14123A">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Mobile Debug Proxy">
+<meta property="og:site_name" content="Interceptly">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Mobile Debug Proxy : voyez et modifiez le trafic de toutes les sources. Demandez à votre IA.">
-<meta property="og:description" content="Un seul proxy open source pour téléphones, navigateurs, services locaux et scripts, que votre assistant IA configure et pilote via MCP.">
-<meta property="og:url" content="https://ittipong.github.io/mobile-debug-proxy/fr/">
-<meta property="og:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:title" content="Un agent IA inspecte et manipule le trafic API. Zéro clic.">
+<meta property="og:description" content="Alternative open source à Proxyman pour le web, le backend et le mobile. Votre agent IA la pilote via MCP.">
+<meta property="og:url" content="https://ittipong.github.io/interceptly-mcp/fr/">
+<meta property="og:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An AI assistant asks Mobile Debug Proxy over MCP to mock checkout with a 500, shown in the live traffic list">
-<meta name="twitter:image" content="https://ittipong.github.io/mobile-debug-proxy/og-image.png">
+<meta property="og:image:alt" content="An AI agent inspects and manipulates API traffic in Interceptly over MCP: web, backend, mobile and terminal sources">
+<meta name="twitter:image" content="https://ittipong.github.io/interceptly-mcp/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
@@ -62,9 +62,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mobile Debug Proxy","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","description":"Proxy de débogage HTTP/HTTPS gratuit et open source, avec serveur MCP intégré. Téléphones, pages web, services backend locaux, scripts et staging dans une seule liste. Demandez à Claude Code, Cursor ou VS Code de tout configurer, de suivre les requêtes d’un service à l’autre, de simuler des API et de les ralentir. Natif pour macOS, Windows et Linux.","url":"https://ittipong.github.io/mobile-debug-proxy/fr/","downloadUrl":"https://github.com/Ittipong/mobile-debug-proxy/releases/latest","image":"https://ittipong.github.io/mobile-debug-proxy/icon-512.png","screenshot":"https://ittipong.github.io/mobile-debug-proxy/screenshot.jpg","license":"https://github.com/Ittipong/mobile-debug-proxy#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Interceptly","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","description":"Votre agent IA inspecte et manipule le trafic API du web, du backend, du mobile et des scripts via MCP. Zéro clic. Gratuit sur macOS, Windows, Linux.","url":"https://ittipong.github.io/interceptly-mcp/fr/","downloadUrl":"https://github.com/Ittipong/interceptly-mcp/releases/latest","image":"https://ittipong.github.io/interceptly-mcp/icon-512.png","screenshot":"https://ittipong.github.io/interceptly-mcp/screenshot.jpg","license":"https://github.com/Ittipong/interceptly-mcp#license","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "fr", "mainEntity": [{"@type": "Question", "name": "Est-ce gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante."}}, {"@type": "Question", "name": "Quels assistants IA sont compatibles ?", "acceptedAnswer": {"@type": "Answer", "text": "Tout assistant qui prend en charge MCP via HTTP : Claude Code, Cursor, VS Code (mode agent de Copilot) et Claude Desktop disposent de configurations prêtes à l’emploi dans l’app."}}, {"@type": "Question", "name": "Mon trafic quitte-t-il mon ordinateur ?", "acceptedAnswer": {"@type": "Answer", "text": "L’app n’envoie rien nulle part. Votre assistant IA ne lit que ce qu’il demande au proxy, avec les tokens, cookies, mots de passe et données personnelles remplacés par des valeurs de substitution, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant."}}, {"@type": "Question", "name": "Pourquoi le trafic de mon app Flutter n’apparaît-il pas ?", "acceptedAnswer": {"@type": "Answer", "text": "Le HttpClient de Dart ignore le réglage de proxy de l’appareil. Définissez HttpOverrides.global dans les builds de debug, comme indiqué dans l’onglet Flutter."}}, {"@type": "Question", "name": "Pourquoi mon app Android échoue-t-elle en HTTPS alors que Chrome fonctionne ?", "acceptedAnswer": {"@type": "Answer", "text": "Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Ajoutez la configuration de sécurité réseau de l’onglet Émulateur Android."}}, {"@type": "Question", "name": "Peut-il lire le trafic des apps qui utilisent le certificate pinning ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement."}}, {"@type": "Question", "name": "Est-il sûr d’installer le certificat sur mon téléphone ?", "acceptedAnswer": {"@type": "Answer", "text": "Le certificat est propre à votre ordinateur et sa clé privée ne le quitte jamais. Supprimez-le des appareils sur lesquels vous ne testez plus."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "fr", "mainEntity": [{"@type": "Question", "name": "Est-ce gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante."}}, {"@type": "Question", "name": "Quels assistants IA sont compatibles ?", "acceptedAnswer": {"@type": "Answer", "text": "Tout assistant qui prend en charge MCP via HTTP : Claude Code, Cursor, VS Code (mode agent de Copilot) et Claude Desktop disposent de configurations prêtes à l’emploi dans l’app."}}, {"@type": "Question", "name": "Mon trafic quitte-t-il mon ordinateur ?", "acceptedAnswer": {"@type": "Answer", "text": "L’app n’envoie rien nulle part, sauf une vérification quotidienne des nouvelles versions auprès de GitHub, que vous pouvez désactiver dans la barre d’état. Votre assistant IA ne lit que ce qu’il demande au proxy, avec les tokens, cookies, mots de passe et données personnelles remplacés par des valeurs de substitution, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant."}}, {"@type": "Question", "name": "Pourquoi le trafic de mon app Flutter n’apparaît-il pas ?", "acceptedAnswer": {"@type": "Answer", "text": "Le HttpClient de Dart ignore le réglage de proxy de l’appareil. Définissez HttpOverrides.global dans les builds de debug, comme indiqué dans l’onglet Flutter."}}, {"@type": "Question", "name": "Pourquoi mon app Android échoue-t-elle en HTTPS alors que Chrome fonctionne ?", "acceptedAnswer": {"@type": "Answer", "text": "Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Ajoutez la configuration de sécurité réseau de l’onglet Émulateur Android."}}, {"@type": "Question", "name": "Peut-il lire le trafic des apps qui utilisent le certificate pinning ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement."}}, {"@type": "Question", "name": "Est-il sûr d’installer le certificat sur mon téléphone ?", "acceptedAnswer": {"@type": "Answer", "text": "Le certificat est propre à votre ordinateur et sa clé privée ne le quitte jamais. Supprimez-le des appareils sur lesquels vous ne testez plus."}}]}</script>
 <style>
 :root {
   --night: #14123A;
@@ -164,6 +164,12 @@ section.block { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 @media (max-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
 .lede { font-size: clamp(1.08rem, 2.2vw, 1.25rem); color: var(--soft); max-width: var(--measure); margin: 1.4rem 0 2rem; }
 .fine { margin-top: 1.2rem; color: var(--soft); font-size: .95rem; }
+.eyebrow { margin: 0 0 .9rem; font-weight: 600; font-size: clamp(.95rem, 1.8vw, 1.05rem); color: var(--soft); max-width: var(--measure); }
+.prompt { margin: -0.6rem 0 1.8rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86rem; line-height: 1.55; max-width: var(--measure); overflow-wrap: anywhere; }
+.prompt p { margin: 0; }
+.prompt b { color: var(--soft); font-weight: 600; margin-right: .3rem; }
+.prompt code { font: inherit; color: inherit; background: none; padding: 0; }
+.prompt .ok { color: #4ADE80; }
 
 /* Demo: chat → MCP → proxy → phone */
 .demo { position: relative; display: grid; gap: 0; }
@@ -351,14 +357,14 @@ footer .coffee img { height: 44px; width: auto; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Mobile Debug Proxy</a>
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="34" height="34">Interceptly</a>
     <nav aria-label="Main">
       <a href="#sources">Toutes les sources</a>
       <a href="#loop">Boucle IA</a>
       <a href="#roles">Dev, QA, sécurité</a>
       <a href="#setup">Configuration des appareils</a>
       <a href="#download">Télécharger</a>
-      <a class="gh" href="https://github.com/Ittipong/mobile-debug-proxy">GitHub</a>
+      <a class="gh" href="https://github.com/Ittipong/interceptly-mcp">GitHub</a>
       <details class="lang">
         <summary aria-label="Langue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>FR</summary>
         <ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../th/" hreflang="th" lang="th">ไทย</a></li><li><a href="../zh-CN/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../pt-BR/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../fr/" hreflang="fr" lang="fr" aria-current="page">Français</a></li><li><a href="../vi/" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a></li></ul>
@@ -371,13 +377,18 @@ footer .coffee img { height: 44px; width: auto; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Voyez et modifiez le trafic de <span class="hl">toutes les sources</span>. Demandez à votre <span class="hl">IA</span>.</h1>
-        <p class="lede">Mobile Debug Proxy est un proxy de débogage HTTPS gratuit avec un serveur MCP intégré. Téléphones, pages web sur localhost ou en staging, services backend locaux et les appels entre eux, scripts dans le terminal : dites à Claude Code, Cursor ou VS Code ce que vous voulez voir ou casser, et il configure la source, suit la requête et modifie la réponse.</p>
+        <p class="eyebrow">L’alternative open source à Proxyman que votre agent IA peut piloter.</p>
+        <h1>Votre <span class="hl">agent IA</span> inspecte et manipule le trafic API via MCP. <span class="hl">Zéro clic.</span></h1>
+        <p class="lede">Applis web en localhost ou en staging, services backend et les appels entre eux, applis mobiles, scripts du terminal. Dites à Claude Code, Cursor ou VS Code ce que vous voulez voir, simuler ou casser. Il configure le proxy, suit la requête et la modifie pour vous.</p>
+        <div class="prompt" aria-label="fais renvoyer 500 à /checkout et montre-moi ce que l’appli envoie">
+          <p><b>vous ›</b> fais renvoyer 500 à /checkout et montre-moi ce que l’appli envoie</p>
+          <p><b>agent</b> <code>add_mock</code> POST /checkout → 500 · <code>wait_for_request</code> /checkout <span class="ok">✓</span></p>
+        </div>
         <div class="actions">
           <a class="btn btn-primary" href="#download">Télécharger pour macOS, Windows ou Linux</a>
-          <a class="btn btn-ghost" href="https://github.com/Ittipong/mobile-debug-proxy">Code source sur GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/Ittipong/interceptly-mcp">Code source sur GitHub</a>
         </div>
-        <p class="fine">Open source. Natif, écrit en Rust. Pas de compte ; les secrets sont masqués pour l’IA.</p>
+        <p class="fine">Après une seule installation, tout le reste est un prompt. Gratuit et open source.</p>
       </div>
 
       <figure class="demo" aria-label="Exemple : un assistant IA pilote le proxy" style="margin:0">
@@ -392,7 +403,7 @@ footer .coffee img { height: 44px; width: auto; }
         </div>
         <div class="proxy-row">
           <div class="pane">
-            <header aria-hidden="true"><i></i><i></i><i></i><b>Mobile Debug Proxy</b></header>
+            <header aria-hidden="true"><i></i><i></i><i></i><b>Interceptly</b></header>
             <div class="traffic" id="traffic"></div>
           </div>
           <div class="device" aria-hidden="true"><div class="scr" id="screen"></div></div>
@@ -409,9 +420,9 @@ footer .coffee img { height: 44px; width: auto; }
       <ul class="sources">
         <li><h3>Pages web</h3><p>Une fenêtre de navigateur dédiée fait passer tout le trafic par le proxy, localhost compris. HTTPS fonctionne sans rien installer, et les connexions sont conservées pour la prochaine fois.</p><div class="tools"><code>open_browser</code></div></li>
         <li><h3>Services locaux</h3><p>Détecte vos services et la façon dont ils s’appellent entre eux, puis lance chacun via le proxy. Les appels entre services et vers des API externes s’affichent avec le nom de l’appelant.</p><div class="tools"><code>backend_setup</code><code>run_with_proxy</code><code>get_trace</code></div></li>
+        <li><h3>Téléphones et simulateurs</h3><p>iPhone, Android, le Simulateur iOS, l’Émulateur Android et Flutter, comme avant.</p><div class="tools"><code>device_setup</code></div></li>
         <li><h3>Terminal et scripts</h3><p>Exécute curl, des tests ou n’importe quel script avec le proxy et son certificat configurés pour les outils Node, Python, curl et OpenSSL.</p><div class="tools"><code>run_with_proxy</code></div></li>
         <li><h3>Staging et PPE</h3><p>Ouvrez un site déployé dans le navigateur de débogage. Derrière un VPN, faites transiter le trafic du proxy par le proxy de l’entreprise.</p><div class="tools"><code>open_browser</code><code>set_upstream_proxy</code></div></li>
-        <li><h3>Téléphones et simulateurs</h3><p>iPhone, Android, le Simulateur iOS, l’Émulateur Android et Flutter, comme avant.</p><div class="tools"><code>device_setup</code></div></li>
       </ul>
       <p class="secret-note"><b>Vos secrets restent chez vous.</b> Tokens, cookies, mots de passe, adresses e-mail et numéros de carte parviennent à l’IA sous forme de valeurs de substitution, et la fenêtre continue de tout afficher.</p>
       <figure class="clip">
@@ -497,15 +508,15 @@ footer .coffee img { height: 44px; width: auto; }
         <button role="tab" id="c-cu" aria-controls="cp-cu" aria-selected="false" tabindex="-1">Cursor</button>
         <button role="tab" id="c-vs" aria-controls="cp-vs" aria-selected="false" tabindex="-1">VS Code</button>
       </div>
-      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">Copier</button><pre>claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp</pre></div></div>
+      <div role="tabpanel" id="cp-cc" aria-labelledby="c-cc"><div class="code"><button class="copy" type="button">Copier</button><pre>claude mcp add --scope user --transport http interceptly http://127.0.0.1:8900/mcp</pre></div></div>
       <div role="tabpanel" id="cp-cu" aria-labelledby="c-cu" hidden><div class="code"><button class="copy" type="button">Copier</button><pre>{
   "mcpServers": {
-    "mobile-debug-proxy": { "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <div role="tabpanel" id="cp-vs" aria-labelledby="c-vs" hidden><div class="code"><button class="copy" type="button">Copier</button><pre>{
   "servers": {
-    "mobile-debug-proxy": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
+    "interceptly": { "type": "http", "url": "http://127.0.0.1:8900/mcp" }
   }
 }</pre></div></div>
       <p class="connect-note">Aucune clé nécessaire : le serveur n’écoute que sur votre ordinateur et refuse les pages web. Si d’autres personnes utilisent cet ordinateur, activez une clé d’accès dans le panneau.</p>
@@ -524,7 +535,7 @@ footer .coffee img { height: 44px; width: auto; }
         <div><dt>Privé par défaut</dt><dd>Trafic, règles et clés restent sur votre ordinateur, et les secrets n’atteignent votre IA que sous forme de valeurs de substitution. Les autres appareils du réseau ne peuvent jamais accéder à votre localhost.</dd></div>
       </dl>
       <figure class="shot" style="margin-inline:0">
-        <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Mobile Debug Proxy">
+        <img src="../screenshot.jpg" width="1362" height="836" loading="lazy" alt="Interceptly">
       </figure>
     </div>
   </section>
@@ -546,7 +557,7 @@ footer .coffee img { height: 44px; width: auto; }
           <li><strong>Faire passer le Mac par le proxy</strong><p>Le simulateur utilise les réglages réseau du Mac. Dans Réglages Système › Réseau › Wi-Fi › Détails › Proxys, activez Proxy web (HTTP) et Proxy web sécurisé (HTTPS) avec le serveur <code>127.0.0.1</code> et le port <code>8899</code>. Ou exécutez :</p>
             <div class="code"><button class="copy" type="button">Copier</button><pre>networksetup -setwebproxy Wi-Fi 127.0.0.1 8899 &amp;&amp; networksetup -setsecurewebproxy Wi-Fi 127.0.0.1 8899</pre></div></li>
           <li><strong>Installer le certificat</strong><p>Démarrez le simulateur, ouvrez Device setup dans l’app et cliquez sur Install certificate in running simulators. Ou exécutez :</p>
-            <div class="code"><button class="copy" type="button">Copier</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"</pre></div></li>
+            <div class="code"><button class="copy" type="button">Copier</button><pre>xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/interceptly/root-ca.pem"</pre></div></li>
           <li><strong>Ouvrir un site HTTPS dans Safari</strong><p>Il apparaît dans la liste des requêtes.</p></li>
         </ol>
         <aside class="note">
@@ -582,8 +593,8 @@ footer .coffee img { height: 44px; width: auto; }
           <li><strong>Activer le mode réseau</strong><p>Dans l’app, ouvrez Device setup et cochez Let devices on this network use the proxy. Notez le serveur et le port affichés.</p></li>
           <li><strong>Configurer le proxy</strong><p>Sur l’iPhone, connecté au même Wi-Fi : Réglages › Wi-Fi › ⓘ › Configurer le proxy › Manuel. Saisissez le serveur et le port.</p></li>
           <li><strong>Télécharger le certificat</strong><p>Scannez le QR code de Device setup avec l’app Appareil photo, ou ouvrez <code>http://&lt;server&gt;:8899/</code> dans Safari, puis touchez Autoriser.</p></li>
-          <li><strong>Installer le profil</strong><p>Réglages › Général › VPN et gestion de l’appareil › Mobile Debug Proxy Root CA › Installer.</p></li>
-          <li><strong>Lui faire confiance</strong><p>Réglages › Général › Informations › Réglages de confiance des certificats › activez Mobile Debug Proxy Root CA. Cette étape passe facilement inaperçue.</p></li>
+          <li><strong>Installer le profil</strong><p>Réglages › Général › VPN et gestion de l’appareil › Interceptly Root CA › Installer.</p></li>
+          <li><strong>Lui faire confiance</strong><p>Réglages › Général › Informations › Réglages de confiance des certificats › activez Interceptly Root CA. Cette étape passe facilement inaperçue.</p></li>
         </ol>
         <aside class="note"><h3>Impossible de se connecter ?</h3><p>Vérifiez que le téléphone et l’ordinateur sont sur le même Wi-Fi, et autorisez les connexions entrantes si macOS le demande. Les réseaux de bureau et de café empêchent souvent les appareils de communiquer entre eux : essayez alors un partage de connexion depuis le téléphone. Désactivez le proxy du téléphone quand vous avez terminé.</p></aside>
       </div>
@@ -631,15 +642,15 @@ if (kDebugMode) HttpOverrides.global = DebugProxy('192.168.1.20:8899');</pre></d
       <p class="intro">Les installeurs pour macOS (Apple Silicon et Intel), Windows et Linux sont joints à chaque release. Ils ne sont pas encore signés avec un certificat de développeur : sur macOS, ouvrez l’app une fois, puis choisissez Réglages Système › Confidentialité et sécurité › Ouvrir quand même ; sur Windows, choisissez Informations complémentaires › Exécuter quand même. Sous Linux, installez le .deb ou rendez l’AppImage exécutable puis lancez-le.</p>
       <div class="dl">
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">macOS (.dmg)</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Windows (.exe)</a>
-          <a class="btn btn-primary" href="https://github.com/Ittipong/mobile-debug-proxy/releases/latest">Linux (.deb, .AppImage)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">macOS (.dmg)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">Windows (.exe)</a>
+          <a class="btn btn-primary" href="https://github.com/Ittipong/interceptly-mcp/releases/latest">Linux (.deb, .AppImage)</a>
         </div>
         <div>
           <h3>Ou compilez depuis les sources</h3>
           <p>Nécessite Rust 1.97 ou plus récent. Le proxy démarre sur <code>127.0.0.1:8899</code>.</p>
-          <div class="code"><button class="copy" type="button">Copier</button><pre>git clone https://github.com/Ittipong/mobile-debug-proxy.git
-cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre></div>
+          <div class="code"><button class="copy" type="button">Copier</button><pre>git clone https://github.com/Ittipong/interceptly-mcp.git
+cd interceptly-mcp &amp;&amp; cargo run --release -p interceptly</pre></div>
         </div>
       </div>
     </div>
@@ -651,7 +662,7 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
       <div style="margin-top:2rem">
         <details><summary>Est-ce gratuit ?</summary><p>Oui. Le projet est open source sous licence MIT ou Apache-2.0, sans compte et sans offre payante.</p></details>
         <details><summary>Quels assistants IA sont compatibles ?</summary><p>Tout assistant qui prend en charge MCP via HTTP : Claude Code, Cursor, VS Code (mode agent de Copilot) et Claude Desktop disposent de configurations prêtes à l’emploi dans l’app.</p></details>
-        <details><summary>Mon trafic quitte-t-il mon ordinateur ?</summary><p>L’app n’envoie rien nulle part. Votre assistant IA ne lit que ce qu’il demande au proxy, avec les tokens, cookies, mots de passe et données personnelles remplacés par des valeurs de substitution, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant.</p></details>
+        <details><summary>Mon trafic quitte-t-il mon ordinateur ?</summary><p>L’app n’envoie rien nulle part, sauf une vérification quotidienne des nouvelles versions auprès de GitHub, que vous pouvez désactiver dans la barre d’état. Votre assistant IA ne lit que ce qu’il demande au proxy, avec les tokens, cookies, mots de passe et données personnelles remplacés par des valeurs de substitution, et tout ce qu’il lit est transmis au fournisseur de modèle de cet assistant.</p></details>
         <details><summary>Pourquoi le trafic de mon app Flutter n’apparaît-il pas ?</summary><p>Le HttpClient de Dart ignore le réglage de proxy de l’appareil. Définissez <code>HttpOverrides.global</code> dans les builds de debug, comme indiqué dans l’onglet Flutter.</p></details>
         <details><summary>Pourquoi mon app Android échoue-t-elle en HTTPS alors que Chrome fonctionne ?</summary><p>Depuis Android 7, les apps ignorent les certificats installés par l’utilisateur, sauf si elles les acceptent explicitement. Ajoutez la configuration de sécurité réseau de l’onglet Émulateur Android.</p></details>
         <details><summary>Peut-il lire le trafic des apps qui utilisent le certificate pinning ?</summary><p>Non. Les apps avec pinning rejettent tout certificat qu’elles n’attendent pas. Excluez leurs domaines du déchiffrement et elles continuent de fonctionner normalement.</p></details>
@@ -663,10 +674,10 @@ cd mobile-debug-proxy &amp;&amp; cargo run --release -p mobile-debug-proxy</pre>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Mobile Debug Proxy</a>
+    <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Interceptly</a>
     <span>Open source sous MIT ou Apache-2.0.</span>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy">Code source sur GitHub</a>
-    <a href="https://github.com/Ittipong/mobile-debug-proxy/issues">Signaler un problème</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp">Code source sur GitHub</a>
+    <a href="https://github.com/Ittipong/interceptly-mcp/issues">Signaler un problème</a>
     <a class="coffee" href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Offrez-moi un café" width="174" height="48" loading="lazy"></a>
   </div>
 </footer>
@@ -677,7 +688,7 @@ const T = JSON.parse(document.getElementById('i18n').textContent);
 
 // Remember a language picked from the menu, so the English page doesn't switch it back.
 document.querySelectorAll('.lang a[hreflang]').forEach(a => a.addEventListener('click', () => {
-  try { localStorage.setItem('mdp-lang', a.getAttribute('hreflang')); } catch (e) {}
+  try { localStorage.setItem('interceptly-lang', a.getAttribute('hreflang')); } catch (e) {}
 }));
 
 // Tabs (ARIA tabs pattern; arrow keys move within each tab list).

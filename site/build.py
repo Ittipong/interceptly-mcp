@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT.parent / "docs"
-SITE = "https://ittipong.github.io/mobile-debug-proxy/"
+SITE = "https://ittipong.github.io/interceptly-mcp/"
 
 # Order of the language menu. Code, short label, og:locale, extra Google Fonts.
 LANGS = [

@@ -1,12 +1,17 @@
 <!doctype html>
-<!-- Source of docs/og-image.png (1200x630), the picture shown when the site is shared.
-     Render: see site/og/render.sh -->
+<!-- Source of docs/og-image.png (1200x630), the picture shown when the site is shared,
+     and with ?social of assets/social-preview.png (1280x640), the repository's social preview
+     (uploaded by hand in the repository's Settings). Render: see site/og/render.sh -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=block" rel="stylesheet">
+<script>if (location.search.indexOf("social") >= 0) document.documentElement.className = "social";</script>
 <style>
   * { box-sizing: border-box; margin: 0; }
+  .social, .social body { width: 1280px; height: 640px; }
+  .social .left, .social .plats, .social .flow, .social .foot { left: 84px; }
+  .social .right { right: 72px; top: 56px; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
     font-family: "IBM Plex Sans", system-ui, sans-serif;
@@ -30,12 +35,14 @@
   .brand img { width: 50px; height: 50px; }
   h1 {
     font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
-    font-size: 58px; line-height: 1.02; letter-spacing: -0.025em;
-    margin-top: 34px;
+    font-size: 60px; line-height: 1.03; letter-spacing: -0.025em;
+    margin-top: 30px;
   }
   h1 em { font-style: normal; color: #22D3EE; }
   .sub { margin-top: 22px; font-size: 22px; line-height: 1.4; color: #C7D2FE; max-width: 500px; }
-  .plats { position: absolute; left: 64px; bottom: 54px; display: flex; gap: 10px; }
+  .plats { position: absolute; left: 64px; bottom: 128px; display: flex; gap: 10px; flex-wrap: wrap; width: 540px; }
+  .flow { position: absolute; left: 64px; bottom: 88px; font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 600; color: #22D3EE; }
+  .foot { position: absolute; left: 64px; bottom: 44px; font-size: 18px; font-weight: 500; color: #A5B4FC; }
   .plats span {
     font-size: 18px; font-weight: 500; padding: 7px 15px; border-radius: 999px;
     background: rgba(99, 102, 241, .18); box-shadow: inset 0 0 0 1.5px rgba(129, 140, 248, .45);
@@ -88,28 +95,29 @@
 </head>
 <body>
   <div class="left">
-    <div class="brand"><img src="icon.svg" alt="">Mobile Debug Proxy</div>
-    <h1>See and change traffic from <em>every source</em>. Ask your <em>AI</em>.</h1>
-    <p class="sub">Phones, browsers, local services and scripts through one open-source proxy that your assistant drives over MCP.</p>
+    <div class="brand"><img src="icon.svg" alt="">Interceptly</div>
+    <h1><em>AI agent</em> inspects &amp; manipulates API traffic. <em>Zero clicks.</em></h1>
   </div>
-  <div class="plats"><span>Mobile</span><span>Web</span><span>Backend</span><span>Terminal</span><span>Claude Code</span></div>
+  <div class="plats"><span>🌐 web</span><span>⚙️ backend</span><span>📱 mobile</span><span>⌨️ terminal</span></div>
+  <div class="flow">→ MCP → Claude Code · Cursor · VS Code</div>
+  <div class="foot">Interceptly · open source</div>
 
   <div class="right">
     <div class="card chat">
-      <div class="who"><i></i>AI assistant</div>
-      <div class="ask">Start the shop through the proxy, order B-2 and find the bug.</div>
+      <div class="who"><i></i>AI agent</div>
+      <div class="ask">Make /checkout return 500 and show me what the app sends.</div>
       <div class="calls">
-        <div class="call">→ <b>run_with_proxy</b> {"command": "make run"}</div>
-        <div class="call">→ <b>get_trace</b> {"id": 5}</div>
+        <div class="call">→ <b>add_mock</b> {"url_pattern": "/checkout", "status": 500}</div>
+        <div class="call">→ <b>wait_for_request</b> {"path": "/checkout"} ✓</div>
       </div>
     </div>
     <div class="mcp"><span>MCP</span></div>
     <div class="card traffic">
-      <div class="head"><span>From</span><span>5 requests</span></div>
-      <div class="row"><span class="m">POST</span><span class="p">browser</span><span class="p">/api/checkout</span><span class="s ok">200</span></div>
-      <div class="row"><span class="m">GET</span><span class="p">api-gateway</span><span class="p">jsonplaceholder…</span><span class="s ok">200</span></div>
-      <div class="row"><span class="m">POST</span><span class="p">api-gateway</span><span class="p">/orders</span><span class="s ok">200</span></div>
-      <div class="row hit"><span class="m">POST</span><span class="p">orders</span><span class="p">/reserve</span><span class="s err">409</span></div>
+      <div class="head"><span>From</span><span>Interceptly</span></div>
+      <div class="row"><span class="m">GET</span><span class="p">browser</span><span class="p">/api/cart</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">GET</span><span class="p">api-gateway</span><span class="p">/inventory/B-2</span><span class="s ok">200</span></div>
+      <div class="row"><span class="m">GET</span><span class="p">iPhone</span><span class="p">/v1/profile</span><span class="s ok">200</span></div>
+      <div class="row hit"><span class="m">POST</span><span class="p">browser</span><span class="p">/checkout <span class="tag map">MAP</span></span><span class="s err">500</span></div>
     </div>
   </div>
 </body>

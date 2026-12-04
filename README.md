@@ -1,44 +1,73 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="128" height="128" alt="Mobile Debug Proxy icon">
+<img src="assets/icon.svg" width="128" height="128" alt="Interceptly icon">
 
-# Mobile Debug Proxy
+# Interceptly
 
-**See and change traffic from every source. Ask your AI to do it.**
+**The open-source Proxyman alternative your AI agent can drive.**
 
-A free, open-source HTTP/HTTPS debugging proxy with an MCP server built in.
-Phones and simulators, web pages (localhost or staging), local backend services and the calls
-between them, terminal scripts: one proxy, and your AI assistant sets it up, reads it and changes it.
-Native app for macOS, Windows and Linux, built in Rust.
+## Your AI agent inspects and manipulates API traffic over MCP. Zero clicks.
+
+Web apps on localhost or staging, backend services and the calls between them, mobile apps, terminal scripts.
+Tell Claude Code, Cursor or VS Code what to see, mock or break. It sets up the proxy, follows the request and changes it for you.
+
+<sub>After a one-time install, everything else is a prompt.</sub>
 
 ![Rust](https://img.shields.io/badge/Rust-1.97%2B-orange?logo=rust)
 ![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-blue)
-![UI](https://img.shields.io/badge/UI-Slint-6f42c1)
+![MCP server](https://img.shields.io/badge/MCP-server-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-green)
 
-<a href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+**[Website](https://ittipong.github.io/interceptly-mcp/)** · **[Install](#install)** · **[Every source](#every-source-set-up-by-your-ai)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)** · **[vs Proxyman](#interceptly-vs-proxyman)**
 
-**[Website](https://ittipong.github.io/mobile-debug-proxy/)** · **[Install](#install)** · **[Every source](#every-source-set-up-by-your-ai)** · **[Set up a device](#set-up-a-device)** · **[AI assistants (MCP)](#let-an-ai-assistant-drive-it-mcp)**
-
-<sub>Website in: [English](https://ittipong.github.io/mobile-debug-proxy/) · [ไทย](https://ittipong.github.io/mobile-debug-proxy/th/) · [中文](https://ittipong.github.io/mobile-debug-proxy/zh-CN/) · [日本語](https://ittipong.github.io/mobile-debug-proxy/ja/) · [한국어](https://ittipong.github.io/mobile-debug-proxy/ko/) · [Español](https://ittipong.github.io/mobile-debug-proxy/es/) · [Português](https://ittipong.github.io/mobile-debug-proxy/pt-BR/) · [Deutsch](https://ittipong.github.io/mobile-debug-proxy/de/) · [Français](https://ittipong.github.io/mobile-debug-proxy/fr/) · [Tiếng Việt](https://ittipong.github.io/mobile-debug-proxy/vi/) · [Bahasa Indonesia](https://ittipong.github.io/mobile-debug-proxy/id/)</sub>
+<sub>Website in: [English](https://ittipong.github.io/interceptly-mcp/) · [ไทย](https://ittipong.github.io/interceptly-mcp/th/) · [中文](https://ittipong.github.io/interceptly-mcp/zh-CN/) · [日本語](https://ittipong.github.io/interceptly-mcp/ja/) · [한국어](https://ittipong.github.io/interceptly-mcp/ko/) · [Español](https://ittipong.github.io/interceptly-mcp/es/) · [Português](https://ittipong.github.io/interceptly-mcp/pt-BR/) · [Deutsch](https://ittipong.github.io/interceptly-mcp/de/) · [Français](https://ittipong.github.io/interceptly-mcp/fr/) · [Tiếng Việt](https://ittipong.github.io/interceptly-mcp/vi/) · [Bahasa Indonesia](https://ittipong.github.io/interceptly-mcp/id/)</sub>
 
 </div>
 
-<p align="center"><img src="docs/mcp-flow.svg" width="880" alt="An AI assistant drives Mobile Debug Proxy over MCP; traffic from a phone, a browser, local services and a terminal goes through the proxy"></p>
+<p align="center"><a href="https://ittipong.github.io/interceptly-mcp/demo.mp4"><img src="docs/demo.gif" width="880" alt="Claude Code starts four local services through Interceptly, places an order with curl, follows it across the services and names the one that swallowed the error"></a><br><sub>A shortened replay of a real Claude Code session: it starts four services through the proxy, follows one order across them and names the service that swallowed the error (<a href="notes/any-source/e2e/c-backend.txt">every tool call</a>). <a href="https://ittipong.github.io/interceptly-mcp/demo.mp4">MP4</a></sub></p>
 
-<p align="center"><b>Ask your AI assistant. It sets up the source, follows the request across services, finds the bug and sets up the mock. You don't click a thing.</b></p>
+## Quick start
 
-<p align="center"><a href="https://ittipong.github.io/mobile-debug-proxy/demo.mp4"><img src="docs/demo.gif" width="880" alt="Claude Code starts four local services through the proxy, places an order with curl, follows it across the services and names the one that swallowed the error"></a><br><sub>A shortened replay of a real Claude Code session (<a href="notes/any-source/e2e/c-backend.txt">every tool call</a>). <a href="https://ittipong.github.io/mobile-debug-proxy/demo.mp4">MP4</a></sub></p>
+1. [Download Interceptly](#install) for macOS, Windows or Linux and open it.
+2. Click **MCP**, then **Start**.
+3. Connect your AI agent. For Claude Code:
 
-<p align="center"><img src="assets/screenshot.jpg" alt="Mobile Debug Proxy listing requests from a browser, an API gateway, an orders service and a terminal, with a From column and SLOW tags"></p>
+   ```bash
+   claude mcp add --transport http interceptly http://127.0.0.1:8900/mcp
+   ```
+
+   Cursor, VS Code and Claude Desktop: copy the snippet from the **MCP** panel ([details](#let-an-ai-assistant-drive-it-mcp)).
+4. Ask: *"Make /checkout return 500 and show me what the app sends."*
+
+<p align="center"><img src="docs/mcp-flow.svg" width="880" alt="An AI agent drives Interceptly over MCP; traffic from a web app, backend services, a mobile app and a terminal goes through the proxy"></p>
+
+<p align="center"><img src="assets/screenshot.jpg" alt="Interceptly listing requests from a browser, an API gateway, an orders service and a terminal, with a From column and SLOW tags"></p>
+
+## Interceptly vs Proxyman
+
+[Proxyman](https://proxyman.com) is a polished HTTP debugging proxy, and it has an MCP server too.
+This table only lists what Proxyman's own documentation and pricing page say (checked 4 December 2026);
+anything we could not confirm there is left out.
+
+| | Interceptly | Proxyman |
+|---|---|---|
+| MCP server for AI agents | ✅ Built in, over HTTP | ✅ Built in, including a headless mode ([docs](https://docs.proxyman.com/mcp)) |
+| Agent sets up the traffic source | ✅ Opens a browser window, starts local services and commands through the proxy, installs the simulator certificate | ✅ Terminal with proxy variables, guided setup for browsers and Android emulators ([docs](https://docs.proxyman.com/mcp)) |
+| Secrets hidden from the AI | ✅ On by default | ✅ "Redact Sensitive Data Before Sending to AI" ([docs](https://docs.proxyman.com/mcp)) |
+| License and price | Open source (MIT / Apache-2.0), free | Free to start; perpetual licenses from $89 per seat ([pricing](https://proxyman.com/pricing)) |
+| Platforms | macOS, Windows, Linux | macOS, Windows, Linux ([pricing](https://proxyman.com/pricing)) |
+
+Also in Interceptly: one action followed across your local services (`get_trace`), and calls
+between local services routed through the proxy without editing `.env` files.
 
 ---
 
-## Why Mobile Debug Proxy
+## Why Interceptly
 
-- **Every source in one list.** Phones and simulators, a browser window it opens for you
-  (`localhost` included), local services and the calls they make to each other and to outside
-  APIs, scripts and `curl`, and staging behind a company proxy. The **From** column says who sent it.
+- **Every source in one list.** A browser window it opens for you (`localhost` and staging
+  included), local backend services and the calls they make to each other and to outside APIs,
+  phones and simulators, scripts and `curl`, and staging behind a company proxy. The **From**
+  column says who sent it.
 - **Your AI assistant does the setup.** Over MCP it starts your services through the proxy without
   changing a file, opens the browser, follows one action across services, and tells you why
   something doesn't show up.
@@ -46,7 +75,7 @@ Native app for macOS, Windows and Linux, built in Rust.
   the assistant as placeholders. The window still shows everything.
 - **One native binary.** No Electron and no web server. It starts instantly and stays light,
   even with thousands of requests in the list.
-- **HTTPS included.** Mobile Debug Proxy makes its own root certificate on first run, so you can read
+- **HTTPS included.** Interceptly makes its own root certificate on first run, so you can read
   encrypted traffic from devices that trust it.
 - **Phone setup in under a minute.** Scan a QR code to get the certificate. The app shows
   exactly what to type into the phone's Wi-Fi settings.
@@ -89,7 +118,7 @@ decryption are tagged **TUN**.
 
 ```mermaid
 flowchart LR
-    A[Phone or simulator] -- proxy setting --> P[Mobile Debug Proxy<br/>:8899]
+    A[Phone or simulator] -- proxy setting --> P[Interceptly<br/>:8899]
     B[Browser window<br/>open_browser] -- its own listener --> P
     T[Script or curl<br/>run_with_proxy] -- HTTPS_PROXY --> P
     G[api-gateway] -- ORDERS_URL → route --> P
@@ -106,7 +135,7 @@ started with `run_with_proxy`, each setting that points at another local service
 is pointed at a route for that run, which is how calls between services are seen even from Go,
 which never sends `localhost` through `HTTPS_PROXY`.
 
-For HTTPS, the device opens a tunnel through the proxy. Mobile Debug Proxy answers the TLS handshake with
+For HTTPS, the device opens a tunnel through the proxy. Interceptly answers the TLS handshake with
 a certificate for that site, signed by its own root CA. That only works when the device trusts
 the CA, which is why each device needs the certificate installed once.
 
@@ -116,23 +145,23 @@ the CA, which is why each device needs the certificate installed once.
 
 ### Download the installer
 
-Get the latest installer from the [Releases page](https://github.com/Ittipong/mobile-debug-proxy/releases)
+Get the latest installer from the [Releases page](https://github.com/Ittipong/interceptly-mcp/releases)
 (if there is no release yet, [build from source](#build-from-source)):
 
 | System | File |
 |---|---|
-| macOS, Apple silicon (M1 and later) | `Mobile.Debug.Proxy_<version>_aarch64.dmg` |
-| macOS, Intel | `Mobile.Debug.Proxy_<version>_x64.dmg` |
-| Windows | `Mobile.Debug.Proxy_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
-| Linux (x86-64) | `mobile-debug-proxy_<version>_amd64.deb` for Debian and Ubuntu, or the `.AppImage` for any distribution |
+| macOS, Apple silicon (M1 and later) | `Interceptly_<version>_aarch64.dmg` |
+| macOS, Intel | `Interceptly_<version>_x64.dmg` |
+| Windows | `Interceptly_<version>_x64-setup.exe` (no admin rights needed) or the `_x64_en-US.msi` |
+| Linux (x86-64) | `Interceptly_<version>_amd64.deb` for Debian and Ubuntu, or the `.AppImage` for any distribution |
 
-**macOS:** open the `.dmg` and drag **Mobile Debug Proxy** to **Applications**.
+**macOS:** open the `.dmg` and drag **Interceptly** to **Applications**.
 The app is not signed with an Apple Developer ID yet, so the first time macOS says it can't check it.
 Click **Done**, open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**
 (on macOS 14 and earlier, right-click the app › **Open** › **Open** also works). From a terminal you can also run:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Mobile Debug Proxy.app"
+xattr -dr com.apple.quarantine "/Applications/Interceptly.app"
 ```
 
 If macOS says the app **"is damaged and can't be opened"**, you have `0.1.0-beta.2` or older, whose app
@@ -141,11 +170,11 @@ bundle was not sealed. Download a newer release, or run the command above once.
 **Windows:** run the setup `.exe`. If SmartScreen says "Windows protected your PC", click
 **More info › Run anyway** (the installer is not code-signed yet).
 
-**Linux:** install the `.deb` (`sudo apt install ./mobile-debug-proxy_<version>_amd64.deb`), or make the
+**Linux:** install the `.deb` (`sudo apt install ./Interceptly_<version>_amd64.deb`), or make the
 AppImage executable and run it:
 
 ```bash
-chmod +x mobile-debug-proxy_*.AppImage && ./mobile-debug-proxy_*.AppImage
+chmod +x Interceptly_*.AppImage && ./Interceptly_*.AppImage
 ```
 
 ### Build from source
@@ -189,19 +218,19 @@ rustup update stable
 ### 2. Build and run
 
 ```bash
-git clone https://github.com/Ittipong/mobile-debug-proxy.git
+git clone https://github.com/Ittipong/interceptly-mcp.git
 ```
 
 ```bash
-cd mobile-debug-proxy
+cd interceptly-mcp
 ```
 
 ```bash
-cargo run --release -p mobile-debug-proxy
+cargo run --release -p interceptly
 ```
 
 The window opens and the proxy listens on **`127.0.0.1:8899`** (this computer only).
-The finished binary is at `target/release/mobile-debug-proxy` (`mobile-debug-proxy.exe` on Windows).
+The finished binary is at `target/release/interceptly` (`interceptly.exe` on Windows).
 
 ### 3. Check that it works
 
@@ -215,14 +244,14 @@ The request shows up in the list. To check HTTPS without changing any trust sett
 (macOS path shown):
 
 ```bash
-curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem" https://example.com/
+curl -x http://127.0.0.1:8899 --cacert "$HOME/Library/Application Support/interceptly/root-ca.pem" https://example.com/
 ```
 
-### Where Mobile Debug Proxy keeps its files
+### Where Interceptly keeps its files
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| Folder | `~/Library/Application Support/mobile-debug-proxy/` | `%APPDATA%\mobile-debug-proxy\` | `~/.local/share/mobile-debug-proxy/` |
+| Folder | `~/Library/Application Support/interceptly/` | `%APPDATA%\interceptly\` | `~/.local/share/interceptly/` |
 | `root-ca.pem` | Root certificate, installed on devices | same | same |
 | `root-ca.key` | Its private key. **Keep it private.** | same | same |
 | `rules.json` | Map Local and Breakpoint rules | same | same |
@@ -243,7 +272,7 @@ Each source has one tool; nothing in your project or system settings is changed.
 | Source | Ask for | Tool | What happens |
 |---|---|---|---|
 | Web page, local or deployed | *"Open http://localhost:5173 in the debug browser"* | `open_browser` | A browser window of its own, profile kept between runs, everything through the proxy (`localhost` too), listed as **browser**. HTTPS works without installing the certificate. |
-| Local services | *"Set up the backend in ~/code/shop and start everything through the proxy"* | `backend_setup`, `run_with_proxy` | Finds the services, ports, start commands and which settings point at each other, writes `.proxy.yml`, then runs each one with routes for its local calls and the proxy for the rest. Already running? `replace_running` restarts it on the same port. |
+| Local services | *"Set up the backend in ~/code/shop and start everything through the proxy"* | `backend_setup`, `run_with_proxy` | Finds the services, ports, start commands and which settings point at each other, writes `.interceptly.yml`, then runs each one with routes for its local calls and the proxy for the rest. Already running? `replace_running` restarts it on the same port. |
 | Terminal and scripts | *"Run `npm test` through the proxy"* | `run_with_proxy` | `HTTPS_PROXY` and the certificate settings for Node, Python, curl and OpenSSL tools. `print_only` gives shell lines to run it yourself. |
 | Staging or PPE behind a VPN | *"Use the company proxy proxy.corp.example:3128"* | `set_upstream_proxy` | The proxy's own connections go through it; this computer's services stay direct. |
 | Phone, simulator, emulator | *"Set up the iOS Simulator"* | `device_setup`, `install_simulator_certificate` | As before: see [Set up a device](#set-up-a-device). |
@@ -254,7 +283,7 @@ Then: *"Follow that checkout across the services"* (`get_trace`), *"make invento
 
 [`examples/shop`](examples/shop) has four small services (Node and Go) to try it on.
 
-**`.proxy.yml`** is what `backend_setup` writes: services, ports, start commands and the settings that
+**`.interceptly.yml`** is what `backend_setup` writes: services, ports, start commands and the settings that
 point at other services. No secrets, so you can commit it for your team:
 
 ```yaml
@@ -294,7 +323,7 @@ services:
 
 Pick your device. Each needs two things:
 
-1. **Send traffic to the proxy.** Point the device's HTTP proxy at Mobile Debug Proxy.
+1. **Send traffic to the proxy.** Point the device's HTTP proxy at Interceptly.
 2. **Trust the certificate.** Needed for HTTPS only.
 
 | Device | Proxy address | Network mode needed? |
@@ -330,7 +359,7 @@ Not sure which service is active? `route get default | grep interface` names the
 service's **Bypass proxy settings** list (`networksetup -getproxybypassdomains Wi-Fi`) skip the
 proxy and won't show up.
 
-> While this is on, all of the Mac's traffic goes through Mobile Debug Proxy, not only the
+> While this is on, all of the Mac's traffic goes through Interceptly, not only the
 > simulator's. Mac apps that don't trust the proxy's certificate fail on HTTPS hosts while they are
 > decrypted. To keep the Mac working, decrypt only the hosts you're debugging: tick
 > **Decrypt HTTPS only for chosen domains** in the domain sidebar and switch those hosts to **TLS**
@@ -346,11 +375,11 @@ proxy and won't show up.
 
 **2. Install the certificate**
 
-Boot the simulator, then in Mobile Debug Proxy open **Device setup** and press
+Boot the simulator, then in Interceptly open **Device setup** and press
 **Install certificate in running simulators**. Or run:
 
 ```bash
-xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/mobile-debug-proxy/root-ca.pem"
+xcrun simctl keychain booted add-root-cert "$HOME/Library/Application Support/interceptly/root-ca.pem"
 ```
 
 The simulator doesn't need a restart: Safari loads HTTPS pages without a warning right away.
@@ -392,7 +421,7 @@ search Settings for "CA certificate".
 
 ### Real iPhone or iPad
 
-**1. Turn on network mode** in Mobile Debug Proxy (**Device setup**). Note the **Server** and **Port** shown,
+**1. Turn on network mode** in Interceptly (**Device setup**). Note the **Server** and **Port** shown,
 e.g. `192.168.1.20` and `8899`.
 
 **2. Join the same Wi-Fi** as your computer.
@@ -404,17 +433,17 @@ e.g. `192.168.1.20` and `8899`.
 `http://<server>:8899/` **in Safari**. Other browsers can't install profiles. Tap
 **Allow** when asked to download a configuration profile.
 
-**5. Install the profile.** Settings › General › VPN & Device Management › **Mobile Debug Proxy Root CA** ›
+**5. Install the profile.** Settings › General › VPN & Device Management › **Interceptly Root CA** ›
 Install. On recent iOS there's also a shortcut at the top of Settings: *Profile Downloaded*.
 
 **6. Trust it (easy to miss).** Settings › General › About › Certificate Trust Settings ›
-turn on **Mobile Debug Proxy Root CA**.
+turn on **Interceptly Root CA**.
 
 **7. Try it.** Open any HTTPS site in Safari. It shows up in the list.
 
 ### Real Android phone
 
-**1. Turn on network mode** in Mobile Debug Proxy (**Device setup**). Note the **Server** and **Port**.
+**1. Turn on network mode** in Interceptly (**Device setup**). Note the **Server** and **Port**.
 
 **2. Join the same Wi-Fi** as your computer.
 
@@ -476,7 +505,7 @@ class DebugProxy extends HttpOverrides {
   HttpClient createHttpClient(SecurityContext? context) {
     return super.createHttpClient(context)
       ..findProxy = (uri) => 'PROXY $address; DIRECT'
-      // Debug only: accept Mobile Debug Proxy's certificates.
+      // Debug only: accept Interceptly's certificates.
       ..badCertificateCallback = (cert, host, port) => kDebugMode;
   }
 }
@@ -492,7 +521,7 @@ need only the steps above.
 
 ### When you're done
 
-- **Turn off the device proxy.** Otherwise the device loses internet when Mobile Debug Proxy isn't running.
+- **Turn off the device proxy.** Otherwise the device loses internet when Interceptly isn't running.
 - **Optionally remove the certificate:**
   - iPhone: Settings › General › VPN & Device Management › the profile › Remove.
   - Android: Encryption & credentials › User credentials › remove.
@@ -505,7 +534,7 @@ need only the steps above.
 **Mock a response**
 
 1. Select a request and press **Map Local…**.
-2. Mobile Debug Proxy saves the response to a file in `maps/` and adds a rule for that URL.
+2. Interceptly saves the response to a file in `maps/` and adds a rule for that URL.
 3. Edit the file. The next matching request gets the file's contents and never reaches the server.
 
 Removing a rule also deletes its file when the file is in `maps/` and no other rule uses it.
@@ -534,16 +563,16 @@ Files you picked yourself from elsewhere are never deleted.
 
 ## Let an AI assistant drive it (MCP)
 
-Mobile Debug Proxy has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server.
+Interceptly has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server.
 Connect your AI coding assistant once and it can watch requests while you use the app, read headers
 and bodies, mock server answers and edit messages at breakpoints, without you setting up rules by hand.
 
-1. Click **MCP** in the toolbar, then **Start**. Tick **Start when Mobile Debug Proxy opens** to keep it on.
+1. Click **MCP** in the toolbar, then **Start**. Tick **Start when Interceptly opens** to keep it on.
 2. Pick your assistant (**Claude Code**, **Cursor**, **VS Code** or **Claude Desktop**), click **Copy** and
    paste where the panel says. For Claude Code that is one terminal command:
 
    ```bash
-   claude mcp add --scope user --transport http mobile-debug-proxy http://127.0.0.1:8900/mcp
+   claude mcp add --scope user --transport http interceptly http://127.0.0.1:8900/mcp
    ```
 
 3. Ask it things like:
@@ -558,7 +587,7 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
 
 | Tools | What they do |
 |---|---|
-| `get_status`, `device_setup`, `install_simulator_certificate` | Where the proxy listens and how to point a device at it |
+| `get_status`, `device_setup`, `install_simulator_certificate` | Where the proxy listens, how to point a device at it, and whether a newer version is out |
 | `set_proxy_running`, `set_recording` | Stop or start the proxy, pause or resume listing new requests |
 | `list_requests`, `get_request`, `wait_for_request` | Find requests by host, method, status, URL or body text; full headers, decoded bodies and a curl command |
 | `clear_requests`, `set_ui_filter` | Tidy the list, show the developer what the assistant is looking at |
@@ -568,7 +597,7 @@ and bodies, mock server answers and edit messages at breakpoints, without you se
 | `list_domains`, `pin_domains` | See every host with its count, pin or unpin domains and APIs. `list_requests` and `wait_for_request` take `pinned_only` |
 | `set_decryption` | Decrypt HTTPS for all hosts, or only for listed ones. Mocks and breakpoints warn when their host isn't decrypted |
 | `open_browser` | A browser window of its own that sends everything, `localhost` included, through the proxy |
-| `backend_setup` | Find a project's services, ports, start commands and calls between them; write `.proxy.yml` |
+| `backend_setup` | Find a project's services, ports, start commands and calls between them; write `.interceptly.yml` |
 | `run_with_proxy`, `list_processes`, `stop_process` | Run a service, script or curl through the proxy with routes for its local calls; read its output; stop it |
 | `get_trace` | Follow one action across services by trace or request id, or by timing, with errors a service swallowed |
 | `add_delay` | Slow matching requests, optionally capping bandwidth |
@@ -602,7 +631,7 @@ always saved inside the app's `maps/` folder.
 | Browser works, but my Android app shows nothing or fails | Add the [network security config](#android-apps-and-user-certificates). |
 | Flutter app traffic doesn't appear | Dart ignores the system proxy. See [Flutter apps](#flutter-apps). |
 | One specific app always fails over HTTPS | It probably uses certificate pinning, which no debugging proxy can get around without changing the app. |
-| "Could not switch" when turning on network mode | Another program is using port 8899. Close it, or start with `MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:9000`. |
+| "Could not switch" when turning on network mode | Another program is using port 8899. Close it, or start with `INTERCEPTLY_LISTEN=0.0.0.0:9000`. |
 | Device has no internet after testing | Turn the proxy off in its Wi-Fi settings. |
 
 ## Security
@@ -629,6 +658,10 @@ always saved inside the app's `maps/` folder.
 - **`trust_certificate` makes your Mac trust the proxy's certificate** for every program you run. Undo it
   with `trust_certificate` and `remove: true` when you no longer need it.
 - Rules and captured traffic stay on your computer. Nothing is sent anywhere else unless you connect an AI assistant, which then sees what its tools return.
+- **New versions.** Once a day at most, the app asks the GitHub API for this repository's releases
+  and shows a notice when a newer version is out (a beta build also hears about newer betas). That
+  request is all it sends: no telemetry, no identifiers. It never downloads or installs anything.
+  Untick **Check for new versions** in the status bar to turn it off. Offline, it stays quiet.
 
 ---
 
@@ -636,15 +669,16 @@ always saved inside the app's `maps/` folder.
 
 | Path | What it is |
 |---|---|
-| `crates/proxy-core` | Proxy engine: root CA, forwarding, body capture and decoding, certificate pages, events |
-| `crates/proxy-core/src/rules.rs` | URL patterns, Map Local and Breakpoint rules |
-| `crates/proxy-core/src/breakpoint.rs` | Pausing and resuming messages |
+| `crates/interceptly-core` | Proxy engine: root CA, forwarding, body capture and decoding, certificate pages, events |
+| `crates/interceptly-core/src/rules.rs` | URL patterns, Map Local and Breakpoint rules |
+| `crates/interceptly-core/src/breakpoint.rs` | Pausing and resuming messages |
 | `crates/app` | Desktop window (Slint): list, details, device setup, rules, paused messages |
 | `crates/app/src/mcp` | MCP server and its tools for AI assistants |
-| `crates/proxy-core/src/upstream.rs` | Sending traffic on through a company proxy |
+| `crates/interceptly-core/src/upstream.rs` | Sending traffic on through a company proxy |
 | `crates/app/src/launch` | The browser window, commands run through the proxy, routes and their settings |
 | `crates/app/src/redact.rs` | Hiding secrets and personal data from assistants |
-| `crates/app/src/trace.rs`, `project.rs` | `get_trace` and `.proxy.yml` |
+| `crates/app/src/trace.rs`, `project.rs` | `get_trace` and `.interceptly.yml` |
+| `crates/app/src/update.rs` | The once-a-day check for a newer version on GitHub |
 | `examples/shop` | Four small local services (Node, Go) to try every source on |
 | `notes/any-source` | Decisions behind this version and end-to-end runs through Claude Code |
 
@@ -665,7 +699,7 @@ cargo install cargo-packager --locked
 ```
 
 ```bash
-cargo build --release -p mobile-debug-proxy && cd crates/app && cargo packager --release
+cargo build --release -p interceptly && cd crates/app && cargo packager --release
 ```
 
 The [Installers workflow](.github/workflows/installers.yml) builds them for macOS (Apple silicon and Intel),
@@ -677,16 +711,16 @@ Slint's software renderer):
 
 ```bash
 python3 site/screenshot/scene.py --select-url /orders --hosts localhost > scene.json   # app running, MCP on
-cargo run -p mobile-debug-proxy --example screenshot -- scene.json shot.ppm
+cargo run -p interceptly --example screenshot -- scene.json shot.ppm
 FRAMES=/folder/with/app0-5.png sh site/demo/render.sh
 ```
 
-`MOBILE_DEBUG_PROXY_DATA_DIR` runs a second copy with its own certificate, rules and settings.
+`INTERCEPTLY_DATA_DIR` runs a second copy with its own certificate, rules and settings.
 
 Start listening on another address:
 
 ```bash
-MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
+INTERCEPTLY_LISTEN=0.0.0.0:8899 cargo run -p interceptly
 ```
 
 ## Roadmap
@@ -708,7 +742,7 @@ MOBILE_DEBUG_PROXY_LISTEN=0.0.0.0:8899 cargo run -p mobile-debug-proxy
 
 ## Support the project
 
-Mobile Debug Proxy is free and open source. If it saves you time, you can buy me a coffee:
+Interceptly is free and open source. If it saves you time, you can buy me a coffee:
 
 <a href="https://www.buymeacoffee.com/ittipongit7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
 
